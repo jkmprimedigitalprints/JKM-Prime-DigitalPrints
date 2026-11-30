@@ -1,0 +1,143 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Official JKM Prime Digital Prints Brand Palette */
+  --color-jkm-indigo: #4840A3;
+  --color-jkm-indigo-deep: #352E82;
+  --color-jkm-ice: #D8EFF7;
+  --color-jkm-ice-soft: #EAF5FB;
+  --color-jkm-periwinkle: #9CBBFC;
+  --color-jkm-periwinkle-soft: #E5EEFE;
+  --color-jkm-yellow: #F9CD6A;
+  --color-jkm-yellow-soft: #FEF3CF;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #D8EFF7;
+    color: #4840A3;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #D8EFF7;
+    color: #4840A3;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+}
+
+/* Print Specific Styles for Formal Receipt & Quotation */
+@media print {
+  @page {
+    size: auto;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #formal-printable-receipt,
+  #formal-printable-receipt *,
+  #customer-formal-printable-receipt,
+  #customer-formal-printable-receipt *,
+  #printable-quotation,
+  #printable-quotation *,
+  #reconciliation-printable-report,
+  #reconciliation-printable-report * {
+    visibility: visible;
+  }
+
+  #formal-printable-receipt,
+  #customer-formal-printable-receipt,
+  #printable-quotation,
+  #reconciliation-printable-report {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
+
+/* Clean Formal Document Export Styles */
+#formal-printable-receipt.is-exporting,
+#customer-formal-printable-receipt.is-exporting {
+  width: 794px !important;
+  max-width: 794px !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  overflow-y: visible !important;
+  padding: 40px !important;
+  background-color: #ffffff !important;
+  box-shadow: none !important;
+  border-radius: 0px !important;
+}
+
+#printable-quotation.is-exporting {
+  width: 794px !important;
+  max-width: 794px !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  overflow-y: visible !important;
+  padding: 44px !important;
+  background-color: #ffffff !important;
+  box-shadow: none !important;
+  border-radius: 0px !important;
+}
+
+.is-exporting .overflow-y-auto,
+.is-exporting .overflow-auto,
+.is-exporting [class*="overflow-y-auto"],
+.is-exporting [class*="overflow-auto"] {
+  overflow: visible !important;
+  overflow-y: visible !important;
+  max-height: none !important;
+  height: auto !important;
+}
+
+html,
+body,
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

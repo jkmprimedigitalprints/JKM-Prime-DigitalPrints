@@ -1,0 +1,8 @@
+{
+  "name": "JKM Prime Digital Prints",
+  "description": "Custom digital printing and apparel studio in Taguig, Metro Manila. DTF t-shirts, sublimated mugs, personalized wirebound notebooks, Sintra board displays, rush photo & ID prints, and live order tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
