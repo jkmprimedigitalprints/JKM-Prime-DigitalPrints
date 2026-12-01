@@ -1,5 +1,5 @@
-import type { ApiRequest, ApiResponse } from '../_lib/emailService';
-import { getEmailProviderInfo, verifyEmailTransport } from '../_lib/emailService';
+import type { ApiRequest, ApiResponse } from '../_lib/emailService.js';
+import { getEmailProviderInfo, verifyEmailTransport } from '../_lib/emailService.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (req.method !== 'GET') {

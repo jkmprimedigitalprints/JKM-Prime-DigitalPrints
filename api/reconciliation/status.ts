@@ -1,5 +1,5 @@
-import type { ApiRequest, ApiResponse } from '../_lib/emailService';
-import { getManilaClockSnapshot } from '../_lib/reconciliationClock';
+import type { ApiRequest, ApiResponse } from '../_lib/emailService.js';
+import { getManilaClockSnapshot } from '../_lib/reconciliationClock.js';
 
 export default function handler(req: ApiRequest, res: ApiResponse): void {
   if (req.method !== 'GET') {

@@ -11,9 +11,9 @@ import {
   verifyEmailTransport,
   type ApiRequest,
   type ApiResponse,
-} from './api/_lib/emailService';
-import { getManilaClockSnapshot } from './api/_lib/reconciliationClock';
-import { handleDownloadProxyRequest } from './api/_lib/downloadProxy';
+} from './api/_lib/emailService.js';
+import { getManilaClockSnapshot } from './api/_lib/reconciliationClock.js';
+import { handleDownloadProxyRequest } from './api/_lib/downloadProxy.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

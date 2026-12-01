@@ -1,5 +1,5 @@
-import type { ApiRequest, ApiResponse } from './_lib/emailService';
-import { handleDownloadProxyRequest } from './_lib/downloadProxy';
+import type { ApiRequest, ApiResponse } from './_lib/emailService.js';
+import { handleDownloadProxyRequest } from './_lib/downloadProxy.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (req.method !== 'GET') {

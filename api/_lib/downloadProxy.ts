@@ -1,7 +1,7 @@
 import dns from 'node:dns/promises';
 import net from 'node:net';
 import path from 'node:path';
-import type { ApiRequest, ApiResponse } from './emailService';
+import type { ApiRequest, ApiResponse } from './emailService.js';
 
 const MIME_TO_EXT: Record<string, string> = {
   'image/jpeg': '.jpg',

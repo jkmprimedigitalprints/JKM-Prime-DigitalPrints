@@ -1,4 +1,4 @@
-import type { ApiRequest, ApiResponse } from './_lib/emailService';
+import type { ApiRequest, ApiResponse } from './_lib/emailService.js';
 
 export default function handler(req: ApiRequest, res: ApiResponse): void {
   if (req.method !== 'GET') {
