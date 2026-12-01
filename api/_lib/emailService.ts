@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import dns from 'node:dns/promises';
+import net from 'node:net';
 import nodemailer from 'nodemailer';
 import { Resend } from 'resend';
 
@@ -244,6 +246,103 @@ function resolveEmailTransport(): {
   };
 }
 
+interface SmtpAttemptConfig {
+  port: number;
+  secure: boolean;
+  requireTLS: boolean;
+}
+
+async function resolveSmtpConnectTarget(host: string): Promise<{ connectHost: string; servername?: string }> {
+  if (net.isIP(host) !== 0) {
+    return { connectHost: host };
+  }
+  try {
+    // Vercel / AWS Lambda containers often lack outbound IPv6 routing while dns.lookup returns AAAA first.
+    const resolved = await dns.lookup(host, { family: 4 });
+    if (resolved?.address) {
+      return { connectHost: resolved.address, servername: host };
+    }
+  } catch {
+    // Fallback to original hostname if IPv4-only lookup is unavailable.
+  }
+  return { connectHost: host, servername: host };
+}
+
+function buildSmtpAttempts(primaryPort: number): SmtpAttemptConfig[] {
+  const attempts: SmtpAttemptConfig[] = [
+    {
+      port: primaryPort,
+      secure: primaryPort === 465,
+      requireTLS: primaryPort === 587,
+    },
+  ];
+  if (primaryPort === 465) {
+    attempts.push({ port: 587, secure: false, requireTLS: true });
+  } else if (primaryPort === 587) {
+    attempts.push({ port: 465, secure: true, requireTLS: false });
+  }
+  return attempts;
+}
+
+function isSmtpAuthError(rawMessage: string): boolean {
+  const lower = rawMessage.toLowerCase();
+  return (
+    lower.includes('invalid login') ||
+    lower.includes('username and password not accepted') ||
+    lower.includes('authentication failed') ||
+    lower.includes('eauth') ||
+    lower.includes('535')
+  );
+}
+
+function isSmtpRetryableNetworkError(err: unknown): boolean {
+  const rawMessage = err instanceof Error ? err.message : String(err ?? '');
+  const code =
+    err && typeof err === 'object' && 'code' in err && typeof (err as { code?: unknown }).code === 'string'
+      ? (err as { code: string }).code.toUpperCase()
+      : '';
+  const lower = rawMessage.toLowerCase();
+  if (isSmtpAuthError(rawMessage)) return false;
+  return (
+    code === 'ETIMEDOUT' ||
+    code === 'ESOCKET' ||
+    code === 'ECONNREFUSED' ||
+    code === 'ECONNRESET' ||
+    code === 'ENETUNREACH' ||
+    code === 'EHOSTUNREACH' ||
+    code === 'EPIPE' ||
+    lower.includes('timeout') ||
+    lower.includes('econnrefused') ||
+    lower.includes('enetunreach') ||
+    lower.includes('ehostunreach') ||
+    lower.includes('greeting never received') ||
+    lower.includes('connection closed')
+  );
+}
+
+function createSmtpTransporter(params: {
+  connectHost: string;
+  servername?: string;
+  port: number;
+  secure: boolean;
+  requireTLS: boolean;
+  user: string;
+  pass: string;
+}) {
+  return nodemailer.createTransport({
+    host: params.connectHost,
+    port: params.port,
+    secure: params.secure,
+    requireTLS: params.requireTLS,
+    auth: { user: params.user, pass: params.pass },
+    ...(params.servername ? { tls: { servername: params.servername } } : {}),
+    connectionTimeout: 4500,
+    greetingTimeout: 4500,
+    socketTimeout: 8000,
+    dnsTimeout: 3000,
+  });
+}
+
 export async function verifyEmailTransport(): Promise<{
   verified: boolean;
   provider: 'resend' | 'smtp' | 'preview';
@@ -251,36 +350,52 @@ export async function verifyEmailTransport(): Promise<{
 }> {
   const transport = resolveEmailTransport();
   if (transport.provider === 'smtp' && transport.smtpConfig) {
-    const { host, port, secure, requireTLS, user, pass } = transport.smtpConfig;
-    const transporter = nodemailer.createTransport({
-      host,
-      port,
-      secure,
-      requireTLS,
-      auth: { user, pass },
-      connectionTimeout: 10000,
-      greetingTimeout: 10000,
-      socketTimeout: 15000,
-    });
-    try {
-      await transporter.verify();
-      return {
-        verified: true,
-        provider: 'smtp',
-        message: `SMTP connection verified (${host}:${port}).`,
-      };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'SMTP verification failed.';
-      return {
-        verified: false,
-        provider: 'smtp',
-        message: msg.toLowerCase().includes('535') || msg.toLowerCase().includes('auth')
-          ? 'SMTP authentication failed. Check SMTP_USER and your 16-character Google App Password in SMTP_PASS.'
-          : `SMTP connection check failed: ${msg}`,
-      };
-    } finally {
-      transporter.close();
+    const { host, port, user, pass } = transport.smtpConfig;
+    const { connectHost, servername } = await resolveSmtpConnectTarget(host);
+    const attempts = buildSmtpAttempts(port);
+    let lastErrorMessage = 'SMTP verification failed.';
+
+    for (let idx = 0; idx < attempts.length; idx++) {
+      const attempt = attempts[idx];
+      const transporter = createSmtpTransporter({
+        connectHost,
+        servername,
+        port: attempt.port,
+        secure: attempt.secure,
+        requireTLS: attempt.requireTLS,
+        user,
+        pass,
+      });
+      try {
+        await transporter.verify();
+        return {
+          verified: true,
+          provider: 'smtp',
+          message: `SMTP connection verified (${host}:${attempt.port} via IPv4).`,
+        };
+      } catch (err: unknown) {
+        lastErrorMessage = err instanceof Error ? err.message : 'SMTP verification failed.';
+        if (isSmtpAuthError(lastErrorMessage)) {
+          return {
+            verified: false,
+            provider: 'smtp',
+            message: 'SMTP authentication failed. Check SMTP_USER and your 16-character Google App Password in SMTP_PASS.',
+          };
+        }
+        const canRetry = idx < attempts.length - 1 && isSmtpRetryableNetworkError(err);
+        if (!canRetry) {
+          break;
+        }
+      } finally {
+        transporter.close();
+      }
     }
+
+    return {
+      verified: false,
+      provider: 'smtp',
+      message: `SMTP connection check failed: ${lastErrorMessage}`,
+    };
   }
   if (transport.provider === 'resend') {
     return {
@@ -408,66 +523,76 @@ export async function dispatchEmail({
   }
 
   if (transport.provider === 'smtp' && transport.smtpConfig) {
-    const { host, port, secure, requireTLS, user, pass } = transport.smtpConfig;
-    const transporter = nodemailer.createTransport({
-      host,
-      port,
-      secure,
-      requireTLS,
-      auth: { user, pass },
-      connectionTimeout: 10000,
-      greetingTimeout: 10000,
-      socketTimeout: 15000,
-    });
+    const { host, port, user, pass } = transport.smtpConfig;
+    const { connectHost, servername } = await resolveSmtpConnectTarget(host);
+    const attempts = buildSmtpAttempts(port);
+    const senderEmail = extractEmailFromHeader(transport.fromAddress);
 
-    try {
-      const senderEmail = extractEmailFromHeader(transport.fromAddress);
-      const info = await transporter.sendMail({
-        from: transport.fromAddress,
-        replyTo: senderEmail,
-        to,
-        subject: cleanSubject,
-        html,
-        text,
+    let lastErr: unknown = null;
+    for (let idx = 0; idx < attempts.length; idx++) {
+      const attempt = attempts[idx];
+      const transporter = createSmtpTransporter({
+        connectHost,
+        servername,
+        port: attempt.port,
+        secure: attempt.secure,
+        requireTLS: attempt.requireTLS,
+        user,
+        pass,
       });
 
-      const acceptedList = Array.isArray(info.accepted) ? info.accepted : [];
-      const rejectedList = Array.isArray(info.rejected) ? info.rejected : [];
-      if (acceptedList.length === 0 && rejectedList.length > 0) {
-        throw new Error('Recipient address was rejected by the SMTP mail server.');
-      }
+      try {
+        const info = await transporter.sendMail({
+          from: transport.fromAddress,
+          replyTo: senderEmail,
+          to,
+          subject: cleanSubject,
+          html,
+          text,
+        });
 
-      console.info(
-        `[SMTP Delivery Success] messageId=${info.messageId || 'n/a'} host=${host} domain=${recipientDomain}`
-      );
-      return {
-        deliveryMode: 'email',
-        provider: 'smtp',
-        messageId: info.messageId,
-      };
-    } catch (smtpErr: unknown) {
-      const rawMessage = smtpErr instanceof Error ? smtpErr.message : 'SMTP delivery failed.';
-      const lower = rawMessage.toLowerCase();
-      const isAuthIssue =
-        lower.includes('invalid login') ||
-        lower.includes('username and password not accepted') ||
-        lower.includes('authentication failed') ||
-        lower.includes('eauth') ||
-        lower.includes('535');
-      console.error(
-        `[SMTP Delivery Failure] host=${host} port=${port} authIssue=${isAuthIssue} domain=${recipientDomain}`
-      );
-      throw Object.assign(
-        new Error(
-          isAuthIssue
-            ? 'Gmail SMTP authentication failed. Verify SMTP_USER and use a valid 16-character Google App Password in SMTP_PASS.'
-            : `SMTP email delivery failed: ${rawMessage}`
-        ),
-        { statusCode: 502 }
-      );
-    } finally {
-      transporter.close();
+        const acceptedList = Array.isArray(info.accepted) ? info.accepted : [];
+        const rejectedList = Array.isArray(info.rejected) ? info.rejected : [];
+        if (acceptedList.length === 0 && rejectedList.length > 0) {
+          throw new Error('Recipient address was rejected by the SMTP mail server.');
+        }
+
+        console.info(
+          `[SMTP Delivery Success] messageId=${info.messageId || 'n/a'} host=${host} port=${attempt.port} domain=${recipientDomain}`
+        );
+        return {
+          deliveryMode: 'email',
+          provider: 'smtp',
+          messageId: info.messageId,
+        };
+      } catch (smtpErr: unknown) {
+        lastErr = smtpErr;
+        const rawMessage = smtpErr instanceof Error ? smtpErr.message : 'SMTP delivery failed.';
+        const authIssue = isSmtpAuthError(rawMessage);
+        const canRetry = idx < attempts.length - 1 && isSmtpRetryableNetworkError(smtpErr);
+
+        console.error(
+          `[SMTP Delivery Failure] host=${host} port=${attempt.port} authIssue=${authIssue} retrying=${canRetry} domain=${recipientDomain}`
+        );
+
+        if (!canRetry) {
+          break;
+        }
+      } finally {
+        transporter.close();
+      }
     }
+
+    const rawMessage = lastErr instanceof Error ? lastErr.message : 'SMTP delivery failed.';
+    const authIssue = isSmtpAuthError(rawMessage);
+    throw Object.assign(
+      new Error(
+        authIssue
+          ? 'Gmail SMTP authentication failed. Verify SMTP_USER and use a valid 16-character Google App Password in SMTP_PASS.'
+          : `SMTP email delivery failed: ${rawMessage}`
+      ),
+      { statusCode: 502 }
+    );
   }
 
   const resend = new Resend(transport.resendApiKey!);
@@ -517,7 +642,7 @@ function buildVerificationEmailHtml(name: string, code: string): string {
         <div style="height:4px; background:linear-gradient(90deg,#38D4FC,#7E13F7,#F41F71,#FB6A11,#FCC302);"></div>
         <div style="padding:24px;">
           <h2 style="margin:0 0 8px; font-size:18px; color:#0F172A;">JKM Prime Digital Prints</h2>
-          <p style="margin:0 0 16px; font-size:13px; color:#475569;">Customer Portal Email Verification</p>
+          <p style="margin:0 0 16px; font-size:13px; color:#475569;">Customer Account Email Verification</p>
           <p style="margin:0 0 16px; font-size:14px; line-height:1.5;">Hi <strong>${safeName}</strong>,<br/>Use the verification code below to verify your email address and receive official order receipts and transaction updates:</p>
           <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:12px; padding:16px; text-align:center; margin:16px 0;">
             <span style="font-family:monospace; font-size:28px; font-weight:800; letter-spacing:8px; color:#0F172A;">${safeCode}</span>
@@ -635,7 +760,7 @@ export function buildReceiptNotificationEmailHtml(
           </div>
 
           <p style="margin:18px 0 0; font-size:11px; color:#64748B; border-top:1px solid #E2E8F0; padding-top:12px;">
-            You can view and download your official receipt anytime from your JKM Prime Customer Portal.
+            You can view and download your official receipt anytime by logging in to your JKM Prime account.
           </p>
         </div>
       </div>

@@ -1532,7 +1532,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
           ) : (
             <div>
               <div className="text-center mb-6">
-                <h3 className="font-sans font-black text-2xl text-slate-900 uppercase tracking-tight">Customer Portal</h3>
+                <h3 className="font-sans font-black text-2xl text-slate-900 uppercase tracking-tight">Login</h3>
                 <p className="text-slate-500 text-xs mt-1">Access your printing dashboard, track loyalty rewards, and approve proofs.</p>
               </div>
 

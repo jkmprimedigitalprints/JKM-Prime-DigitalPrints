@@ -77,7 +77,7 @@ function MainAppContent() {
       } else if (savedCustomerSession) {
         localStorage.removeItem('jkm_active_customer_session');
         localStorage.removeItem('jkm_customer_view');
-        toast.warning('Customer portal session closed after 15 minutes of inactivity.');
+        toast.warning('Customer login session closed after 15 minutes of inactivity.');
       }
     };
 

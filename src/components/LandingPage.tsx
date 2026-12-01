@@ -458,10 +458,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                   ? 'bg-[#FCC302] text-[#0F172A]'
                   : 'bg-[#0F172A] hover:bg-[#1E293B] text-white'
               }`}
-              title="Access Customer Portal"
+              title="Login"
             >
               <User className="w-4 h-4 shrink-0" />
-              <span>Customer Portal</span>
+              <span>Login</span>
             </button>
 
             <button
@@ -528,7 +528,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                   className="w-full flex items-center justify-center gap-2 py-3 px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-[#FCC302] text-[#0F172A] hover:bg-[#EAB308] transition-colors cursor-pointer"
                 >
                   <User className="w-4 h-4" />
-                  <span>Customer Portal</span>
+                  <span>Login</span>
                 </button>
               </div>
             </motion.div>
@@ -1453,7 +1453,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                             Chat With Our Print Desk
                           </h3>
                           <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                            Send your print specifications, artwork files, or custom quote requests directly through Messenger, Email, or our Customer Portal.
+                            Send your print specifications, artwork files, or custom quote requests directly through Messenger, Email, or by logging in to your customer account.
                           </p>
                         </div>
 
