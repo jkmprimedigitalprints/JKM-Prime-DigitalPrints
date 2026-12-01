@@ -134,7 +134,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 bg-[#2A246A]/92 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+          className="fixed inset-0 z-50 bg-[#090D16]/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -148,10 +148,10 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
             onClick={(e) => e.stopPropagation()}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="bg-white border border-[#9CBBFC]/60 rounded-2xl overflow-hidden max-w-5xl w-full max-h-[92vh] shadow-2xl flex flex-col lg:flex-row"
+            className="bg-white border border-slate-200 rounded-2xl overflow-hidden max-w-5xl w-full max-h-[92vh] shadow-2xl flex flex-col lg:flex-row"
           >
             {/* Original Uncropped Image Canvas */}
-            <div className="relative flex-1 bg-[#352E82] flex items-center justify-center min-h-[280px] sm:min-h-[420px] max-h-[60vh] lg:max-h-[84vh] p-4 sm:p-6 select-none">
+            <div className="relative flex-1 bg-[#0F172A] flex items-center justify-center min-h-[280px] sm:min-h-[420px] max-h-[60vh] lg:max-h-[84vh] p-4 sm:p-6 select-none">
               <AnimatePresence mode="wait">
                 <motion.img
                   key={currentItem.url}
@@ -169,7 +169,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
               {/* Top Mobile Close & Counter */}
               <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
                 {items.length > 1 ? (
-                  <span className="pointer-events-auto px-2.5 py-1 rounded-md bg-[#4840A3]/90 text-[#D8EFF7] text-xs font-mono tabular-nums">
+                  <span className="pointer-events-auto px-2.5 py-1 rounded-md bg-[#0F172A]/90 border border-slate-700 text-slate-100 text-xs font-mono tabular-nums">
                     {currentIndex + 1} / {items.length}
                   </span>
                 ) : (
@@ -179,7 +179,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="pointer-events-auto lg:hidden min-w-[44px] min-h-[44px] rounded-full bg-[#4840A3]/90 hover:bg-[#F9CD6A] text-[#D8EFF7] hover:text-[#352E82] flex items-center justify-center transition-colors cursor-pointer"
+                  className="pointer-events-auto lg:hidden min-w-[44px] min-h-[44px] rounded-full bg-[#0F172A]/90 hover:bg-[#FCC302] text-slate-100 hover:text-[#0F172A] flex items-center justify-center transition-colors cursor-pointer"
                   aria-label="Close image viewer"
                 >
                   <X className="w-5 h-5" />
@@ -191,7 +191,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                 <button
                   type="button"
                   onClick={goPrev}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-full bg-[#4840A3]/90 hover:bg-[#F9CD6A] text-[#D8EFF7] hover:text-[#352E82] flex items-center justify-center transition-colors cursor-pointer shadow-md"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-full bg-[#0F172A]/90 hover:bg-[#FCC302] text-slate-100 hover:text-[#0F172A] flex items-center justify-center transition-colors cursor-pointer shadow-md border border-slate-700"
                   aria-label="Previous image"
                 >
                   <ChevronLeft className="w-5 h-5" />
@@ -202,7 +202,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                 <button
                   type="button"
                   onClick={goNext}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-full bg-[#4840A3]/90 hover:bg-[#F9CD6A] text-[#D8EFF7] hover:text-[#352E82] flex items-center justify-center transition-colors cursor-pointer shadow-md"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-full bg-[#0F172A]/90 hover:bg-[#FCC302] text-slate-100 hover:text-[#0F172A] flex items-center justify-center transition-colors cursor-pointer shadow-md border border-slate-700"
                   aria-label="Next image"
                 >
                   <ChevronRight className="w-5 h-5" />
@@ -211,10 +211,10 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
             </div>
 
             {/* Metadata & Actions Panel */}
-            <div className="lg:w-80 xl:w-96 p-5 sm:p-6 flex flex-col justify-between gap-5 border-t lg:border-t-0 lg:border-l border-[#9CBBFC]/40 bg-[#F4FAFE]">
+            <div className="lg:w-80 xl:w-96 p-5 sm:p-6 flex flex-col justify-between gap-5 border-t lg:border-t-0 lg:border-l border-slate-200 bg-[#F8FAFC]">
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="text-xs font-medium text-[#4840A3]/75 flex items-center gap-2">
+                  <div className="text-xs font-medium text-slate-600 flex items-center gap-2">
                     <span>{currentItem.category || 'JKM Showcase'}</span>
                     {items.length > 1 && (
                       <>
@@ -228,37 +228,37 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="hidden lg:flex min-w-[40px] min-h-[40px] -mt-1 -mr-1 rounded-lg text-[#4840A3]/70 hover:text-[#4840A3] hover:bg-[#D8EFF7] items-center justify-center transition-colors cursor-pointer"
+                    className="hidden lg:flex min-w-[40px] min-h-[40px] -mt-1 -mr-1 rounded-lg text-slate-500 hover:text-[#0F172A] hover:bg-slate-200/70 items-center justify-center transition-colors cursor-pointer"
                     aria-label="Close image viewer"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
-                <h3 className="font-display font-bold text-lg sm:text-xl text-[#4840A3] leading-snug">
+                <h3 className="font-display font-bold text-lg sm:text-xl text-[#0F172A] leading-snug">
                   {currentItem.title}
                 </h3>
 
                 {currentItem.description && (
-                  <p className="text-sm text-[#4840A3]/80 leading-relaxed">
+                  <p className="text-sm text-slate-600 leading-relaxed">
                     {currentItem.description}
                   </p>
                 )}
 
                 {items.length > 1 && (
-                  <p className="text-xs text-[#4840A3]/60 hidden sm:block">
+                  <p className="text-xs text-slate-500 hidden sm:block">
                     Use Left/Right arrow keys or swipe on mobile to browse images. Press Esc to close.
                   </p>
                 )}
               </div>
 
-              <div className="space-y-2.5 pt-4 border-t border-[#9CBBFC]/35">
+              <div className="space-y-2.5 pt-4 border-t border-slate-200">
                 {allowDownload && (
                   <button
                     type="button"
                     onClick={handleDownload}
                     disabled={isDownloading}
-                    className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#4840A3] hover:bg-[#352E82] disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     {isDownloading ? (
                       <>
@@ -289,8 +289,8 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                     }}
                     className={`w-full min-h-[44px] px-4 py-2.5 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                       allowDownload
-                        ? 'bg-[#F9CD6A] hover:bg-[#F2BF4E] text-[#352E82]'
-                        : 'bg-[#4840A3] hover:bg-[#352E82] text-white'
+                        ? 'bg-[#FCC302] hover:bg-[#EAB308] text-[#0F172A]'
+                        : 'bg-[#0F172A] hover:bg-[#1E293B] text-white'
                     }`}
                   >
                     <ShoppingBag className="w-4 h-4" />

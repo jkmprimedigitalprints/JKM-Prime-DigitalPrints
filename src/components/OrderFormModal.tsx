@@ -18,12 +18,17 @@ import {
   Check,
   Download
 } from 'lucide-react';
-import { PRODUCTS, INITIAL_ORDERS } from '../utils/data';
+import { PRODUCTS } from '../utils/data';
 import { useToast } from './Toast';
 import { db, productsCol } from '../lib/firebase';
 import { doc, setDoc, onSnapshot } from 'firebase/firestore';
 import { readFileAsDataUrl } from '../utils/downloadUtils';
 import { Product } from '../types';
+import {
+  resolveCustomerRegisteredEmail,
+  sendTransactionReceiptEmail,
+  isValidEmail,
+} from '../utils/emailNotifications';
 
 interface OrderFormModalProps {
   isOpen: boolean;
@@ -484,7 +489,7 @@ export default function OrderFormModal({ isOpen, onClose, initialReorderItem }: 
       };
 
     const savedOrders = localStorage.getItem('jkm_orders_v2');
-    const ordersList = savedOrders ? JSON.parse(savedOrders) : INITIAL_ORDERS;
+    const ordersList = savedOrders ? JSON.parse(savedOrders) : [];
     localStorage.setItem('jkm_orders_v2', JSON.stringify([newPOSOrder, ...ordersList]));
 
     // Log action
@@ -526,6 +531,27 @@ export default function OrderFormModal({ isOpen, onClose, initialReorderItem }: 
       console.log('Successfully saved online order and log to Firestore:', generatedId);
     } catch (fsErr) {
       console.error('Failed to sync order/log to Firestore database:', fsErr);
+    }
+
+    const receiptRecipient =
+      resolveCustomerRegisteredEmail(newPOSOrder) ||
+      (isValidEmail(customerEmail) ? customerEmail.trim().toLowerCase() : null);
+
+    if (receiptRecipient) {
+      void sendTransactionReceiptEmail({
+        toEmail: receiptRecipient,
+        customerName: customerName.trim(),
+        eventType: 'order_created',
+        order: newPOSOrder as any,
+      })
+        .then((res) => {
+          if (res.deliveryMode === 'email') {
+            toast.success(`Official receipt sent to ${res.recipient}!`);
+          }
+        })
+        .catch((emailErr) => {
+          console.warn('Receipt notification email error:', emailErr);
+        });
     }
   } catch (localErr) {
     console.error('Failed to save order to local database history:', localErr);
@@ -660,23 +686,24 @@ JKM PRIME DIGITAL PRINTS CO.
           className="relative bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-100 flex flex-col max-h-[90vh] overflow-hidden"
         >
           {/* Header */}
-          <div className="bg-[#4840A3] px-6 py-5 flex items-center justify-between text-white border-b border-[#352E82]">
+          <div className="bg-[#0F172A] px-6 py-5 flex items-center justify-between text-white border-b border-slate-800">
             <div className="flex items-center gap-2.5">
               <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain rounded-lg bg-white p-0.5" />
               <div>
                 <h3 className="font-display font-bold text-sm tracking-wide uppercase">Order Form Portal</h3>
-                <p className="text-[10px] font-mono tracking-widest text-[#9CBBFC] font-bold leading-none mt-1">JKM Prime Digital Prints</p>
+                <p className="text-[10px] font-mono tracking-widest text-[#38D4FC] font-bold leading-none mt-1">JKM Prime Digital Prints</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <button 
                 onClick={onClose}
-                className="text-white/75 hover:text-white p-1.5 hover:bg-[#352E82] rounded-lg transition-colors cursor-pointer"
+                className="text-white/75 hover:text-white p-1.5 hover:bg-[#1E293B] rounded-lg transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
           </div>
+          <div className="h-[2px] jkm-spectrum-bar shrink-0" />
 
           {/* Form Area */}
           <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6">
@@ -685,7 +712,7 @@ JKM PRIME DIGITAL PRINTS CO.
               <form onSubmit={handleSubmitOrder} className="space-y-6">
 
                 {/* Draft Actions Bar */}
-                <div className="flex justify-between items-center bg-slate-50 border border-slate-150 p-3.5 rounded-2xl">
+                <div className="flex justify-between items-center bg-[#F8FAFC] border border-slate-200 p-3.5 rounded-2xl">
                   <span className="text-[10px] uppercase font-mono tracking-wider font-black text-slate-500">Unsubmitted Draft Progress</span>
                   <div className="flex gap-2">
                     <button
@@ -698,7 +725,7 @@ JKM PRIME DIGITAL PRINTS CO.
                     <button
                       type="button"
                       onClick={saveDraft}
-                      className="px-3 py-1.5 bg-[#4840A3] hover:bg-[#352E82] text-white text-[10px] font-black rounded-lg transition-all cursor-pointer shadow-xs"
+                      className="px-3 py-1.5 bg-[#0F172A] hover:bg-[#1E293B] text-white text-[10px] font-black rounded-lg transition-all cursor-pointer shadow-xs"
                     >
                       Save Draft
                     </button>
@@ -708,7 +735,7 @@ JKM PRIME DIGITAL PRINTS CO.
                 {/* 1. CUSTOMER INFORMATION */}
                 <div className="bg-slate-50/50 p-5 rounded-2xl border border-slate-100/80 space-y-4">
                   <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-                    <span className="h-5 w-1 bg-[#4840A3] rounded-full" />
+                    <span className="h-5 w-1 bg-[#0284C7] rounded-full" />
                     <h4 className="font-sans font-black text-xs text-slate-900 uppercase tracking-wider">1. Customer Information</h4>
                   </div>
                   
@@ -721,7 +748,7 @@ JKM PRIME DIGITAL PRINTS CO.
                         placeholder="Juan Dela Cruz"
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
-                        className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#4840A3] transition-colors"
+                        className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#0284C7] transition-colors"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -732,7 +759,7 @@ JKM PRIME DIGITAL PRINTS CO.
                         placeholder="0917XXXXXXX"
                         value={contactNumber}
                         onChange={(e) => setContactNumber(e.target.value)}
-                        className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#4840A3] transition-colors"
+                        className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#0284C7] transition-colors"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -742,7 +769,7 @@ JKM PRIME DIGITAL PRINTS CO.
                         placeholder="juandelacruz@gmail.com"
                         value={customerEmail}
                         onChange={(e) => setCustomerEmail(e.target.value)}
-                        className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#4840A3] transition-colors"
+                        className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#0284C7] transition-colors"
                       />
                     </div>
                   </div>
@@ -751,7 +778,7 @@ JKM PRIME DIGITAL PRINTS CO.
                 {/* 2. DELIVERY METHOD */}
                 <div className="bg-slate-50/50 p-5 rounded-2xl border border-slate-100/80 space-y-4">
                   <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-                    <span className="h-5 w-1 bg-[#4840A3] rounded-full" />
+                    <span className="h-5 w-1 bg-[#0284C7] rounded-full" />
                     <h4 className="font-sans font-black text-xs text-slate-900 uppercase tracking-wider">2. Delivery / Logistics Method</h4>
                   </div>
 
@@ -764,11 +791,11 @@ JKM PRIME DIGITAL PRINTS CO.
                       }}
                       className={`flex flex-col items-center justify-center p-3 rounded-xl border transition-all cursor-pointer space-y-2 ${
                         deliveryMethod === 'Store Pickup' 
-                          ? 'border-[#4840A3] bg-[#4840A3]/10 text-[#4840A3] shadow-sm' 
+                          ? 'border-[#0284C7] bg-[#E0F2FE]/60 text-[#0F172A] shadow-sm' 
                           : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
                       }`}
                     >
-                      <MapPin className="w-4 h-4" />
+                      <MapPin className="w-4 h-4 text-[#0284C7]" />
                       <span className="text-[10px] font-black uppercase tracking-wider text-center">Store Pickup</span>
                     </button>
                     
@@ -780,11 +807,11 @@ JKM PRIME DIGITAL PRINTS CO.
                       }}
                       className={`flex flex-col items-center justify-center p-3 rounded-xl border transition-all cursor-pointer space-y-2 ${
                         deliveryMethod === 'Customer Books Courier' 
-                          ? 'border-[#4840A3] bg-[#4840A3]/10 text-[#4840A3] shadow-sm' 
+                          ? 'border-[#0284C7] bg-[#E0F2FE]/60 text-[#0F172A] shadow-sm' 
                           : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
                       }`}
                     >
-                      <Truck className="w-4 h-4" />
+                      <Truck className="w-4 h-4 text-[#0284C7]" />
                       <span className="text-[10px] font-black uppercase tracking-wider text-center">Courier Shipping</span>
                     </button>
                   </div>
@@ -792,7 +819,7 @@ JKM PRIME DIGITAL PRINTS CO.
                   {/* Pickup Info Alert */}
                   {deliveryMethod === 'Store Pickup' && (
                     <div className="bg-white border border-slate-100 p-4 rounded-xl flex gap-3 items-start">
-                      <MapPin className="w-4 h-4 text-[#4840A3] mt-0.5 shrink-0" />
+                      <MapPin className="w-4 h-4 text-[#0284C7] mt-0.5 shrink-0" />
                       <div className="space-y-0.5">
                         <span className="text-[9px] font-mono uppercase tracking-wider text-slate-400 font-bold block">Pickup Studio Location</span>
                         <p className="text-slate-700 text-xs font-semibold leading-relaxed">{PICKUP_LOCATION}</p>
@@ -815,7 +842,7 @@ JKM PRIME DIGITAL PRINTS CO.
                           placeholder="Complete Destination Address with Landmarks..."
                           value={deliveryAddress}
                           onChange={(e) => setDeliveryAddress(e.target.value)}
-                          className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#4840A3] transition-colors"
+                          className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#0284C7] transition-colors"
                         />
                       </div>
 
@@ -832,7 +859,7 @@ JKM PRIME DIGITAL PRINTS CO.
                               onClick={() => setSelectedCourier(courier)}
                               className={`py-2 px-3 rounded-xl border text-center text-xs font-bold transition-all cursor-pointer ${
                                 selectedCourier === courier
-                                  ? 'border-[#4840A3] bg-[#4840A3]/10 text-[#4840A3] shadow-xs font-extrabold'
+                                  ? 'border-[#0284C7] bg-[#E0F2FE]/60 text-[#0F172A] shadow-xs font-extrabold'
                                   : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
                               }`}
                             >
@@ -848,7 +875,7 @@ JKM PRIME DIGITAL PRINTS CO.
                 {/* 3. ORDER DETAILS */}
                 <div className="bg-slate-50/50 p-5 rounded-2xl border border-slate-100/80 space-y-4">
                   <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-                    <span className="h-5 w-1 bg-[#4840A3] rounded-full" />
+                    <span className="h-5 w-1 bg-[#0284C7] rounded-full" />
                     <h4 className="font-sans font-black text-xs text-slate-900 uppercase tracking-wider">3. Order Details</h4>
                   </div>
 
@@ -858,7 +885,7 @@ JKM PRIME DIGITAL PRINTS CO.
                       <select
                         value={productOrdered}
                         onChange={(e) => setProductOrdered(e.target.value)}
-                        className="w-full bg-white border border-[#4840A3]/20 px-4 py-3 rounded-xl text-xs text-[#4840A3] focus:outline-none focus:border-[#4840A3] transition-colors cursor-pointer font-bold"
+                        className="w-full bg-white border border-slate-300 px-4 py-3 rounded-xl text-xs text-[#0F172A] focus:outline-none focus:border-[#0284C7] transition-colors cursor-pointer font-bold"
                       >
                         {Array.from(new Set(liveProducts.map(p => p.category))).map(category => (
                           <optgroup key={category} label={category}>
@@ -887,7 +914,7 @@ JKM PRIME DIGITAL PRINTS CO.
                         required
                         value={quantity}
                         onChange={(e) => setQuantity(e.target.value)}
-                        className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#4840A3] transition-colors"
+                        className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#0284C7] transition-colors"
                       />
                     </div>
                   </div>
@@ -900,7 +927,7 @@ JKM PRIME DIGITAL PRINTS CO.
                       placeholder="e.g. White mug with floral layout and 'Teacher Sarah' print. High resolution, vibrant layout."
                       value={orderDescription}
                       onChange={(e) => setOrderDescription(e.target.value)}
-                      className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#4840A3] transition-colors"
+                      className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#0284C7] transition-colors"
                     />
                   </div>
 
@@ -911,7 +938,7 @@ JKM PRIME DIGITAL PRINTS CO.
                       placeholder="e.g. Please wrap carefully. Needs to be completed before Saturday event."
                       value={additionalInstructions}
                       onChange={(e) => setAdditionalInstructions(e.target.value)}
-                      className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#4840A3] transition-colors"
+                      className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#0284C7] transition-colors"
                     />
                   </div>
 
@@ -922,7 +949,7 @@ JKM PRIME DIGITAL PRINTS CO.
                       <select
                         value={printFinish}
                         onChange={(e: any) => setPrintFinish(e.target.value)}
-                        className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#4840A3] transition-colors cursor-pointer font-bold"
+                        className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#0284C7] transition-colors cursor-pointer font-bold"
                       >
                         <option value="glossy">Glossy Protection (Default • No Charge)</option>
                         <option value="matte">Velvet Matte Finish (+₱15/pc)</option>
@@ -938,7 +965,7 @@ JKM PRIME DIGITAL PRINTS CO.
                           id="isRush"
                           checked={isRush}
                           onChange={(e) => setIsRush(e.target.checked)}
-                          className="h-4.5 w-4.5 text-[#4840A3] border-slate-300 rounded focus:ring-[#4840A3] cursor-pointer"
+                          className="h-4.5 w-4.5 text-[#0284C7] border-slate-300 rounded focus:ring-[#0284C7] cursor-pointer"
                         />
                         <label htmlFor="isRush" className="select-none cursor-pointer">
                           <span className="block text-xs font-bold text-slate-900 uppercase">Priority Rush Processing</span>
@@ -949,9 +976,9 @@ JKM PRIME DIGITAL PRINTS CO.
                   </div>
 
                   {/* LIVE PRICE BREAKDOWN & ESTIMATED PRODUCTION PANEL */}
-                  <div className="bg-[#D8EFF7]/75 border border-[#9CBBFC]/60 rounded-2xl p-4.5 space-y-3">
-                    <div className="flex justify-between items-center border-b border-[#4840A3]/12 pb-2">
-                      <span className="text-[10px] uppercase font-mono tracking-wider font-extrabold text-[#4840A3]">Dynamic Order Estimate</span>
+                  <div className="bg-[#E0F2FE]/70 border border-sky-200 rounded-2xl p-4.5 space-y-3">
+                    <div className="flex justify-between items-center border-b border-sky-200 pb-2">
+                      <span className="text-[10px] uppercase font-mono tracking-wider font-extrabold text-[#0F172A]">Dynamic Order Estimate</span>
                       <span className="text-[10px] uppercase font-mono tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-black">
                         {getEstimatedProductionTime()}
                       </span>
@@ -959,27 +986,27 @@ JKM PRIME DIGITAL PRINTS CO.
 
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-medium">
                       <div>
-                        <span className="text-slate-450 block text-[10px] uppercase tracking-wider">Product Cost</span>
+                        <span className="text-slate-500 block text-[10px] uppercase tracking-wider">Product Cost</span>
                         <span className="font-mono text-slate-800 font-bold">₱{productPrice.toLocaleString()} x {quantity}</span>
                       </div>
                       <div>
-                        <span className="text-slate-450 block text-[10px] uppercase tracking-wider">Finish Fee ({printFinish.toUpperCase()})</span>
+                        <span className="text-slate-500 block text-[10px] uppercase tracking-wider">Finish Fee ({printFinish.toUpperCase()})</span>
                         <span className="font-mono text-slate-800 font-bold">₱{finishPrice.toLocaleString()} x {quantity}</span>
                       </div>
                       <div>
-                        <span className="text-slate-450 block text-[10px] uppercase tracking-wider">Logistic Fee</span>
+                        <span className="text-slate-500 block text-[10px] uppercase tracking-wider">Logistic Fee</span>
                         <span className="font-mono text-slate-500 font-semibold italic text-[10px]">Excluded</span>
                       </div>
                       <div>
-                        <span className="text-slate-450 block text-[10px] uppercase tracking-wider">Rush Priority</span>
+                        <span className="text-slate-500 block text-[10px] uppercase tracking-wider">Rush Priority</span>
                         <span className="font-mono text-slate-800 font-bold">₱{rushPrice.toLocaleString()}</span>
                       </div>
                     </div>
 
-                    <div className="border-t border-[#4840A3]/15 pt-3 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                    <div className="border-t border-sky-200 pt-3 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
                       <div>
-                        <span className="text-[10px] uppercase font-mono tracking-wider text-[#4840A3] font-bold block">Estimated Grand Total Quote</span>
-                        <span className="font-mono text-lg font-black text-[#352E82]">₱{calculatedGrandTotal.toLocaleString()}</span>
+                        <span className="text-[10px] uppercase font-mono tracking-wider text-[#0284C7] font-bold block">Estimated Grand Total Quote</span>
+                        <span className="font-mono text-lg font-black text-[#0F172A]">₱{calculatedGrandTotal.toLocaleString()}</span>
                       </div>
                       <div className="text-right sm:text-right">
                         <span className="text-[10px] uppercase font-mono tracking-wider text-emerald-700 font-bold block">50% Downpayment Required</span>
@@ -992,14 +1019,14 @@ JKM PRIME DIGITAL PRINTS CO.
                 {/* 4. DESIGN LINK AND SHARING SETTINGS */}
                 <div className="bg-slate-50/50 p-5 rounded-2xl border border-slate-100/80 space-y-4">
                   <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-                    <span className="h-5 w-1 bg-[#4840A3] rounded-full" />
+                    <span className="h-5 w-1 bg-[#0284C7] rounded-full" />
                     <h4 className="font-sans font-black text-xs text-slate-900 uppercase tracking-wider">4. Provide Your Design Link</h4>
                   </div>
 
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                        <Link className="w-3.5 h-3.5 text-[#4840A3]" />
+                        <Link className="w-3.5 h-3.5 text-[#0284C7]" />
                         Design Link or Cloud Folder URL (Optional)
                       </label>
                       <span className="text-[9px] font-black uppercase text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded tracking-wider">Optional / Alternative</span>
@@ -1010,7 +1037,7 @@ JKM PRIME DIGITAL PRINTS CO.
                         placeholder="Paste Google Drive, Canva, Dropbox, or Imgur link here..."
                         value={designLink}
                         onChange={(e) => setDesignLink(e.target.value)}
-                        className="w-full bg-white border border-slate-200 pl-10 pr-4 py-3 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#4840A3] focus:ring-1 focus:ring-[#4840A3] transition-all font-semibold"
+                        className="w-full bg-white border border-slate-200 pl-10 pr-4 py-3 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0284C7] focus:ring-1 focus:ring-[#0284C7] transition-all font-semibold"
                       />
                       <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                         <Link className="w-4 h-4 text-slate-400" />
@@ -1140,12 +1167,12 @@ JKM PRIME DIGITAL PRINTS CO.
                         placeholder="13-Digit Reference ID..."
                         value={paymentRef}
                         onChange={(e) => setPaymentRef(e.target.value)}
-                        className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#4840A3] transition-all font-semibold font-mono"
+                        className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#0284C7] transition-all font-semibold font-mono"
                       />
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-bold text-[#4840A3] uppercase tracking-wider">Proof of Payment Screenshot</label>
+                      <label className="block text-xs font-bold text-[#0F172A] uppercase tracking-wider">Proof of Payment Screenshot</label>
                       <input
                         type="file"
                         accept="image/*"
@@ -1165,7 +1192,7 @@ JKM PRIME DIGITAL PRINTS CO.
                             }
                           }
                         }}
-                        className="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#D8EFF7] file:text-[#4840A3] hover:file:bg-[#9CBBFC]/40 file:cursor-pointer"
+                        className="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#E0F2FE] file:text-[#0F172A] hover:file:bg-[#BAE6FD] file:cursor-pointer"
                       />
                     </div>
                   </div>
@@ -1185,7 +1212,7 @@ JKM PRIME DIGITAL PRINTS CO.
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-[#4840A3] hover:bg-[#352E82] text-white font-bold text-xs uppercase tracking-widest py-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all shadow-md disabled:bg-slate-400 disabled:cursor-not-allowed"
+                  className="w-full bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-xs uppercase tracking-widest py-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all shadow-md disabled:bg-slate-400 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <>
@@ -1194,7 +1221,7 @@ JKM PRIME DIGITAL PRINTS CO.
                     </>
                   ) : (
                     <>
-                      <CheckCircle2 className="w-4 h-4 text-[#F9CD6A]" />
+                      <CheckCircle2 className="w-4 h-4 text-[#FCC302]" />
                       Submit Order
                     </>
                   )}
@@ -1207,26 +1234,26 @@ JKM PRIME DIGITAL PRINTS CO.
                 animate={{ opacity: 1, scale: 1 }}
                 className="py-10 text-center space-y-6 flex flex-col items-center max-w-md mx-auto"
               >
-                <div className="bg-[#D8EFF7] border border-[#9CBBFC] p-4 rounded-full text-[#4840A3] mb-2">
+                <div className="bg-[#E0F2FE] border border-sky-200 p-4 rounded-full text-[#0284C7] mb-2">
                   <CheckCircle2 className="w-12 h-12" />
                 </div>
                 
                 <div className="space-y-2">
-                  <h3 className="font-display font-bold text-2xl text-[#4840A3] tracking-tight leading-none uppercase">Order Submitted!</h3>
-                  <p className="text-[#4840A3] font-mono text-[10px] uppercase font-bold tracking-widest leading-none mt-1">Ready for confirmation</p>
+                  <h3 className="font-display font-bold text-2xl text-[#0F172A] tracking-tight leading-none uppercase">Order Submitted!</h3>
+                  <p className="text-[#0284C7] font-mono text-[10px] uppercase font-bold tracking-widest leading-none mt-1">Ready for confirmation</p>
                 </div>
 
-                <div className="bg-[#F4FAFE] border border-[#4840A3]/15 p-4 rounded-2xl w-full text-center">
-                  <span className="text-[10px] uppercase font-mono tracking-wider text-[#4840A3]/65 block font-bold">Your Unique Tracking Number</span>
-                  <div className="text-sm font-mono font-bold text-[#352E82] select-all mt-1.5 flex items-center justify-center gap-1.5 bg-white py-2.5 px-3 rounded-xl border border-[#4840A3]/15">
+                <div className="bg-[#F8FAFC] border border-slate-200 p-4 rounded-2xl w-full text-center">
+                  <span className="text-[10px] uppercase font-mono tracking-wider text-slate-500 block font-bold">Your Unique Tracking Number</span>
+                  <div className="text-sm font-mono font-bold text-[#0F172A] select-all mt-1.5 flex items-center justify-center gap-1.5 bg-white py-2.5 px-3 rounded-xl border border-slate-200">
                     {submittedOrderId}
                   </div>
-                  <p className="text-[11px] text-[#4840A3]/75 mt-2 leading-relaxed">
-                    Copy this tracking number and paste it in the <strong className="text-[#4840A3]">Track Order</strong> section on our homepage to monitor printing, payment, and delivery updates.
+                  <p className="text-[11px] text-slate-600 mt-2 leading-relaxed">
+                    Copy this tracking number and paste it in the <strong className="text-[#0F172A]">Track Order</strong> section on our homepage to monitor printing, payment, and delivery updates.
                   </p>
                 </div>
 
-                <p className="text-[#4840A3]/80 text-xs leading-relaxed font-medium">
+                <p className="text-slate-600 text-xs leading-relaxed font-medium">
                   Your order request has been saved. Please proceed to our Messenger page to confirm your payment and discuss any design details with our team.
                 </p>
 
@@ -1246,7 +1273,7 @@ JKM PRIME DIGITAL PRINTS CO.
                         window.setTimeout(() => URL.revokeObjectURL(url), 3000);
                         toast.success('Order summary downloaded!');
                       }}
-                      className="w-full bg-[#F9CD6A] hover:bg-[#F2BF4E] text-[#352E82] font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                      className="w-full bg-[#FCC302] hover:bg-[#EAB308] text-[#0F172A] font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors"
                     >
                       <Download className="w-4 h-4" />
                       Download Order Summary (.txt)
@@ -1257,7 +1284,7 @@ JKM PRIME DIGITAL PRINTS CO.
                     href="https://m.me/Jkmprimedigitalprints"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full bg-[#4840A3] hover:bg-[#352E82] text-white font-bold text-xs uppercase tracking-widest py-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                    className="w-full bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-xs uppercase tracking-widest py-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors"
                   >
                     Proceed to Messenger for Payment
                     <ExternalLink className="w-4 h-4" />

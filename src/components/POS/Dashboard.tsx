@@ -87,15 +87,15 @@ export const Dashboard: React.FC<DashboardProps> = ({ orders, expenses, userLogs
     .sort((a, b) => b.amount - a.amount);
 
   return (
-    <div className="space-y-6 text-[#4840A3]">
+    <div className="space-y-6 text-[#0F172A]">
       {/* Page Header */}
-      <div className="bg-[#F4FAFE] border border-[#4840A3]/15 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-xs">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-xs">
         <div>
-          <h1 className="text-xl font-semibold text-[#352E82] tracking-tight">Executive Dashboard</h1>
-          <p className="text-xs text-[#4840A3]/70 mt-0.5">Real-time financial stream, partner dividends, sales velocity, and audit trail.</p>
+          <h1 className="text-xl font-semibold text-[#0F172A] tracking-tight">Executive Dashboard</h1>
+          <p className="text-xs text-slate-600 mt-0.5">Real-time financial stream, partner dividends, sales velocity, and audit trail.</p>
         </div>
-        <div className="inline-flex items-center gap-2 bg-white border border-[#4840A3]/15 text-[#4840A3] px-3 py-1.5 rounded-xl text-xs font-mono font-medium shadow-xs">
-          <Calendar className="w-3.5 h-3.5 text-[#4840A3]" />
+        <div className="inline-flex items-center gap-2 bg-[#F8FAFC] border border-slate-200 text-[#0F172A] px-3 py-1.5 rounded-xl text-xs font-mono font-medium shadow-xs">
+          <Calendar className="w-3.5 h-3.5 text-[#0284C7]" />
           <span>Audit Period: {todayStr}</span>
         </div>
       </div>
@@ -103,123 +103,123 @@ export const Dashboard: React.FC<DashboardProps> = ({ orders, expenses, userLogs
       {/* Primary KPI Metrics Block */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         {/* Today's Income */}
-        <div className="bg-[#F4FAFE] border border-[#4840A3]/15 p-4 rounded-2xl shadow-xs flex flex-col justify-between">
-          <div className="flex justify-between items-center text-[#4840A3]/70 text-xs font-medium">
+        <div className="bg-white border border-slate-200 p-4 rounded-2xl shadow-xs flex flex-col justify-between">
+          <div className="flex justify-between items-center text-slate-600 text-xs font-medium">
             <span>Today's Income</span>
-            <DollarSign className="w-4 h-4 text-[#4840A3]" />
+            <DollarSign className="w-4 h-4 text-[#0284C7]" />
           </div>
           <div className="mt-3">
-            <div className="font-mono text-2xl font-semibold text-[#352E82] tracking-tight tabular-nums">₱{todayIncome.toLocaleString()}</div>
-            <p className="text-[11px] text-[#4840A3]/60 mt-1">Cash register today</p>
+            <div className="font-mono text-2xl font-semibold text-[#0F172A] tracking-tight tabular-nums">₱{todayIncome.toLocaleString()}</div>
+            <p className="text-[11px] text-slate-500 mt-1">Cash register today</p>
           </div>
         </div>
 
         {/* Weekly Summary */}
-        <div className="bg-[#F4FAFE] border border-[#4840A3]/15 p-4 rounded-2xl shadow-xs flex flex-col justify-between">
-          <div className="flex justify-between items-center text-[#4840A3]/70 text-xs font-medium">
+        <div className="bg-white border border-slate-200 p-4 rounded-2xl shadow-xs flex flex-col justify-between">
+          <div className="flex justify-between items-center text-slate-600 text-xs font-medium">
             <span>7-Day Volume</span>
-            <TrendingUp className="w-4 h-4 text-[#4840A3]/70" />
+            <TrendingUp className="w-4 h-4 text-[#0284C7]" />
           </div>
           <div className="mt-3">
-            <div className="font-mono text-2xl font-semibold text-[#352E82] tracking-tight tabular-nums">₱{weeklyRevenue.toLocaleString()}</div>
-            <p className="text-[11px] text-[#4840A3]/60 mt-1">Rolling weekly revenue</p>
+            <div className="font-mono text-2xl font-semibold text-[#0F172A] tracking-tight tabular-nums">₱{weeklyRevenue.toLocaleString()}</div>
+            <p className="text-[11px] text-slate-500 mt-1">Rolling weekly revenue</p>
           </div>
         </div>
 
         {/* Monthly Revenue */}
-        <div className="bg-[#F4FAFE] border border-[#4840A3]/15 p-4 rounded-2xl shadow-xs flex flex-col justify-between">
-          <div className="flex justify-between items-center text-[#4840A3]/70 text-xs font-medium">
+        <div className="bg-white border border-slate-200 p-4 rounded-2xl shadow-xs flex flex-col justify-between">
+          <div className="flex justify-between items-center text-slate-600 text-xs font-medium">
             <span>Monthly Revenue</span>
             <TrendingUp className="w-4 h-4 text-emerald-700" />
           </div>
           <div className="mt-3">
             <div className="font-mono text-2xl font-semibold text-emerald-700 tracking-tight tabular-nums">₱{monthlyRevenue.toLocaleString()}</div>
-            <p className="text-[11px] text-[#4840A3]/60 mt-1">Current month gross billing</p>
+            <p className="text-[11px] text-slate-500 mt-1">Current month gross billing</p>
           </div>
         </div>
 
         {/* Monthly Expenses */}
-        <div className="bg-[#F4FAFE] border border-[#4840A3]/15 p-4 rounded-2xl shadow-xs flex flex-col justify-between">
-          <div className="flex justify-between items-center text-[#4840A3]/70 text-xs font-medium">
+        <div className="bg-white border border-slate-200 p-4 rounded-2xl shadow-xs flex flex-col justify-between">
+          <div className="flex justify-between items-center text-slate-600 text-xs font-medium">
             <span>Monthly Expenses</span>
             <ArrowDownRight className="w-4 h-4 text-rose-600" />
           </div>
           <div className="mt-3">
             <div className="font-mono text-2xl font-semibold text-rose-600 tracking-tight tabular-nums">₱{monthlyExpenses.toLocaleString()}</div>
-            <p className="text-[11px] text-[#4840A3]/60 mt-1">Total operational cash out</p>
+            <p className="text-[11px] text-slate-500 mt-1">Total operational cash out</p>
           </div>
         </div>
 
         {/* Monthly Net Profit */}
-        <div className="bg-[#4840A3] text-white border border-[#352E82] p-4 rounded-2xl shadow-xs flex flex-col justify-between">
+        <div className="bg-[#0F172A] text-white border border-slate-800 p-4 rounded-2xl shadow-xs flex flex-col justify-between">
           <div className="flex justify-between items-center text-white/85 text-xs font-medium">
             <span>Monthly Net Margin</span>
-            <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-[#F9CD6A] text-[#352E82] font-semibold">Live</span>
+            <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-[#FCC302] text-[#0F172A] font-semibold">Live</span>
           </div>
           <div className="mt-3">
             <div className="font-mono text-2xl font-semibold text-white tracking-tight tabular-nums">₱{netProfit.toLocaleString()}</div>
-            <p className="text-[11px] text-[#9CBBFC] mt-1">Net profit (Rev - Exp)</p>
+            <p className="text-[11px] text-[#38D4FC] mt-1">Net profit (Rev - Exp)</p>
           </div>
         </div>
       </div>
 
       {/* Profit Sharing Dividend Distribution */}
-      <div className="bg-[#F4FAFE] border border-[#4840A3]/15 rounded-2xl shadow-xs overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#4840A3]/10 flex flex-col sm:flex-row justify-between sm:items-center gap-1">
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 bg-[#F8FAFC] flex flex-col sm:flex-row justify-between sm:items-center gap-1">
           <div>
-            <h2 className="text-sm font-semibold text-[#352E82] flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#4840A3]" />
+            <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
+              <Users className="w-4 h-4 text-[#0284C7]" />
               Stakeholder Profit Distribution
             </h2>
-            <p className="text-xs text-[#4840A3]/65">Calculated automatic dividend splits based on current net profit margin.</p>
+            <p className="text-xs text-slate-600">Calculated automatic dividend splits based on current net profit margin.</p>
           </div>
-          <div className="text-xs text-[#4840A3]/75 font-mono font-medium">
-            Net Pool: <span className="text-[#352E82] font-bold tabular-nums">₱{netProfit.toLocaleString()}</span>
+          <div className="text-xs text-slate-600 font-mono font-medium">
+            Net Pool: <span className="text-[#0F172A] font-bold tabular-nums">₱{netProfit.toLocaleString()}</span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#4840A3]/10 bg-white">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white">
           <div className="p-4 sm:p-5 space-y-1">
             <div className="flex justify-between items-center text-xs">
-              <span className="font-medium text-[#352E82]">Mark</span>
-              <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#F9CD6A]/70 text-[#352E82]">30% Partner</span>
+              <span className="font-medium text-[#0F172A]">Mark</span>
+              <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#FEF9C3] text-[#0F172A]">30% Partner</span>
             </div>
-            <div className="font-mono text-xl font-semibold text-[#352E82] mt-1 tabular-nums">₱{shareMark.toLocaleString()}</div>
-            <div className="w-full bg-[#D8EFF7] h-1.5 rounded-full overflow-hidden mt-2">
-              <div className="bg-[#4840A3] h-full rounded-full w-[30%]" />
+            <div className="font-mono text-xl font-semibold text-[#0F172A] mt-1 tabular-nums">₱{shareMark.toLocaleString()}</div>
+            <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mt-2">
+              <div className="bg-[#0F172A] h-full rounded-full w-[30%]" />
             </div>
           </div>
 
           <div className="p-4 sm:p-5 space-y-1">
             <div className="flex justify-between items-center text-xs">
-              <span className="font-medium text-[#352E82]">Kaye</span>
-              <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#F9CD6A]/70 text-[#352E82]">30% Partner</span>
+              <span className="font-medium text-[#0F172A]">Kaye</span>
+              <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#FEF9C3] text-[#0F172A]">30% Partner</span>
             </div>
-            <div className="font-mono text-xl font-semibold text-[#352E82] mt-1 tabular-nums">₱{shareKaye.toLocaleString()}</div>
-            <div className="w-full bg-[#D8EFF7] h-1.5 rounded-full overflow-hidden mt-2">
-              <div className="bg-[#4840A3] h-full rounded-full w-[30%]" />
-            </div>
-          </div>
-
-          <div className="p-4 sm:p-5 space-y-1">
-            <div className="flex justify-between items-center text-xs">
-              <span className="font-medium text-[#352E82]">Jobelle</span>
-              <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#F9CD6A]/70 text-[#352E82]">30% Partner</span>
-            </div>
-            <div className="font-mono text-xl font-semibold text-[#352E82] mt-1 tabular-nums">₱{shareJobelle.toLocaleString()}</div>
-            <div className="w-full bg-[#D8EFF7] h-1.5 rounded-full overflow-hidden mt-2">
-              <div className="bg-[#4840A3] h-full rounded-full w-[30%]" />
+            <div className="font-mono text-xl font-semibold text-[#0F172A] mt-1 tabular-nums">₱{shareKaye.toLocaleString()}</div>
+            <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mt-2">
+              <div className="bg-[#0F172A] h-full rounded-full w-[30%]" />
             </div>
           </div>
 
           <div className="p-4 sm:p-5 space-y-1">
             <div className="flex justify-between items-center text-xs">
-              <span className="font-medium text-[#352E82]">Maintenance</span>
-              <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#9CBBFC]/40 text-[#352E82]">10% Reserve</span>
+              <span className="font-medium text-[#0F172A]">Jobelle</span>
+              <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#FEF9C3] text-[#0F172A]">30% Partner</span>
             </div>
-            <div className="font-mono text-xl font-semibold text-[#352E82] mt-1 tabular-nums">₱{shareMaintenance.toLocaleString()}</div>
-            <div className="w-full bg-[#D8EFF7] h-1.5 rounded-full overflow-hidden mt-2">
-              <div className="bg-[#9CBBFC] h-full rounded-full w-[10%]" />
+            <div className="font-mono text-xl font-semibold text-[#0F172A] mt-1 tabular-nums">₱{shareJobelle.toLocaleString()}</div>
+            <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mt-2">
+              <div className="bg-[#0F172A] h-full rounded-full w-[30%]" />
+            </div>
+          </div>
+
+          <div className="p-4 sm:p-5 space-y-1">
+            <div className="flex justify-between items-center text-xs">
+              <span className="font-medium text-[#0F172A]">Maintenance</span>
+              <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#E0F2FE] text-[#0284C7]">10% Reserve</span>
+            </div>
+            <div className="font-mono text-xl font-semibold text-[#0F172A] mt-1 tabular-nums">₱{shareMaintenance.toLocaleString()}</div>
+            <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mt-2">
+              <div className="bg-[#38D4FC] h-full rounded-full w-[10%]" />
             </div>
           </div>
         </div>
@@ -228,30 +228,30 @@ export const Dashboard: React.FC<DashboardProps> = ({ orders, expenses, userLogs
       {/* Sales Analytics Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Top Selling Products */}
-        <div className="bg-[#F4FAFE] border border-[#4840A3]/15 rounded-2xl shadow-xs p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#4840A3]/10 pb-3">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-xs p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
             <div>
-              <h2 className="text-sm font-semibold text-[#352E82] flex items-center gap-2">
-                <Clipboard className="w-4 h-4 text-[#4840A3]" />
+              <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
+                <Clipboard className="w-4 h-4 text-[#0284C7]" />
                 Top Velocity Products
               </h2>
-              <p className="text-xs text-[#4840A3]/65">Highest volume printing items this month.</p>
+              <p className="text-xs text-slate-600">Highest volume printing items this month.</p>
             </div>
-            <span className="text-xs font-mono text-[#4840A3]/60">{topProducts.length} Items</span>
+            <span className="text-xs font-mono text-slate-500">{topProducts.length} Items</span>
           </div>
 
-          <div className="divide-y divide-[#4840A3]/10">
+          <div className="divide-y divide-slate-100">
             {topProducts.map((p, i) => (
               <div key={i} className="py-2.5 flex justify-between items-center text-xs first:pt-0 last:pb-0">
                 <div className="min-w-0 pr-3">
-                  <span className="font-medium text-[#352E82] truncate block">{p.name}</span>
-                  <span className="text-[#4840A3]/60 text-[11px]">{p.qty} units fulfilled</span>
+                  <span className="font-medium text-[#0F172A] truncate block">{p.name}</span>
+                  <span className="text-slate-500 text-[11px]">{p.qty} units fulfilled</span>
                 </div>
-                <span className="font-mono font-semibold text-[#352E82] shrink-0 tabular-nums">₱{p.rev.toLocaleString()}</span>
+                <span className="font-mono font-semibold text-[#0F172A] shrink-0 tabular-nums">₱{p.rev.toLocaleString()}</span>
               </div>
             ))}
             {topProducts.length === 0 && (
-              <div className="text-center py-6 text-[#4840A3]/55 text-xs">
+              <div className="text-center py-6 text-slate-400 text-xs">
                 No orders recorded in current billing cycle.
               </div>
             )}
@@ -259,16 +259,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ orders, expenses, userLogs
         </div>
 
         {/* Category breakdown */}
-        <div className="bg-[#F4FAFE] border border-[#4840A3]/15 rounded-2xl shadow-xs p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#4840A3]/10 pb-3">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-xs p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
             <div>
-              <h2 className="text-sm font-semibold text-[#352E82] flex items-center gap-2">
-                <Tag className="w-4 h-4 text-[#4840A3]" />
+              <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
+                <Tag className="w-4 h-4 text-[#0284C7]" />
                 Sales by Category
               </h2>
-              <p className="text-xs text-[#4840A3]/65">Proportion of gross billing per print category.</p>
+              <p className="text-xs text-slate-600">Proportion of gross billing per print category.</p>
             </div>
-            <span className="text-xs font-mono text-[#4840A3]/60">{categorySales.length} Categories</span>
+            <span className="text-xs font-mono text-slate-500">{categorySales.length} Categories</span>
           </div>
 
           <div className="space-y-3 pt-1">
@@ -279,12 +279,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ orders, expenses, userLogs
               return (
                 <div key={i} className="space-y-1.5">
                   <div className="flex justify-between text-xs font-medium">
-                    <span className="text-[#352E82]">{c.category}</span>
-                    <span className="font-mono text-[#352E82] tabular-nums">₱{c.amount.toLocaleString()} ({percentage}%)</span>
+                    <span className="text-[#0F172A]">{c.category}</span>
+                    <span className="font-mono text-[#0F172A] tabular-nums">₱{c.amount.toLocaleString()} ({percentage}%)</span>
                   </div>
-                  <div className="h-1.5 bg-[#D8EFF7] rounded-full overflow-hidden">
+                  <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
                     <div 
-                      className="h-full bg-[#4840A3] rounded-full transition-all duration-300" 
+                      className="h-full bg-[#0284C7] rounded-full transition-all duration-300" 
                       style={{ width: `${Math.max(2, percentage)}%` }}
                     />
                   </div>
@@ -292,7 +292,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ orders, expenses, userLogs
               );
             })}
             {categorySales.length === 0 && (
-              <div className="text-center py-6 text-[#4840A3]/55 text-xs">
+              <div className="text-center py-6 text-slate-400 text-xs">
                 No category data available.
               </div>
             )}
@@ -301,32 +301,32 @@ export const Dashboard: React.FC<DashboardProps> = ({ orders, expenses, userLogs
       </div>
 
       {/* User Logs Monitor */}
-      <div className="bg-[#F4FAFE] border border-[#4840A3]/15 rounded-2xl shadow-xs p-5 space-y-3">
-        <div className="flex items-center justify-between border-b border-[#4840A3]/10 pb-3">
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs p-5 space-y-3">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-3">
           <div>
-            <h2 className="text-sm font-semibold text-[#352E82] flex items-center gap-2">
-              <UserCheck className="w-4 h-4 text-[#4840A3]" />
+            <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-[#0284C7]" />
               System Audit Trail
             </h2>
-            <p className="text-xs text-[#4840A3]/65">Recent operator transactions and operational updates.</p>
+            <p className="text-xs text-slate-600">Recent operator transactions and operational updates.</p>
           </div>
-          <span className="text-xs font-mono text-[#4840A3]/60">{userLogs.length} Records</span>
+          <span className="text-xs font-mono text-slate-500">{userLogs.length} Records</span>
         </div>
 
-        <div className="max-h-60 overflow-y-auto divide-y divide-[#4840A3]/10 text-xs font-sans pr-1">
+        <div className="max-h-60 overflow-y-auto divide-y divide-slate-100 text-xs font-sans pr-1">
           {userLogs.map((log) => (
             <div key={log.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 first:pt-0 last:pb-0">
               <div className="flex items-center gap-2.5">
-                <span className="bg-[#D8EFF7] text-[#352E82] font-mono text-[10px] font-semibold px-2 py-0.5 rounded">
+                <span className="bg-[#E0F2FE] text-[#0284C7] font-mono text-[10px] font-semibold px-2 py-0.5 rounded">
                   {log.user}
                 </span>
-                <span className="text-[#352E82] font-medium">{log.action}</span>
+                <span className="text-[#0F172A] font-medium">{log.action}</span>
               </div>
-              <span className="text-[#4840A3]/60 text-[11px] font-mono shrink-0">{log.date} {log.time}</span>
+              <span className="text-slate-500 text-[11px] font-mono shrink-0">{log.date} {log.time}</span>
             </div>
           ))}
           {userLogs.length === 0 && (
-            <div className="text-center py-6 text-[#4840A3]/55 text-xs">
+            <div className="text-center py-6 text-slate-400 text-xs">
               No audit records logged yet.
             </div>
           )}

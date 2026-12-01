@@ -15,7 +15,7 @@ import {
 } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
 import config from '../../firebase-applet-config.json';
-import { PRODUCTS, INITIAL_ORDERS, INITIAL_MATERIALS, PRELOADED_MATERIALS, DEFAULT_REELS } from '../utils/data';
+import { PRODUCTS, LEGACY_DEMO_ORDER_IDS, INITIAL_MATERIALS, PRELOADED_MATERIALS, DEFAULT_REELS } from '../utils/data';
 
 // Initialize Firebase App
 const app = initializeApp({
@@ -182,18 +182,43 @@ export async function seedDatabaseIfNeeded() {
     console.warn('Products seeding note:', e);
   }
 
-  // 2. Seed Orders
+  // 2. Purge Legacy Demo Orders History (do not seed historical demo orders)
   try {
+    const legacyIdSet = new Set(LEGACY_DEMO_ORDER_IDS);
     const orderSnap = await getDocs(ordersCol);
-    if (orderSnap.empty) {
+    const docsToDelete = orderSnap.docs.filter((d) => {
+      if (legacyIdSet.has(d.id)) return true;
+      const data = d.data() as { customerName?: string };
+      return d.id === 'JKM-20261201-001' && data?.customerName === 'Test Receipt Customer';
+    });
+
+    if (docsToDelete.length > 0) {
       const batch = writeBatch(db);
-      INITIAL_ORDERS.forEach((o) => {
-        batch.set(doc(ordersCol, o.id), sanitizeForFirestore(o));
+      docsToDelete.forEach((d) => {
+        batch.delete(d.ref);
       });
       await batch.commit();
     }
+
+    if (typeof window !== 'undefined') {
+      const savedOrdersRaw = window.localStorage.getItem('jkm_orders_v2');
+      if (savedOrdersRaw) {
+        const parsed = JSON.parse(savedOrdersRaw);
+        if (Array.isArray(parsed)) {
+          const filtered = parsed.filter(
+            (o: { id?: string; customerName?: string }) =>
+              o?.id &&
+              !legacyIdSet.has(o.id) &&
+              !(o.id === 'JKM-20261201-001' && o.customerName === 'Test Receipt Customer')
+          );
+          if (filtered.length !== parsed.length) {
+            window.localStorage.setItem('jkm_orders_v2', JSON.stringify(filtered));
+          }
+        }
+      }
+    }
   } catch (e) {
-    console.warn('Orders seeding note:', e);
+    console.warn('Orders cleanup note:', e);
   }
 
   // 3. Seed Inventory with Preloaded Materials

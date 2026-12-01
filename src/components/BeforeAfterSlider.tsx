@@ -33,7 +33,7 @@ export const BeforeAfterSlider: React.FC = () => {
     <div className="space-y-3">
       <div
         ref={containerRef}
-        className="relative aspect-video w-full rounded-2xl overflow-hidden border border-[#4840A3]/20 bg-[#352E82] select-none cursor-ew-resize"
+        className="relative aspect-video w-full rounded-2xl overflow-hidden border border-slate-200 bg-[#0F172A] select-none cursor-ew-resize"
         onMouseMove={handleMouseMove}
         onMouseDown={handleMouseDown}
         onTouchMove={handleTouchMove}
@@ -46,7 +46,7 @@ export const BeforeAfterSlider: React.FC = () => {
             className="w-full h-full object-cover filter blur-[1.2px] saturate-[72%] contrast-[88%] brightness-[90%]"
             referrerPolicy="no-referrer"
           />
-          <div className="absolute top-3 left-3 bg-[#352E82]/90 text-[#D8EFF7] text-xs font-medium px-3 py-1.5 rounded-md z-10">
+          <div className="absolute top-3 left-3 bg-[#0F172A]/90 text-slate-100 text-xs font-medium px-3 py-1.5 rounded-md z-10">
             Raw File (Uncalibrated)
           </div>
         </div>
@@ -62,23 +62,23 @@ export const BeforeAfterSlider: React.FC = () => {
             className="w-full h-full object-cover filter saturate-[112%] contrast-[106%] brightness-[103%]"
             referrerPolicy="no-referrer"
           />
-          <div className="absolute top-3 right-3 bg-[#4840A3] text-white text-xs font-semibold px-3 py-1.5 rounded-md z-20 border border-[#F9CD6A]/50">
+          <div className="absolute top-3 right-3 bg-[#0F172A] text-white text-xs font-semibold px-3 py-1.5 rounded-md z-20 border border-[#FCC302]/70">
             JKM Color Calibrated
           </div>
         </div>
 
         {/* Divider */}
         <div
-          className="absolute top-0 bottom-0 w-0.5 bg-[#D8EFF7] cursor-ew-resize flex items-center justify-center z-30"
+          className="absolute top-0 bottom-0 w-0.5 bg-white cursor-ew-resize flex items-center justify-center z-30"
           style={{ left: `${sliderPosition}%` }}
         >
-          <div className="w-9 h-9 rounded-full bg-white text-[#4840A3] border-2 border-[#F9CD6A] flex items-center justify-center shadow-md select-none">
+          <div className="w-9 h-9 rounded-full bg-white text-[#0F172A] border-2 border-[#FCC302] flex items-center justify-center shadow-md select-none">
             <MoveHorizontal className="w-4 h-4" />
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-4 text-xs text-[#4840A3]/75">
+      <div className="flex items-center justify-between gap-4 text-xs text-slate-600">
         <span>Drag slider to compare pre-flight color calibration</span>
         <input
           type="range"
@@ -87,7 +87,7 @@ export const BeforeAfterSlider: React.FC = () => {
           value={Math.round(sliderPosition)}
           onChange={(e) => setSliderPosition(Number(e.target.value))}
           aria-label="Adjust color calibration comparison slider"
-          className="w-32 accent-[#4840A3] cursor-pointer"
+          className="w-32 accent-[#0284C7] cursor-pointer"
         />
       </div>
     </div>

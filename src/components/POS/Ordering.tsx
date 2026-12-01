@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ShoppingCart, Plus, Minus, Trash2, Search, Tag, Receipt, Sparkles, X } from 'lucide-react';
 import { Product, CartItem, Order, PaymentType, PaymentMethod } from '../../types';
 import { useToast } from '../Toast';
+import { resolveCustomerAccountForOrder, isValidEmail } from '../../utils/emailNotifications';
 
 interface OrderingProps {
   products: Product[];
@@ -35,6 +36,7 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
   const [cart, setCart] = useState<CartItem[]>([]);
   const [customerName, setCustomerName] = useState('');
   const [customerContact, setCustomerContact] = useState('');
+  const [customerEmail, setCustomerEmail] = useState('');
   const [discountAmount, setDiscountAmount] = useState<number>(0);
   
   // Checkout Payment State
@@ -236,10 +238,22 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
     const formattedDate = today.toLocaleDateString('en-CA');
     const formattedTime = today.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 
+    const matchedAccount = resolveCustomerAccountForOrder({
+      customerName: customerName.trim(),
+      customerContact: customerContact.trim(),
+      customerEmail: customerEmail.trim(),
+    });
+    const resolvedEmail = isValidEmail(customerEmail)
+      ? customerEmail.trim().toLowerCase()
+      : matchedAccount && isValidEmail(matchedAccount.email)
+      ? matchedAccount.email.trim().toLowerCase()
+      : undefined;
+
     const newOrder: Order = {
       id: orderNum,
       customerName: customerName.trim(),
       customerContact: customerContact.trim() || undefined,
+      customerEmail: resolvedEmail,
       date: formattedDate,
       time: formattedTime,
       items: [...cart],
@@ -273,6 +287,7 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
       setCart([]);
       setCustomerName('');
       setCustomerContact('');
+      setCustomerEmail('');
       setDiscountAmount(0);
       setPaymentType('Full Payment');
       setPaymentMethod('Cash');
@@ -295,17 +310,17 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
   });
 
   return (
-    <div className="flex flex-col gap-4 text-[#4840A3] h-full overflow-hidden">
+    <div className="flex flex-col gap-4 text-[#0F172A] h-full overflow-hidden">
       
       {/* Mobile-only Segmented View Switcher */}
-      <div className="lg:hidden flex bg-[#D8EFF7] p-1 rounded-xl shrink-0 border border-[#9CBBFC]/50">
+      <div className="lg:hidden flex bg-slate-100 p-1 rounded-xl shrink-0 border border-slate-200">
         <button
           type="button"
           onClick={() => setMobileView('catalog')}
           className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-1.5 ${
             mobileView === 'catalog' 
-              ? 'bg-[#4840A3] text-white shadow-xs' 
-              : 'text-[#4840A3]/75 hover:text-[#4840A3]'
+              ? 'bg-[#0F172A] text-white shadow-xs' 
+              : 'text-slate-600 hover:text-[#0F172A]'
           }`}
         >
           <Search className="w-3.5 h-3.5" />
@@ -316,14 +331,14 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
           onClick={() => setMobileView('cart')}
           className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-1.5 relative ${
             mobileView === 'cart' 
-              ? 'bg-[#4840A3] text-white shadow-xs' 
-              : 'text-[#4840A3]/75 hover:text-[#4840A3]'
+              ? 'bg-[#0F172A] text-white shadow-xs' 
+              : 'text-slate-600 hover:text-[#0F172A]'
           }`}
         >
           <ShoppingCart className="w-3.5 h-3.5" />
           Cart Sheet
           {cart.length > 0 && (
-            <span className="bg-[#F9CD6A] text-[#352E82] font-bold text-[10px] font-mono px-1.5 py-0.2 rounded-full flex items-center justify-center min-w-4 h-4">
+            <span className="bg-[#FCC302] text-[#0F172A] font-bold text-[10px] font-mono px-1.5 py-0.2 rounded-full flex items-center justify-center min-w-4 h-4">
               {cart.reduce((sum, item) => sum + item.quantity, 0)}
             </span>
           )}
@@ -333,35 +348,35 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0">
         {/* LEFT: Product Catalog (Col Span 7) */}
         <div className={`lg:col-span-7 flex flex-col h-full overflow-hidden space-y-3.5 ${mobileView === 'catalog' ? 'flex' : 'hidden lg:flex'}`}>
-          <div className="bg-[#F4FAFE] border border-[#4840A3]/15 rounded-2xl p-4 space-y-3 shadow-xs shrink-0">
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-xs shrink-0">
             <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
               <div>
-                <h3 className="font-semibold text-sm text-[#352E82]">Product Catalog</h3>
-                <p className="text-[#4840A3]/65 text-xs mt-0.5">Select products to add to the order fulfillment cart.</p>
+                <h3 className="font-semibold text-sm text-[#0F172A]">Product Catalog</h3>
+                <p className="text-slate-500 text-xs mt-0.5">Select products to add to the order fulfillment cart.</p>
               </div>
               {/* Search inputs */}
               <div className="relative w-full sm:max-w-xs">
-                <Search className="w-3.5 h-3.5 text-[#4840A3]/45 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Search catalog..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-white border border-[#4840A3]/18 rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#4840A3] focus:outline-none focus:border-[#4840A3]"
+                  className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#0284C7]"
                 />
               </div>
             </div>
 
             {/* Categories Pills */}
-            <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[#4840A3]/10">
+            <div className="flex flex-wrap gap-1.5 pt-1 border-t border-slate-200">
               {categories.map(cat => (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     selectedCategory === cat 
-                      ? 'bg-[#4840A3] text-white shadow-xs' 
-                      : 'bg-white hover:bg-[#D8EFF7] text-[#4840A3]/80 border border-[#4840A3]/15'
+                      ? 'bg-[#0F172A] text-white shadow-xs' 
+                      : 'bg-white hover:bg-[#E0F2FE] text-slate-700 border border-slate-200'
                   }`}
                 >
                   {cat}
@@ -376,31 +391,31 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
               <div
                 key={p.id}
                 onClick={() => handleProductClick(p)}
-                className="bg-[#F4FAFE] border border-[#4840A3]/15 rounded-2xl p-3.5 flex flex-col justify-between cursor-pointer hover:border-[#4840A3] hover:bg-white hover:shadow-xs transition-all group h-full"
+                className="bg-white border border-slate-200 rounded-2xl p-3.5 flex flex-col justify-between cursor-pointer hover:border-[#0284C7] hover:shadow-xs transition-all group h-full"
               >
                 <div className="space-y-1.5">
                   <div className="flex justify-between items-center">
-                    <span className="bg-[#F9CD6A]/70 text-[#352E82] text-[10px] font-semibold px-1.5 py-0.5 rounded">
+                    <span className="bg-[#FEF9C3] text-[#0F172A] text-[10px] font-semibold px-1.5 py-0.5 rounded">
                       {p.category}
                     </span>
-                    <span className="text-[10px] text-[#4840A3]/50 font-mono">#{p.id}</span>
+                    <span className="text-[10px] text-slate-400 font-mono">#{p.id}</span>
                   </div>
                   
                   <div className="pt-1">
-                    <h4 className="font-semibold text-xs text-[#352E82] group-hover:text-[#4840A3] transition-colors line-clamp-2 leading-snug">
+                    <h4 className="font-semibold text-xs text-[#0F172A] group-hover:text-[#0284C7] transition-colors line-clamp-2 leading-snug">
                       {p.name}
                     </h4>
-                    <p className="text-[#4840A3]/65 text-[11px] mt-0.5 line-clamp-2 leading-normal">
+                    <p className="text-slate-500 text-[11px] mt-0.5 line-clamp-2 leading-normal">
                       {p.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-[#4840A3]/10 flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-[#352E82] tabular-nums">
+                <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold text-[#0F172A] tabular-nums">
                     ₱{p.basePrice.toLocaleString()}
                   </span>
-                  <div className="bg-white border border-[#4840A3]/18 text-[#4840A3] p-1 rounded-lg group-hover:bg-[#4840A3] group-hover:text-white group-hover:border-[#4840A3] transition-colors">
+                  <div className="bg-[#F8FAFC] border border-slate-200 text-[#0F172A] p-1 rounded-lg group-hover:bg-[#0F172A] group-hover:text-white group-hover:border-[#0F172A] transition-colors">
                     <Plus className="w-3.5 h-3.5" />
                   </div>
                 </div>
@@ -408,8 +423,8 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
             ))}
 
             {filteredProducts.length === 0 && (
-              <div className="col-span-full text-center py-12 bg-[#F4FAFE] border border-[#4840A3]/15 rounded-2xl">
-                <p className="text-[#4840A3]/60 text-xs">No products matching current filter criteria.</p>
+              <div className="col-span-full text-center py-12 bg-white border border-slate-200 rounded-2xl">
+                <p className="text-slate-500 text-xs">No products matching current filter criteria.</p>
               </div>
             )}
           </div>
@@ -417,13 +432,13 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
 
         {/* RIGHT: Active Shopping Cart (Col Span 5) */}
         <div className={`lg:col-span-5 h-full flex flex-col overflow-hidden ${mobileView === 'cart' ? 'flex' : 'hidden lg:flex'}`}>
-          <div className="bg-[#F4FAFE] border border-[#4840A3]/15 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col h-full overflow-hidden space-y-3.5">
-            <div className="flex items-center justify-between border-b border-[#4840A3]/10 pb-3">
-              <h3 className="font-semibold text-sm text-[#352E82] flex items-center gap-1.5">
-                <ShoppingCart className="w-4 h-4 text-[#4840A3]" />
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col h-full overflow-hidden space-y-3.5">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <h3 className="font-semibold text-sm text-[#0F172A] flex items-center gap-1.5">
+                <ShoppingCart className="w-4 h-4 text-[#0284C7]" />
                 Fulfillment Cart
               </h3>
-              <span className="font-mono text-[11px] bg-[#4840A3] text-white px-2.5 py-0.5 rounded font-medium tabular-nums">
+              <span className="font-mono text-[11px] bg-[#0F172A] text-white px-2.5 py-0.5 rounded font-medium tabular-nums">
                 {cart.reduce((sum, item) => sum + item.quantity, 0)} items
               </span>
             </div>
@@ -455,6 +470,16 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
                       className="w-full bg-white border border-slate-200 rounded-md px-2.5 py-1 text-xs text-slate-800 focus:outline-none focus:border-slate-900 font-mono"
                     />
                   </div>
+                </div>
+                <div>
+                  <label className="block text-[10px] text-slate-500 font-medium mb-1">Registered Email (Receipt Notification)</label>
+                  <input
+                    type="email"
+                    placeholder="Auto-matched for portal customers or enter email"
+                    value={customerEmail}
+                    onChange={(e) => setCustomerEmail(e.target.value)}
+                    className="w-full bg-white border border-slate-200 rounded-md px-2.5 py-1 text-xs text-slate-800 focus:outline-none focus:border-slate-900"
+                  />
                 </div>
               </div>
 
@@ -605,8 +630,8 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
                   onClick={() => setPaymentType('Full Payment')}
                   className={`py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                     paymentType === 'Full Payment' 
-                      ? 'bg-[#4840A3] text-white' 
-                      : 'bg-white border border-[#4840A3]/15 text-[#4840A3]/80 hover:bg-[#D8EFF7]'
+                      ? 'bg-[#0F172A] text-white' 
+                      : 'bg-white border border-slate-200 text-slate-700 hover:bg-[#E0F2FE]'
                   }`}
                 >
                   Full Payment
@@ -616,8 +641,8 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
                   onClick={() => setPaymentType('Down Payment')}
                   className={`py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                     paymentType === 'Down Payment' 
-                      ? 'bg-[#4840A3] text-white' 
-                      : 'bg-white border border-[#4840A3]/15 text-[#4840A3]/80 hover:bg-[#D8EFF7]'
+                      ? 'bg-[#0F172A] text-white' 
+                      : 'bg-white border border-slate-200 text-slate-700 hover:bg-[#E0F2FE]'
                   }`}
                 >
                   Down Payment (50%)
@@ -662,7 +687,7 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
 
               {/* Payment Method */}
               <div>
-                <label className="block text-[10px] text-[#4840A3]/70 font-medium mb-1.5">Payment Method</label>
+                <label className="block text-[10px] text-slate-500 font-medium mb-1.5">Payment Method</label>
                 <div className="grid grid-cols-3 gap-1.5">
                   {(['Cash', 'GCash', 'Bank Transfer'] as PaymentMethod[]).map(method => (
                     <button
@@ -671,8 +696,8 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
                       onClick={() => setPaymentMethod(method)}
                       className={`py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                         paymentMethod === method 
-                          ? 'bg-[#4840A3] text-white' 
-                          : 'bg-white border border-[#4840A3]/15 text-[#4840A3]/80 hover:bg-[#D8EFF7]'
+                          ? 'bg-[#0F172A] text-white' 
+                          : 'bg-white border border-slate-200 text-slate-700 hover:bg-[#E0F2FE]'
                       }`}
                     >
                       {method}
@@ -717,25 +742,25 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
 
               {/* Fulfillment internal notes */}
               <div>
-                <label className="block text-[10px] text-[#4840A3]/70 font-medium mb-1">Internal Notes</label>
+                <label className="block text-[10px] text-slate-500 font-medium mb-1">Internal Notes</label>
                 <textarea
                   placeholder="Order instructions, proofing details..."
                   rows={2}
                   value={orderNotes}
                   onChange={(e) => setOrderNotes(e.target.value)}
-                  className="w-full bg-white border border-[#4840A3]/18 rounded-xl px-2.5 py-1.5 text-xs text-[#4840A3] focus:outline-none focus:border-[#4840A3] font-sans resize-none"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#0284C7] font-sans resize-none"
                 />
               </div>
             </div>
 
             {/* Check Out Action (Sticky at bottom) */}
-            <div className="pt-2.5 border-t border-[#4840A3]/10 shrink-0">
+            <div className="pt-2.5 border-t border-slate-200 shrink-0">
               <button
                 onClick={handleCheckout}
                 disabled={cart.length === 0}
-                className="w-full bg-[#4840A3] hover:bg-[#352E82] text-white font-semibold py-2.5 rounded-xl text-xs transition-colors shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:bg-[#4840A3]/15 disabled:text-[#4840A3]/40 disabled:cursor-not-allowed"
+                className="w-full bg-[#0F172A] hover:bg-[#1E293B] text-white font-semibold py-2.5 rounded-xl text-xs transition-colors shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed"
               >
-                <Receipt className="w-3.5 h-3.5 text-[#F9CD6A]" />
+                <Receipt className="w-3.5 h-3.5 text-[#FCC302]" />
                 Place Order & Generate Receipt
               </button>
             </div>

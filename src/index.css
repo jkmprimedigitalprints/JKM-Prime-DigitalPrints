@@ -6,28 +6,32 @@
   --font-display: "Plus Jakarta Sans", "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Official JKM Prime Digital Prints Brand Palette */
-  --color-jkm-indigo: #4840A3;
-  --color-jkm-indigo-deep: #352E82;
-  --color-jkm-ice: #D8EFF7;
-  --color-jkm-ice-soft: #EAF5FB;
-  --color-jkm-periwinkle: #9CBBFC;
-  --color-jkm-periwinkle-soft: #E5EEFE;
-  --color-jkm-yellow: #F9CD6A;
-  --color-jkm-yellow-soft: #FEF3CF;
+  /* Official JKM Prime Digital Prints Logo Palette */
+  --color-jkm-ink: #0F172A;
+  --color-jkm-ink-deep: #1E293B;
+  --color-jkm-canvas: #F6F8FB;
+  --color-jkm-surface: #FFFFFF;
+  --color-jkm-cyan: #38D4FC;
+  --color-jkm-cyan-deep: #0284C7;
+  --color-jkm-cyan-soft: #E0F2FE;
+  --color-jkm-violet: #7E13F7;
+  --color-jkm-magenta: #F41F71;
+  --color-jkm-orange: #FB6A11;
+  --color-jkm-amber: #FCC302;
+  --color-jkm-amber-soft: #FEF9C3;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #D8EFF7;
-    color: #4840A3;
+    background-color: #F6F8FB;
+    color: #0F172A;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #D8EFF7;
-    color: #4840A3;
+    background-color: #F6F8FB;
+    color: #0F172A;
     overflow-x: hidden;
   }
 
@@ -36,7 +40,16 @@
   }
 }
 
-/* Print Specific Styles for Formal Receipt & Quotation */
+.jkm-spectrum-bar {
+  background: linear-gradient(90deg, #38D4FC 0%, #4BABFF 22%, #7E13F7 48%, #F41F71 72%, #FB6A11 88%, #FCC302 100%);
+}
+
+/* Print Specific Styles for Formal A6 Portrait Receipt & Documents */
+@page a6-receipt {
+  size: 105mm 148mm;
+  margin: 0;
+}
+
 @media print {
   @page {
     size: auto;
@@ -63,7 +76,32 @@
   }
 
   #formal-printable-receipt,
-  #customer-formal-printable-receipt,
+  #customer-formal-printable-receipt {
+    page: a6-receipt;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 105mm !important;
+    height: 148mm !important;
+    max-width: 105mm !important;
+    max-height: 148mm !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    transform: none !important;
+    overflow: hidden !important;
+  }
+
+  [data-receipt-scale-wrapper] {
+    transform: none !important;
+    width: 105mm !important;
+    height: 148mm !important;
+    box-shadow: none !important;
+  }
+
   #printable-quotation,
   #reconciliation-printable-report {
     position: absolute;
@@ -82,17 +120,18 @@
 
 /* Clean Formal Document Export Styles */
 #formal-printable-receipt.is-exporting,
-#customer-formal-printable-receipt.is-exporting {
-  width: 794px !important;
-  max-width: 794px !important;
-  height: auto !important;
-  max-height: none !important;
-  overflow: visible !important;
-  overflow-y: visible !important;
-  padding: 40px !important;
+#customer-formal-printable-receipt.is-exporting,
+#formal-printable-receipt-export.is-exporting,
+#customer-formal-printable-receipt-export.is-exporting {
+  width: 420px !important;
+  max-width: 420px !important;
+  height: 592px !important;
+  max-height: 592px !important;
+  overflow: hidden !important;
   background-color: #ffffff !important;
   box-shadow: none !important;
   border-radius: 0px !important;
+  transform: none !important;
 }
 
 #printable-quotation.is-exporting {

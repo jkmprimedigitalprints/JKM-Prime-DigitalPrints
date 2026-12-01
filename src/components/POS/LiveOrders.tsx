@@ -4,11 +4,11 @@
  */
 
 import React, { useState } from 'react';
-import { Search, Receipt, Trash2, DollarSign, ArrowRight, CheckCircle2, FileSpreadsheet, FileText, Calendar, Filter, Link, ExternalLink, Edit, X, Download, Eye, Check, AlertTriangle, RotateCcw } from 'lucide-react';
+import { Search, Receipt, Trash2, DollarSign, ArrowRight, CheckCircle2, FileSpreadsheet, FileText, Calendar, Filter, Link, ExternalLink, Edit, X, Download, Eye, Check, AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Order, OrderStatus, PaymentMethod, PaymentType } from '../../types';
 import { useToast } from '../Toast';
-import { INITIAL_ORDERS, PRODUCTS } from '../../utils/data';
+import { PRODUCTS } from '../../utils/data';
 import { downloadAsset } from '../../utils/downloadUtils';
 import { ImageLightbox, LightboxItem } from '../ImageLightbox';
 
@@ -123,7 +123,6 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
   const [selectedPaymentType, setSelectedPaymentType] = useState<PaymentType>('Full Payment');
   const [downPaymentInput, setDownPaymentInput] = useState<string>('');
   const [paymentModalError, setPaymentModalError] = useState<string>('');
-  const [showRestoreDemoModal, setShowRestoreDemoModal] = useState(false);
 
   const handleOpenEditModal = (order: Order) => {
     setEditingOrder(order);
@@ -538,20 +537,6 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
     }
   };
 
-  // Restore original live orders history demo data
-  const restoreDemoData = () => {
-    setShowRestoreDemoModal(true);
-  };
-
-  const confirmRestoreDemoData = () => {
-    const existingIds = new Set(orders.map(o => o.id));
-    const missingInitial = INITIAL_ORDERS.filter(o => !existingIds.has(o.id));
-    const merged = [...orders, ...missingInitial];
-    onUpdateOrders(merged);
-    setShowRestoreDemoModal(false);
-    toast.success('Live orders history database restored.');
-  };
-
   const exportToExcel = () => {
     if (filteredOrders.length === 0) {
       toast.error('No orders found to export!');
@@ -672,7 +657,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
               display: flex;
               justify-content: space-between;
               align-items: center;
-              border-bottom: 2px solid #4840A3;
+              border-bottom: 2px solid #0F172A;
               padding-bottom: 20px;
               margin-bottom: 30px;
             }
@@ -680,7 +665,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
               font-size: 22px;
               font-weight: 800;
               letter-spacing: -0.025em;
-              color: #4840A3;
+              color: #0F172A;
               margin: 0;
             }
             .subtitle {
@@ -693,7 +678,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
               font-weight: 700;
               text-align: right;
               margin: 0;
-              color: #4840A3;
+              color: #0284C7;
             }
             .metadata {
               font-size: 11px;
@@ -779,7 +764,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
             </div>
             <div class="card">
               <div class="card-label">Accumulated Revenue</div>
-              <div class="card-val" style="color: #4840A3;">₱${totalRevenue.toLocaleString()}</div>
+              <div class="card-val" style="color: #0284C7;">₱${totalRevenue.toLocaleString()}</div>
             </div>
             <div class="card">
               <div class="card-label">Total Active Balance</div>
@@ -868,18 +853,18 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
   );
 
   return (
-    <div className="space-y-4 text-[#4840A3]">
+    <div className="space-y-4 text-[#0F172A]">
       {pendingOnlineOrders.length > 0 && (
-        <div className="bg-[#F4FAFE] border border-[#9CBBFC] text-[#4840A3] p-3.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
+        <div className="bg-white border border-sky-200 text-[#0F172A] p-3.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
           <div className="flex items-center gap-2.5">
-            <div className="bg-[#F9CD6A]/50 text-[#352E82] p-2 rounded-xl shrink-0">
+            <div className="bg-[#FEF9C3] text-[#0F172A] p-2 rounded-xl shrink-0">
               <Link className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-[#4840A3] flex items-center gap-2">
+              <p className="text-xs font-semibold text-[#0F172A] flex items-center gap-2">
                 Pending Online Inquiries ({pendingOnlineOrders.length})
               </p>
-              <p className="text-[11px] text-[#4840A3]/80">
+              <p className="text-[11px] text-slate-600">
                 {pendingOnlineOrders.length} order requests awaiting pricing review, customer files, or payment confirmation.
               </p>
             </div>
@@ -891,7 +876,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
               setSelectedMonth('All');
               setSelectedSpecificDate('');
             }}
-            className="bg-[#4840A3] hover:bg-[#352E82] text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+            className="bg-[#0F172A] hover:bg-[#1E293B] text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-xs"
           >
             Review Pending
           </button>
@@ -899,33 +884,26 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
       )}
 
       {/* Controls Bar */}
-      <div className="bg-[#F4FAFE] border border-[#9CBBFC]/50 p-4 rounded-2xl flex flex-col gap-3.5 shadow-xs">
+      <div className="bg-white border border-slate-200 p-4 rounded-2xl flex flex-col gap-3.5 shadow-xs">
         
         {/* Row 1: Search and Export Actions */}
         <div className="flex flex-col lg:flex-row gap-3 items-center justify-between">
           <div className="relative w-full lg:max-w-sm">
-            <Search className="w-4 h-4 text-[#4840A3]/45 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search by Order ID or Client Name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-white border border-[#9CBBFC]/60 rounded-xl pl-9 pr-3.5 py-1.5 text-xs text-[#4840A3] focus:outline-none focus:border-[#4840A3] transition-colors font-mono"
+              className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl pl-9 pr-3.5 py-1.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#0284C7] transition-colors font-mono"
             />
           </div>
 
           {/* Export Action Buttons */}
           <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
             <button
-              onClick={restoreDemoData}
-              className="bg-white hover:bg-[#D8EFF7]/70 text-[#4840A3] border border-[#9CBBFC]/60 px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Restore / Merge Original Demo Orders History Database"
-            >
-              <span>Restore Demo Data</span>
-            </button>
-            <button
               onClick={exportToExcel}
-              className="bg-white hover:bg-[#D8EFF7]/70 text-[#4840A3] border border-[#9CBBFC]/60 px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="bg-white hover:bg-[#E0F2FE] text-[#0F172A] border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
               title="Export dynamic filter set as Microsoft Excel sheet"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
@@ -933,7 +911,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
             </button>
             <button
               onClick={exportToPDF}
-              className="bg-[#4840A3] hover:bg-[#352E82] text-white px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+              className="bg-[#0F172A] hover:bg-[#1E293B] text-white px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
               title="Compile and download stylized PDF audit sheet"
             >
               <FileText className="w-3.5 h-3.5" />
@@ -943,7 +921,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
         </div>
 
         {/* Divider */}
-        <div className="border-t border-[#9CBBFC]/40" />
+        <div className="border-t border-slate-200" />
 
         {/* Row 2: Date Filters & Status Filters */}
         <div className="flex flex-col md:flex-row gap-3 items-start md:items-center justify-between">
@@ -951,15 +929,15 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
           {/* Calendar & Month-Year Filters */}
           <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
             {/* Month Dropdown */}
-            <div className="flex items-center gap-1.5 bg-white border border-[#9CBBFC]/60 px-2.5 py-1.5 rounded-xl text-xs font-medium text-[#4840A3]">
-              <Calendar className="w-3.5 h-3.5 text-[#4840A3]/50" />
+            <div className="flex items-center gap-1.5 bg-[#F8FAFC] border border-slate-200 px-2.5 py-1.5 rounded-xl text-xs font-medium text-[#0F172A]">
+              <Calendar className="w-3.5 h-3.5 text-[#0284C7]" />
               <select
                 value={selectedMonth}
                 onChange={(e) => {
                   setSelectedMonth(e.target.value);
                   setSelectedSpecificDate('');
                 }}
-                className="bg-transparent focus:outline-none cursor-pointer text-xs font-medium text-[#4840A3]"
+                className="bg-transparent focus:outline-none cursor-pointer text-xs font-medium text-[#0F172A]"
               >
                 <option value="All">All Months</option>
                 {availableMonths.map((m) => (
@@ -971,9 +949,9 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
             </div>
 
             {/* Specific Date Picker */}
-            <div className="flex items-center gap-1.5 bg-white border border-[#9CBBFC]/60 px-2.5 py-1.5 rounded-xl text-xs font-medium text-[#4840A3]">
-              <Filter className="w-3.5 h-3.5 text-[#4840A3]/50" />
-              <span className="text-[#4840A3]/55 text-xs mr-0.5">Date:</span>
+            <div className="flex items-center gap-1.5 bg-[#F8FAFC] border border-slate-200 px-2.5 py-1.5 rounded-xl text-xs font-medium text-[#0F172A]">
+              <Filter className="w-3.5 h-3.5 text-[#0284C7]" />
+              <span className="text-slate-500 text-xs mr-0.5">Date:</span>
               <input
                 type="date"
                 value={selectedSpecificDate}
@@ -981,12 +959,12 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                   setSelectedSpecificDate(e.target.value);
                   setSelectedMonth('All');
                 }}
-                className="bg-transparent focus:outline-none text-[#4840A3] text-xs font-mono cursor-pointer"
+                className="bg-transparent focus:outline-none text-[#0F172A] text-xs font-mono cursor-pointer"
               />
               {selectedSpecificDate && (
                 <button
                   onClick={() => setSelectedSpecificDate('')}
-                  className="text-[#4840A3]/60 hover:text-rose-600 text-[10px] ml-1 font-semibold transition-colors cursor-pointer"
+                  className="text-slate-500 hover:text-rose-600 text-[10px] ml-1 font-semibold transition-colors cursor-pointer"
                 >
                   Clear
                 </button>
@@ -1002,8 +980,8 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                 onClick={() => setFilterStatus(status)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                   filterStatus === status 
-                    ? 'bg-[#4840A3] text-white font-semibold shadow-xs' 
-                    : 'text-[#4840A3]/75 hover:bg-[#D8EFF7]'
+                    ? 'bg-[#0F172A] text-white font-semibold shadow-xs' 
+                    : 'text-slate-600 hover:bg-[#E0F2FE]'
                 }`}
               >
                 {status}
@@ -1016,10 +994,10 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
       </div>
 
       {/* Orders Table Panel */}
-      <div className="bg-[#F4FAFE] border border-[#9CBBFC]/50 rounded-2xl shadow-xs overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#4840A3] text-[#D8EFF7] uppercase font-mono text-[10px] font-semibold tracking-wider">
+            <thead className="bg-[#0F172A] text-slate-200 uppercase font-mono text-[10px] font-semibold tracking-wider">
               <tr>
                 <th className="px-4 py-3">Order ID</th>
                 <th className="px-4 py-3">Timestamp</th>
@@ -1030,17 +1008,17 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#9CBBFC]/30 bg-white">
+            <tbody className="divide-y divide-slate-200 bg-white">
               {filteredOrders.map((order) => {
-                let statusStyle = 'bg-[#D8EFF7] text-[#352E82] border-[#9CBBFC]';
-                if (order.status === 'Pending') statusStyle = 'bg-[#F9CD6A]/45 text-[#352E82] border-[#F9CD6A]';
-                if (order.status === 'Printing' || order.status === 'Printing in Progress') statusStyle = 'bg-[#D8EFF7] text-[#4840A3] border-[#9CBBFC]';
-                if (order.status === 'Ready for Pickup') statusStyle = 'bg-[#9CBBFC]/30 text-[#352E82] border-[#9CBBFC]';
+                let statusStyle = 'bg-[#E0F2FE] text-[#0F172A] border-sky-200';
+                if (order.status === 'Pending') statusStyle = 'bg-[#FEF9C3] text-[#0F172A] border-[#FCC302]';
+                if (order.status === 'Printing' || order.status === 'Printing in Progress') statusStyle = 'bg-[#E0F2FE] text-[#0284C7] border-sky-200';
+                if (order.status === 'Ready for Pickup') statusStyle = 'bg-[#E0F2FE] text-[#0F172A] border-[#38D4FC]';
                 if (order.status === 'Completed' || order.status === 'Delivered') statusStyle = 'bg-emerald-50 text-emerald-800 border-emerald-200';
 
                 return (
-                  <tr key={order.id} className="hover:bg-[#F4FAFE]/90 transition-colors">
-                    <td className="px-4 py-3.5 font-mono font-semibold text-[#4840A3]">{order.id}</td>
+                  <tr key={order.id} className="hover:bg-[#F8FAFC] transition-colors">
+                    <td className="px-4 py-3.5 font-mono font-semibold text-[#0F172A]">{order.id}</td>
                     <td className="px-4 py-3.5 font-mono text-[11px] text-slate-500">
                       <span className="block text-slate-700 font-medium">{order.date}</span>
                       <span className="block text-slate-400 text-[10px] mt-0.5">{order.time}</span>
@@ -1211,23 +1189,23 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
       {/* EDIT DETAILS MODAL */}
       <AnimatePresence>
         {editingOrder && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#352E82]/65 backdrop-blur-2xs overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/65 backdrop-blur-2xs overflow-y-auto">
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="bg-[#F4FAFE] w-full max-w-lg rounded-3xl shadow-2xl border border-[#9CBBFC]/60 overflow-hidden text-[#4840A3] my-8"
+              className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-[#0F172A] my-8"
             >
               {/* Header */}
-              <div className="bg-[#4840A3] px-6 py-5 flex items-center justify-between text-white border-b border-white/10">
+              <div className="bg-[#0F172A] px-6 py-5 flex items-center justify-between text-white border-b border-slate-800">
                 <div className="flex items-center gap-2.5">
-                  <div className="bg-[#F9CD6A]/20 p-1.5 rounded-lg text-[#F9CD6A]">
+                  <div className="bg-[#FCC302]/20 p-1.5 rounded-lg text-[#FCC302]">
                     <Edit className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="font-sans font-bold text-sm uppercase tracking-wide">Edit Order Details</h3>
-                    <p className="text-[10px] font-mono tracking-widest text-[#9CBBFC] leading-none mt-0.5">Order ID: {editingOrder.id}</p>
+                    <p className="text-[10px] font-mono tracking-widest text-[#38D4FC] leading-none mt-0.5">Order ID: {editingOrder.id}</p>
                   </div>
                 </div>
                 <button
@@ -1237,16 +1215,17 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                   <X className="w-5 h-5" />
                 </button>
               </div>
+              <div className="h-[2px] jkm-spectrum-bar shrink-0" />
 
               {/* Tab Selector */}
-              <div className="flex border-b border-[#9CBBFC]/40 bg-[#D8EFF7]/60 px-6">
+              <div className="flex border-b border-slate-200 bg-[#F8FAFC] px-6">
                 <button
                   type="button"
                   onClick={() => setActiveEditTab('details')}
                   className={`py-3 text-[10px] md:text-xs font-bold uppercase tracking-wider border-b-2 px-4 transition-all cursor-pointer ${
                     activeEditTab === 'details'
-                      ? 'border-[#4840A3] text-[#4840A3]'
-                      : 'border-transparent text-[#4840A3]/60 hover:text-[#4840A3]'
+                      ? 'border-[#0284C7] text-[#0F172A]'
+                      : 'border-transparent text-slate-500 hover:text-[#0F172A]'
                   }`}
                 >
                   General Details
@@ -1256,8 +1235,8 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                   onClick={() => setActiveEditTab('tracking')}
                   className={`py-3 text-[10px] md:text-xs font-bold uppercase tracking-wider border-b-2 px-4 transition-all cursor-pointer ${
                     activeEditTab === 'tracking'
-                      ? 'border-[#4840A3] text-[#4840A3]'
-                      : 'border-transparent text-[#4840A3]/60 hover:text-[#4840A3]'
+                      ? 'border-[#0284C7] text-[#0F172A]'
+                      : 'border-transparent text-slate-500 hover:text-[#0F172A]'
                   }`}
                 >
                   Tracking & Milestones
@@ -1267,8 +1246,8 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                   onClick={() => setActiveEditTab('payment-files')}
                   className={`py-3 text-[10px] md:text-xs font-bold uppercase tracking-wider border-b-2 px-4 transition-all cursor-pointer ${
                     activeEditTab === 'payment-files'
-                      ? 'border-[#4840A3] text-[#4840A3]'
-                      : 'border-transparent text-[#4840A3]/60 hover:text-[#4840A3]'
+                      ? 'border-[#0284C7] text-[#0F172A]'
+                      : 'border-transparent text-slate-500 hover:text-[#0F172A]'
                   }`}
                 >
                   Payments & Files
@@ -1282,31 +1261,31 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                     <div className="grid grid-cols-2 gap-4">
                       {/* Customer Name */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Customer Name</label>
+                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Customer Name</label>
                         <input
                           type="text"
                           required
                           value={editCustomerName}
                           onChange={(e) => setEditCustomerName(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#4840A3] transition-colors"
+                          className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#0284C7] transition-colors"
                         />
                       </div>
 
                       {/* Customer Contact */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Contact Number</label>
+                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Contact Number</label>
                         <input
                           type="text"
                           value={editCustomerContact}
                           onChange={(e) => setEditCustomerContact(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#4840A3] transition-colors"
+                          className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#0284C7] transition-colors"
                         />
                       </div>
                     </div>
 
                     {/* Product Name Dropdown Sourced from POS */}
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Product Purchased</label>
+                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Product Purchased</label>
                       <select
                         required
                         value={editProductName}
@@ -1317,7 +1296,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                             setEditSubtotal(matched.basePrice * editQuantity);
                           }
                         }}
-                        className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#4840A3] transition-colors"
+                        className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#0284C7] transition-colors"
                       >
                         <option value="">-- Select Product --</option>
                         {PRODUCTS.map(p => (
@@ -1333,7 +1312,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                     <div className="grid grid-cols-3 gap-4">
                       {/* Quantity */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Qty</label>
+                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Qty</label>
                         <input
                           type="number"
                           required
@@ -1347,32 +1326,32 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                               setEditSubtotal(matched.basePrice * val);
                             }
                           }}
-                          className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#4840A3] transition-colors"
+                          className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#0284C7] transition-colors"
                         />
                       </div>
 
                       {/* Subtotal */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Subtotal (₱)</label>
+                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Subtotal (₱)</label>
                         <input
                           type="number"
                           required
                           min={0}
                           value={editSubtotal}
                           onChange={(e) => setEditSubtotal(Number(e.target.value) || 0)}
-                          className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#4840A3] transition-colors"
+                          className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#0284C7] transition-colors"
                         />
                       </div>
 
                       {/* Discount */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Discount (₱)</label>
+                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Discount (₱)</label>
                         <input
                           type="number"
                           min={0}
                           value={editDiscount}
                           onChange={(e) => setEditDiscount(Number(e.target.value) || 0)}
-                          className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#4840A3] transition-colors"
+                          className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#0284C7] transition-colors"
                         />
                       </div>
                     </div>
@@ -1380,23 +1359,23 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                     <div className="grid grid-cols-2 gap-4">
                       {/* Down Payment */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Down Payment (₱)</label>
+                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Down Payment (₱)</label>
                         <input
                           type="number"
                           min={0}
                           value={editDownPayment}
                           onChange={(e) => setEditDownPayment(Number(e.target.value) || 0)}
-                          className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#4840A3] transition-colors"
+                          className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#0284C7] transition-colors"
                         />
                       </div>
 
                       {/* Payment Method */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Payment Method</label>
+                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Payment Method</label>
                         <select
                           value={editPaymentMethod}
                           onChange={(e) => setEditPaymentMethod(e.target.value as PaymentMethod)}
-                          className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#4840A3] transition-colors"
+                          className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#0284C7] transition-colors"
                         >
                           <option value="GCash">GCash</option>
                           <option value="Cash">Cash</option>
@@ -1408,12 +1387,12 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                     <div className="grid grid-cols-2 gap-4">
                       {/* Payment Type Selection (Conditional for Online orders vs POS) */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Payment Status</label>
+                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Payment Status</label>
                         {editingOrder.id.startsWith('JKM-ONLINE') ? (
                           <select
                             value={editPaymentType}
                             onChange={(e) => setEditPaymentType(e.target.value as PaymentType)}
-                            className="w-full bg-white border border-[#9CBBFC]/60 px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#4840A3] focus:outline-none focus:border-[#4840A3] transition-colors"
+                            className="w-full bg-white border border-slate-200 px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#0F172A] focus:outline-none focus:border-[#0284C7] transition-colors"
                           >
                             <option value="Pending Payment Verification">Pending Payment Verification</option>
                             <option value="Down Payment Received">Down Payment Received</option>
@@ -1425,7 +1404,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                           <select
                             value={editPaymentType}
                             onChange={(e) => setEditPaymentType(e.target.value as PaymentType)}
-                            className="w-full bg-white border border-[#9CBBFC]/60 px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#4840A3] focus:outline-none focus:border-[#4840A3] transition-colors"
+                            className="w-full bg-white border border-slate-200 px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#0F172A] focus:outline-none focus:border-[#0284C7] transition-colors"
                           >
                             <option value="Full Payment">Full Payment (Walk-In)</option>
                             <option value="Down Payment">Down Payment (Walk-In)</option>
@@ -1440,7 +1419,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                         <select
                           value={editDeliveryMethod}
                           onChange={(e) => setEditDeliveryMethod(e.target.value as 'pickup' | 'delivery')}
-                          className="w-full bg-white border border-[#9CBBFC]/60 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#4840A3] transition-colors"
+                          className="w-full bg-white border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#0284C7] transition-colors"
                         >
                           <option value="pickup">Pick-up at GHQ</option>
                           <option value="delivery">Courier Delivery</option>
@@ -1449,14 +1428,14 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                     </div>
 
                     {editDeliveryMethod === 'delivery' && (
-                      <div className="grid grid-cols-2 gap-4 p-3 bg-[#D8EFF7]/70 border border-[#9CBBFC]/60 rounded-2xl animate-fadeIn">
+                      <div className="grid grid-cols-2 gap-4 p-3 bg-[#E0F2FE]/60 border border-sky-200 rounded-2xl animate-fadeIn">
                         {/* Courier */}
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Courier</label>
+                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Courier</label>
                           <select
                             value={editSelectedCourier}
                             onChange={(e) => setEditSelectedCourier(e.target.value)}
-                            className="w-full bg-white border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#4840A3] transition-colors"
+                            className="w-full bg-white border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#0284C7] transition-colors"
                           >
                             <option value="Lalamove">Lalamove</option>
                             <option value="Joyride">Joyride</option>
@@ -1467,12 +1446,12 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
 
                         {/* Address */}
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Delivery Address</label>
+                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Delivery Address</label>
                           <input
                             type="text"
                             value={editDeliveryAddress}
                             onChange={(e) => setEditDeliveryAddress(e.target.value)}
-                            className="w-full bg-white border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#4840A3] transition-colors"
+                            className="w-full bg-white border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#0284C7] transition-colors"
                           />
                         </div>
                       </div>
@@ -1480,24 +1459,24 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
 
                     {/* Design Cloud Link */}
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Design Cloud Link</label>
+                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Design Cloud Link</label>
                       <input
                         type="url"
                         placeholder="Paste Drive, Canva, Dropbox, Imgur, etc."
                         value={editDesignLink}
                         onChange={(e) => setEditDesignLink(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#4840A3] transition-colors"
+                        className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#0284C7] transition-colors"
                       />
                     </div>
 
                     {/* Additional Notes */}
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Internal Notes / Instructions</label>
+                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Internal Notes / Instructions</label>
                       <textarea
                         rows={2}
                         value={editNotes}
                         onChange={(e) => setEditNotes(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#4840A3] transition-colors"
+                        className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#0284C7] transition-colors"
                       />
                     </div>
                   </div>
@@ -1507,12 +1486,12 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                     <div className="grid grid-cols-2 gap-4">
                       {/* Estimated Completion Date */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Est. Completion Date</label>
+                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Est. Completion Date</label>
                         <input
                           type="date"
                           value={editEstimatedCompletionDate}
                           onChange={(e) => setEditEstimatedCompletionDate(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#4840A3] transition-colors"
+                          className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#0284C7] transition-colors"
                         />
                       </div>
 
@@ -1522,7 +1501,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                         <select
                           value={editStatus}
                           onChange={(e) => setEditStatus(e.target.value as OrderStatus)}
-                          className="w-full bg-white border border-[#9CBBFC]/60 px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#4840A3] focus:outline-none focus:border-[#4840A3] transition-colors"
+                          className="w-full bg-white border border-slate-200 px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#0F172A] focus:outline-none focus:border-[#0284C7] transition-colors"
                         >
                           <option value="Pending">Pending</option>
                           <option value="Order Received">Order Received</option>
@@ -1544,7 +1523,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                       <div className="grid grid-cols-2 gap-4 p-3 bg-slate-50 border border-slate-200 rounded-2xl">
                         {/* Delivery Status */}
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Courier State</label>
+                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Courier State</label>
                           <select
                             value={editDeliveryStatus}
                             onChange={(e) => setEditDeliveryStatus(e.target.value)}
@@ -1560,7 +1539,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
 
                         {/* Date Shipped */}
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date Shipped</label>
+                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Date Shipped</label>
                           <input
                             type="date"
                             value={editDateShipped}
@@ -1572,15 +1551,15 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                     )}
 
                     {/* Progress Milestone Append Form */}
-                    <div className="bg-white p-4 rounded-2xl border border-[#9CBBFC]/50 space-y-3">
-                      <div className="flex items-center gap-1.5 pb-2 border-b border-[#9CBBFC]/40">
-                        <span className="h-2 w-2 rounded-full bg-[#4840A3]" />
-                        <h4 className="font-sans font-bold text-xs text-[#4840A3] uppercase tracking-wider">Add Progress Update (Timeline)</h4>
+                    <div className="bg-[#F8FAFC] p-4 rounded-2xl border border-slate-200 space-y-3">
+                      <div className="flex items-center gap-1.5 pb-2 border-b border-slate-200">
+                        <span className="h-2 w-2 rounded-full bg-[#0284C7]" />
+                        <h4 className="font-sans font-bold text-xs text-[#0F172A] uppercase tracking-wider">Add Progress Update (Timeline)</h4>
                       </div>
 
                       <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Status Milestone</label>
+                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Status Milestone</label>
                           <select
                             value={newMilestoneStatus}
                             onChange={(e) => setNewMilestoneStatus(e.target.value as OrderStatus)}
@@ -1601,7 +1580,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                         </div>
 
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Simulated Photo Attachment</label>
+                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Simulated Photo Attachment</label>
                           <select
                             value={newMilestoneImage}
                             onChange={(e) => setNewMilestoneImage(e.target.value)}
@@ -1618,7 +1597,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Remarks / Public Note for Customer</label>
+                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Remarks / Public Note for Customer</label>
                         <textarea
                           placeholder="Provide details about the progress of this order update..."
                           value={newMilestoneNote}
@@ -1654,25 +1633,25 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                           setNewMilestoneImage('');
                           toast.success('Progress milestone added directly!');
                         }}
-                        className="w-full bg-[#4840A3] hover:bg-[#352E82] text-white py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1"
+                        className="w-full bg-[#0F172A] hover:bg-[#1E293B] text-white py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1"
                       >
-                        <CheckCircle2 className="w-4 h-4 text-[#F9CD6A]" />
+                        <CheckCircle2 className="w-4 h-4 text-[#FCC302]" />
                         Append Milestone Update
                       </button>
                     </div>
 
                     {/* Timeline Tracker Milestones Preview list */}
                     <div className="space-y-2">
-                      <span className="text-[10px] font-bold text-[#4840A3]/70 uppercase tracking-wider block">Current Milestone Timeline</span>
-                      <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1 bg-white p-2.5 rounded-xl border border-[#9CBBFC]/50">
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Current Milestone Timeline</span>
+                      <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1 bg-white p-2.5 rounded-xl border border-slate-200">
                         {(!editingOrder.trackingUpdates || editingOrder.trackingUpdates.length === 0) ? (
                           <p className="text-[10px] text-slate-400 italic text-center py-4">No tracking history milestones logged yet.</p>
                         ) : (
                           editingOrder.trackingUpdates.map((m, idx) => (
-                            <div key={idx} className="bg-[#F4FAFE] p-2.5 rounded-lg border border-[#9CBBFC]/40 flex justify-between items-start text-[11px] gap-2">
+                            <div key={idx} className="bg-[#F8FAFC] p-2.5 rounded-lg border border-slate-200 flex justify-between items-start text-[11px] gap-2">
                               <div className="space-y-1">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className="font-bold text-[#352E82] uppercase font-mono text-[9px] bg-[#D8EFF7] px-1.5 py-0.5 rounded-md border border-[#9CBBFC]/60">{m.status}</span>
+                                  <span className="font-bold text-[#0F172A] uppercase font-mono text-[9px] bg-[#E0F2FE] px-1.5 py-0.5 rounded-md border border-sky-200">{m.status}</span>
                                   <span className="text-[9px] text-slate-400 font-mono font-bold">{m.timestamp}</span>
                                 </div>
                                 <p className="text-slate-600 leading-normal text-[10px] font-medium">{m.note}</p>
@@ -1708,10 +1687,10 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                   // PAYMENTS & FILES TAB
                   <div className="space-y-6">
                     {/* Customer Uploaded Files */}
-                    <div className="bg-white p-4.5 rounded-2xl border border-[#9CBBFC]/50 space-y-3">
-                      <div className="flex items-center gap-1.5 pb-2 border-b border-[#9CBBFC]/40">
-                        <FileText className="w-4 h-4 text-[#4840A3]" />
-                        <h4 className="font-sans font-bold text-xs text-[#4840A3] uppercase tracking-wider">Customer Uploaded Files ({editingOrder.uploadedFiles?.length || 0})</h4>
+                    <div className="bg-white p-4.5 rounded-2xl border border-slate-200 space-y-3">
+                      <div className="flex items-center gap-1.5 pb-2 border-b border-slate-200">
+                        <FileText className="w-4 h-4 text-[#0284C7]" />
+                        <h4 className="font-sans font-bold text-xs text-[#0F172A] uppercase tracking-wider">Customer Uploaded Files ({editingOrder.uploadedFiles?.length || 0})</h4>
                       </div>
 
                       {(!editingOrder.uploadedFiles || editingOrder.uploadedFiles.length === 0) ? (
@@ -1722,9 +1701,9 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                             const dlKey = `admin-file-${editingOrder.id}-${fIdx}`;
                             const isImg = file.url.startsWith('data:image/') || /\.(png|jpe?g|webp|gif)$/i.test(file.name);
                             return (
-                              <div key={fIdx} className="bg-[#F4FAFE] p-3 rounded-xl border border-[#9CBBFC]/40 flex justify-between items-center text-[11px] gap-2">
+                              <div key={fIdx} className="bg-[#F8FAFC] p-3 rounded-xl border border-slate-200 flex justify-between items-center text-[11px] gap-2">
                                 <div className="min-w-0 flex-1">
-                                  <span className="font-bold text-[#4840A3] block truncate" title={file.name}>{file.name}</span>
+                                  <span className="font-bold text-[#0F172A] block truncate" title={file.name}>{file.name}</span>
                                   <span className="text-slate-500 font-mono text-[9px] block">Size: {file.size || 'Unknown'} · Uploaded: {file.date || 'N/A'}</span>
                                 </div>
                                 <div className="flex gap-1.5">
@@ -1737,7 +1716,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                                         category: file.category || 'Customer File',
                                         downloadFilename: file.name
                                       })}
-                                      className="bg-[#D8EFF7] hover:bg-[#9CBBFC]/50 text-[#4840A3] p-2 rounded-lg transition-colors flex items-center justify-center cursor-pointer"
+                                      className="bg-[#E0F2FE] hover:bg-sky-200 text-[#0284C7] p-2 rounded-lg transition-colors flex items-center justify-center cursor-pointer"
                                       title="Preview Image"
                                     >
                                       <Eye className="w-3.5 h-3.5" />
@@ -1790,7 +1769,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                     : sub.status === 'Rejected'
                                     ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                                    : 'bg-[#F9CD6A]/45 text-[#352E82] border border-[#F9CD6A]'
+                                    : 'bg-[#FEF9C3] text-[#0F172A] border border-[#FCC302]'
                                 }`}>
                                   {sub.status}
                                 </span>
@@ -1848,22 +1827,22 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                 )}
 
                 {/* Auto summary calculation display always visible at the footer */}
-                <div className="p-4 bg-[#4840A3] rounded-2xl text-white space-y-1 font-mono text-[11px] leading-relaxed tabular-nums">
+                <div className="p-4 bg-[#0F172A] rounded-2xl text-white space-y-1 font-mono text-[11px] leading-relaxed tabular-nums">
                   <div className="flex justify-between font-semibold">
                     <span>Subtotal:</span>
                     <span>₱{editSubtotal.toLocaleString()}</span>
                   </div>
                   {editDiscount > 0 && (
-                    <div className="flex justify-between text-[#F9CD6A]">
+                    <div className="flex justify-between text-[#FCC302]">
                       <span>Discount Applied:</span>
                       <span>- ₱{editDiscount.toLocaleString()}</span>
                     </div>
                   )}
-                  <div className="flex justify-between font-bold text-xs text-[#9CBBFC] border-t border-white/15 pt-1">
+                  <div className="flex justify-between font-bold text-xs text-[#38D4FC] border-t border-white/15 pt-1">
                     <span>Grand Total:</span>
                     <span>₱{Math.max(0, editSubtotal - editDiscount).toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between text-[#F9CD6A] border-t border-white/10 pt-1">
+                  <div className="flex justify-between text-[#FCC302] border-t border-white/10 pt-1">
                     <span>Amount Received / DP:</span>
                     <span>₱{editDownPayment.toLocaleString()}</span>
                   </div>
@@ -1878,13 +1857,13 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                   <button
                     type="button"
                     onClick={() => setEditingOrder(null)}
-                    className="flex-1 bg-white border border-[#9CBBFC]/60 hover:bg-[#D8EFF7]/60 text-[#4840A3] py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                    className="flex-1 bg-white border border-slate-200 hover:bg-slate-100 text-[#0F172A] py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 bg-[#4840A3] hover:bg-[#352E82] text-white py-3 rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer"
+                    className="flex-1 bg-[#0F172A] hover:bg-[#1E293B] text-white py-3 rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer"
                   >
                     Save & Update Details
                   </button>
@@ -2055,16 +2034,16 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
       {/* REJECT PAYMENT REASON MODAL */}
       <AnimatePresence>
         {rejectPaymentModal && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#352E82]/65 backdrop-blur-2xs">
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#0F172A]/65 backdrop-blur-2xs">
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 10 }}
-              className="bg-[#F4FAFE] w-full max-w-md rounded-2xl shadow-2xl border border-[#9CBBFC]/60 overflow-hidden text-[#4840A3]"
+              className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden text-[#0F172A]"
             >
-              <div className="bg-[#4840A3] px-5 py-4 flex items-center justify-between text-white">
+              <div className="bg-[#0F172A] px-5 py-4 flex items-center justify-between text-white">
                 <div className="flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-[#F9CD6A]" />
+                  <AlertTriangle className="w-4 h-4 text-[#FCC302]" />
                   <h3 className="font-semibold text-sm">Reject Payment Proof</h3>
                 </div>
                 <button
@@ -2076,32 +2055,32 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                 </button>
               </div>
               <form onSubmit={confirmRejectPayment} className="p-5 space-y-4">
-                <div className="bg-white border border-[#9CBBFC]/50 rounded-xl p-3 text-xs space-y-1">
+                <div className="bg-[#F8FAFC] border border-slate-200 rounded-xl p-3 text-xs space-y-1">
                   <div className="flex justify-between">
-                    <span className="text-[#4840A3]/65">Submitted Amount</span>
+                    <span className="text-slate-500">Submitted Amount</span>
                     <span className="font-mono font-bold tabular-nums">₱{rejectPaymentModal.amount.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#4840A3]/65">Reference</span>
+                    <span className="text-slate-500">Reference</span>
                     <span className="font-mono font-medium">{rejectPaymentModal.method} • {rejectPaymentModal.referenceNumber}</span>
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-[#4840A3]">Reason for rejection *</label>
+                  <label className="block text-xs font-semibold text-[#0F172A]">Reason for rejection *</label>
                   <input
                     type="text"
                     required
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
                     placeholder="e.g., Invalid reference number, amount mismatch..."
-                    className="w-full bg-white border border-[#9CBBFC]/60 rounded-xl px-3.5 py-2 text-xs text-[#4840A3] focus:outline-none focus:border-[#4840A3]"
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#0284C7]"
                   />
                 </div>
-                <div className="flex gap-2.5 justify-end pt-2 border-t border-[#9CBBFC]/40">
+                <div className="flex gap-2.5 justify-end pt-2 border-t border-slate-200">
                   <button
                     type="button"
                     onClick={() => setRejectPaymentModal(null)}
-                    className="px-4 py-2 rounded-xl bg-white border border-[#9CBBFC]/60 text-xs font-semibold text-[#4840A3] hover:bg-[#D8EFF7]/60 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0F172A] hover:bg-slate-100 cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -2121,29 +2100,29 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
       {/* DELETE ORDER CONFIRMATION MODAL */}
       <AnimatePresence>
         {deleteOrderConfirmId && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#352E82]/65 backdrop-blur-2xs">
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#0F172A]/65 backdrop-blur-2xs">
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 10 }}
-              className="bg-[#F4FAFE] w-full max-w-sm rounded-2xl shadow-2xl border border-[#9CBBFC]/60 overflow-hidden text-[#4840A3]"
+              className="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 overflow-hidden text-[#0F172A]"
             >
               <div className="p-5 space-y-3">
                 <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
                   <Trash2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-base text-[#4840A3]">Delete Order Record?</h3>
-                  <p className="text-xs text-[#4840A3]/75 mt-1 leading-relaxed">
-                    Are you sure you want to permanently remove order <span className="font-mono font-bold text-[#4840A3]">{deleteOrderConfirmId}</span>? This cannot be undone.
+                  <h3 className="font-semibold text-base text-[#0F172A]">Delete Order Record?</h3>
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                    Are you sure you want to permanently remove order <span className="font-mono font-bold text-[#0F172A]">{deleteOrderConfirmId}</span>? This cannot be undone.
                   </p>
                 </div>
               </div>
-              <div className="px-5 py-3.5 bg-[#D8EFF7]/60 border-t border-[#9CBBFC]/40 flex justify-end gap-2">
+              <div className="px-5 py-3.5 bg-[#F8FAFC] border-t border-slate-200 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setDeleteOrderConfirmId(null)}
-                  className="px-4 py-1.5 rounded-xl bg-white border border-[#9CBBFC]/60 text-xs font-semibold text-[#4840A3] hover:bg-[#F4FAFE] cursor-pointer"
+                  className="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0F172A] hover:bg-slate-100 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -2163,14 +2142,14 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
       {/* ADVANCE ORDER STATUS CONFIRMATION MODAL */}
       <AnimatePresence>
         {statusAdvanceOrder && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#352E82]/65 backdrop-blur-2xs">
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#0F172A]/65 backdrop-blur-2xs">
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 10 }}
-              className="bg-[#F4FAFE] w-full max-w-sm rounded-2xl shadow-2xl border border-[#9CBBFC]/60 overflow-hidden text-[#4840A3]"
+              className="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 overflow-hidden text-[#0F172A]"
             >
-              <div className="bg-[#4840A3] px-5 py-4 flex items-center justify-between text-white">
+              <div className="bg-[#0F172A] px-5 py-4 flex items-center justify-between text-white">
                 <h3 className="font-semibold text-sm">Update Fulfillment Status</h3>
                 <button
                   type="button"
@@ -2181,23 +2160,23 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                 </button>
               </div>
               <div className="p-5 space-y-3">
-                <p className="text-xs text-[#4840A3]/80 leading-relaxed">
-                  Progress order <span className="font-mono font-bold text-[#4840A3]">{statusAdvanceOrder.id}</span> from{' '}
-                  <span className="font-semibold text-[#4840A3]">"{statusAdvanceOrder.currentStatus}"</span> to{' '}
-                  <span className="font-bold text-[#4840A3]">"{statusAdvanceOrder.nextStatus}"</span>?
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Progress order <span className="font-mono font-bold text-[#0F172A]">{statusAdvanceOrder.id}</span> from{' '}
+                  <span className="font-semibold text-[#0F172A]">"{statusAdvanceOrder.currentStatus}"</span> to{' '}
+                  <span className="font-bold text-[#0284C7]">"{statusAdvanceOrder.nextStatus}"</span>?
                 </p>
-                <div className="flex justify-end gap-2 pt-2 border-t border-[#9CBBFC]/40">
+                <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
                   <button
                     type="button"
                     onClick={() => setStatusAdvanceOrder(null)}
-                    className="px-4 py-1.5 rounded-xl bg-white border border-[#9CBBFC]/60 text-xs font-semibold text-[#4840A3] hover:bg-[#D8EFF7]/60 cursor-pointer"
+                    className="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0F172A] hover:bg-slate-100 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={confirmUpdateOrderStatus}
-                    className="px-4 py-1.5 rounded-xl bg-[#4840A3] hover:bg-[#352E82] text-white text-xs font-semibold cursor-pointer"
+                    className="px-4 py-1.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold cursor-pointer"
                   >
                     Update Status
                   </button>
@@ -2211,19 +2190,19 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
       {/* UPDATE PAYMENT STATUS MODAL */}
       <AnimatePresence>
         {paymentStatusModalOrder && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#352E82]/65 backdrop-blur-2xs">
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#0F172A]/65 backdrop-blur-2xs">
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 10 }}
-              className="bg-[#F4FAFE] w-full max-w-md rounded-2xl shadow-2xl border border-[#9CBBFC]/60 overflow-hidden text-[#4840A3]"
+              className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden text-[#0F172A]"
             >
-              <div className="bg-[#4840A3] px-5 py-4 flex items-center justify-between text-white">
+              <div className="bg-[#0F172A] px-5 py-4 flex items-center justify-between text-white">
                 <div className="flex items-center gap-2">
-                  <DollarSign className="w-4 h-4 text-[#F9CD6A]" />
+                  <DollarSign className="w-4 h-4 text-[#FCC302]" />
                   <div>
                     <h3 className="font-semibold text-sm">Update Payment Status</h3>
-                    <p className="text-[10px] font-mono text-[#9CBBFC]">{paymentStatusModalOrder.id} • {paymentStatusModalOrder.customerName}</p>
+                    <p className="text-[10px] font-mono text-[#38D4FC]">{paymentStatusModalOrder.id} • {paymentStatusModalOrder.customerName}</p>
                   </div>
                 </div>
                 <button
@@ -2235,20 +2214,20 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                 </button>
               </div>
               <form onSubmit={confirmUpdatePaymentStatus} className="p-5 space-y-4">
-                <div className="bg-white border border-[#9CBBFC]/50 rounded-xl p-3 flex justify-between items-center text-xs">
-                  <span className="text-[#4840A3]/70 font-medium">Order Grand Total</span>
-                  <span className="font-mono font-bold text-[#4840A3] tabular-nums">₱{paymentStatusModalOrder.grandTotal.toLocaleString()}</span>
+                <div className="bg-[#F8FAFC] border border-slate-200 rounded-xl p-3 flex justify-between items-center text-xs">
+                  <span className="text-slate-600 font-medium">Order Grand Total</span>
+                  <span className="font-mono font-bold text-[#0F172A] tabular-nums">₱{paymentStatusModalOrder.grandTotal.toLocaleString()}</span>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-[#4840A3]">Payment Status</label>
+                  <label className="block text-xs font-semibold text-[#0F172A]">Payment Status</label>
                   <select
                     value={selectedPaymentType}
                     onChange={(e) => {
                       setSelectedPaymentType(e.target.value as PaymentType);
                       setPaymentModalError('');
                     }}
-                    className="w-full bg-white border border-[#9CBBFC]/60 rounded-xl px-3.5 py-2 text-xs font-semibold text-[#4840A3] focus:outline-none focus:border-[#4840A3]"
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-[#0284C7]"
                   >
                     <option value="Full Payment">Full Payment (Mark as Paid)</option>
                     <option value="Down Payment">Down Payment (Log deposit & partial balance)</option>
@@ -2258,7 +2237,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
 
                 {selectedPaymentType === 'Down Payment' && (
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-[#4840A3]">Down Payment Amount Collected (₱)</label>
+                    <label className="block text-xs font-semibold text-[#0F172A]">Down Payment Amount Collected (₱)</label>
                     <input
                       type="number"
                       min={0}
@@ -2271,7 +2250,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                         setPaymentModalError('');
                       }}
                       placeholder="Enter deposit amount..."
-                      className="w-full bg-white border border-[#9CBBFC]/60 rounded-xl px-3.5 py-2 text-xs font-mono font-bold text-[#4840A3] focus:outline-none focus:border-[#4840A3]"
+                      className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-mono font-bold text-[#0F172A] focus:outline-none focus:border-[#0284C7]"
                     />
                   </div>
                 )}
@@ -2282,64 +2261,22 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                   </p>
                 )}
 
-                <div className="flex justify-end gap-2 pt-2 border-t border-[#9CBBFC]/40">
+                <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
                   <button
                     type="button"
                     onClick={() => setPaymentStatusModalOrder(null)}
-                    className="px-4 py-2 rounded-xl bg-white border border-[#9CBBFC]/60 text-xs font-semibold text-[#4840A3] hover:bg-[#D8EFF7]/60 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0F172A] hover:bg-slate-100 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-[#4840A3] hover:bg-[#352E82] text-white text-xs font-semibold cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold cursor-pointer"
                   >
                     Save Payment Status
                   </button>
                 </div>
               </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* RESTORE DEMO HISTORY CONFIRMATION MODAL */}
-      <AnimatePresence>
-        {showRestoreDemoModal && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#352E82]/65 backdrop-blur-2xs">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 10 }}
-              className="bg-[#F4FAFE] w-full max-w-sm rounded-2xl shadow-2xl border border-[#9CBBFC]/60 overflow-hidden text-[#4840A3]"
-            >
-              <div className="p-5 space-y-3">
-                <div className="w-10 h-10 rounded-xl bg-[#F9CD6A]/45 text-[#352E82] flex items-center justify-center">
-                  <RotateCcw className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-base text-[#4840A3]">Restore Sample Orders History?</h3>
-                  <p className="text-xs text-[#4840A3]/75 mt-1 leading-relaxed">
-                    This merges any missing initial reference orders into the active order history without removing existing records.
-                  </p>
-                </div>
-              </div>
-              <div className="px-5 py-3.5 bg-[#D8EFF7]/60 border-t border-[#9CBBFC]/40 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowRestoreDemoModal(false)}
-                  className="px-4 py-1.5 rounded-xl bg-white border border-[#9CBBFC]/60 text-xs font-semibold text-[#4840A3] hover:bg-[#F4FAFE] cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={confirmRestoreDemoData}
-                  className="px-4 py-1.5 rounded-xl bg-[#4840A3] hover:bg-[#352E82] text-white text-xs font-semibold cursor-pointer"
-                >
-                  Restore Missing Records
-                </button>
-              </div>
             </motion.div>
           </div>
         )}

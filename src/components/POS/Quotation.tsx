@@ -150,26 +150,26 @@ export const Quotation: React.FC<QuotationProps> = ({ products }) => {
   });
 
   return (
-    <div className="space-y-4 text-[#4840A3]">
+    <div className="space-y-4 text-slate-900">
       
       {/* Formal Header and input */}
       {!previewMode ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           
           {/* Builder Controls (Col Span 5) */}
-          <div className="lg:col-span-5 bg-[#F4FAFE] border border-[#4840A3]/15 p-5 rounded-2xl shadow-xs space-y-4">
-            <div className="border-b border-[#4840A3]/10 pb-3">
-              <h3 className="font-semibold text-sm text-[#4840A3] flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[#4840A3]" />
+          <div className="lg:col-span-5 bg-white border border-slate-200 p-5 rounded-2xl shadow-xs space-y-4">
+            <div className="border-b border-slate-100 pb-3">
+              <h3 className="font-semibold text-sm text-[#0F172A] flex items-center gap-2">
+                <FileText className="w-4 h-4 text-[#0284C7]" />
                 Quotation Builder
               </h3>
-              <p className="text-[#4840A3]/65 text-xs mt-0.5">Generate formal digital printing estimates for potential clients.</p>
+              <p className="text-slate-500 text-xs mt-0.5">Generate formal digital printing estimates for potential clients.</p>
             </div>
 
             {/* Customer Information */}
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-[#4840A3] mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Customer Name *
                 </label>
                 <input
@@ -177,12 +177,12 @@ export const Quotation: React.FC<QuotationProps> = ({ products }) => {
                   placeholder="e.g. Juan Dela Cruz"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full bg-white border border-[#4840A3]/20 rounded-xl px-3 py-1.5 text-xs font-medium focus:outline-none focus:border-[#4840A3] text-[#4840A3]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-medium focus:outline-none focus:bg-white focus:border-[#0284C7] text-slate-900"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#4840A3] mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Contact Number
                 </label>
                 <input
@@ -190,18 +190,18 @@ export const Quotation: React.FC<QuotationProps> = ({ products }) => {
                   placeholder="09XXXXXXXXX"
                   value={contactNumber}
                   onChange={(e) => setContactNumber(e.target.value)}
-                  className="w-full bg-white border border-[#4840A3]/20 rounded-xl px-3 py-1.5 text-xs font-medium focus:outline-none focus:border-[#4840A3] text-[#4840A3]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-medium focus:outline-none focus:bg-white focus:border-[#0284C7] text-slate-900"
                 />
               </div>
             </div>
 
             {/* Select Product Dropdown */}
-            <div className="space-y-3 pt-3 border-t border-[#4840A3]/10">
-              <span className="text-[10px] font-mono text-[#4840A3]/55 uppercase tracking-wider block">Add Catalog Items</span>
+            <div className="space-y-3 pt-3 border-t border-slate-100">
+              <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">Add Catalog Items</span>
               
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#4840A3] mb-1">Select Service / Item</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Select Service / Item</label>
                   <select
                     value={selectedProductId}
                     onChange={(e) => {
@@ -214,7 +214,7 @@ export const Quotation: React.FC<QuotationProps> = ({ products }) => {
                         setCustomPrice('');
                       }
                     }}
-                    className="w-full bg-white border border-[#4840A3]/20 rounded-xl px-3 py-1.5 text-xs font-medium text-[#4840A3] outline-none focus:border-[#4840A3]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-900 outline-none focus:bg-white focus:border-[#0284C7]"
                   >
                     <option value="">-- Choose printing service --</option>
                     {products.map(p => (
@@ -225,17 +225,17 @@ export const Quotation: React.FC<QuotationProps> = ({ products }) => {
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-xs font-medium text-[#4840A3] mb-1">Quantity</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">Quantity</label>
                     <input
                       type="number"
                       min="1"
                       value={addQty}
                       onChange={(e) => setAddQty(Math.max(1, parseInt(e.target.value) || 1))}
-                      className="w-full bg-white border border-[#4840A3]/20 rounded-xl px-3 py-1.5 text-xs font-mono focus:outline-none focus:border-[#4840A3] text-[#4840A3]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-mono focus:outline-none focus:bg-white focus:border-[#0284C7] text-slate-900"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#4840A3] mb-1">Unit Price (₱)</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">Unit Price (₱)</label>
                     <input
                       type="number"
                       min="0"
@@ -243,7 +243,7 @@ export const Quotation: React.FC<QuotationProps> = ({ products }) => {
                       value={customPrice}
                       onChange={(e) => setCustomPrice(e.target.value === '' ? '' : Math.max(0, parseFloat(e.target.value) || 0))}
                       placeholder="Price"
-                      className="w-full bg-white border border-[#4840A3]/20 rounded-xl px-3 py-1.5 text-xs font-mono focus:outline-none focus:border-[#4840A3] text-[#4840A3]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-mono focus:outline-none focus:bg-white focus:border-[#0284C7] text-slate-900"
                     />
                   </div>
                 </div>
@@ -252,9 +252,9 @@ export const Quotation: React.FC<QuotationProps> = ({ products }) => {
                   <button
                     type="button"
                     onClick={handleAddItem}
-                    className="w-full bg-[#4840A3] hover:bg-[#352E82] text-white font-medium py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                    className="w-full bg-[#0F172A] hover:bg-[#1E293B] text-white font-medium py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus className="w-3.5 h-3.5 text-[#38D4FC]" />
                     Add Line Item
                   </button>
                 </div>
@@ -263,10 +263,10 @@ export const Quotation: React.FC<QuotationProps> = ({ products }) => {
 
             {/* Action buttons */}
             {items.length > 0 && customerName.trim() && (
-              <div className="pt-2 border-t border-[#4840A3]/10">
+              <div className="pt-2 border-t border-slate-100">
                 <button
                   onClick={() => setPreviewMode(true)}
-                  className="w-full bg-[#F9CD6A] hover:bg-[#F2BF4E] text-[#352E82] font-semibold py-2 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                  className="w-full bg-[#FCC302] hover:bg-[#EAB308] text-[#0F172A] font-semibold py-2 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   View & Export Proposal
@@ -276,11 +276,11 @@ export const Quotation: React.FC<QuotationProps> = ({ products }) => {
           </div>
 
           {/* Draft Item List (Col Span 7) */}
-          <div className="lg:col-span-7 bg-[#F4FAFE] border border-[#4840A3]/15 p-5 rounded-2xl shadow-xs space-y-3 flex flex-col justify-between">
+          <div className="lg:col-span-7 bg-white border border-slate-200 p-5 rounded-2xl shadow-xs space-y-3 flex flex-col justify-between">
             <div>
-              <div className="border-b border-[#4840A3]/10 pb-3 flex justify-between items-center">
-                <h3 className="font-semibold text-sm text-[#4840A3]">Quotation Line Items</h3>
-                <span className="text-xs font-mono text-[#4840A3]/60">{items.length} items</span>
+              <div className="border-b border-slate-100 pb-3 flex justify-between items-center">
+                <h3 className="font-semibold text-sm text-[#0F172A]">Quotation Line Items</h3>
+                <span className="text-xs font-mono text-slate-500">{items.length} items</span>
               </div>
               
               <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1 mt-3">
@@ -326,29 +326,29 @@ export const Quotation: React.FC<QuotationProps> = ({ products }) => {
         <div className="max-w-3xl mx-auto space-y-4">
           
           {/* Action header bar (Non printed) */}
-          <div className="bg-[#F4FAFE] p-3 rounded-2xl flex items-center justify-between border border-[#4840A3]/15 shadow-xs print:hidden">
-            <span className="text-xs text-[#4840A3] font-semibold flex items-center gap-2">
-              <FileText className="w-4 h-4 text-[#4840A3]" />
+          <div className="bg-white p-3 rounded-2xl flex items-center justify-between border border-slate-200 shadow-xs print:hidden">
+            <span className="text-xs text-[#0F172A] font-semibold flex items-center gap-2">
+              <FileText className="w-4 h-4 text-[#0284C7]" />
               Formal Quotation Proposal
             </span>
             <div className="flex items-center gap-2">
               <button
                 onClick={exportQuotationAsImage}
-                className="bg-white hover:bg-[#D8EFF7]/60 text-[#4840A3] border border-[#4840A3]/20 font-medium px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="bg-white hover:bg-[#E0F2FE] text-[#0F172A] border border-slate-200 font-medium px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-[#4840A3]/75" />
+                <Download className="w-3.5 h-3.5 text-[#0284C7]" />
                 Export PNG
               </button>
               <button
                 onClick={exportQuotationAsPDF}
-                className="bg-[#4840A3] hover:bg-[#352E82] text-white font-semibold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                className="bg-[#0F172A] hover:bg-[#1E293B] text-white font-semibold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
               >
-                <FileText className="w-3.5 h-3.5" />
+                <FileText className="w-3.5 h-3.5 text-[#38D4FC]" />
                 Export PDF (A5)
               </button>
               <button
                 onClick={() => setPreviewMode(false)}
-                className="bg-[#D8EFF7] hover:bg-[#9CBBFC]/40 text-[#4840A3] p-1.5 rounded-xl transition-colors cursor-pointer"
+                className="bg-slate-100 hover:bg-slate-200 text-slate-700 p-1.5 rounded-xl transition-colors cursor-pointer"
                 title="Back to Editor"
               >
                 <X className="w-4 h-4" />
@@ -357,10 +357,10 @@ export const Quotation: React.FC<QuotationProps> = ({ products }) => {
           </div>
 
           {/* Proposal Document Body (Printable) */}
-          <div id="printable-quotation" className="bg-white p-8 sm:p-10 rounded-2xl border border-[#4840A3]/20 shadow-sm text-[#4840A3] space-y-6 font-mono text-xs sm:text-sm">
+          <div id="printable-quotation" className="bg-white p-8 sm:p-10 rounded-2xl border border-slate-200 shadow-sm text-slate-900 space-y-6 font-mono text-xs sm:text-sm">
             
             {/* Header info */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 border-b-2 border-[#4840A3]">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 border-b-2 border-[#0F172A]">
               <div className="flex items-center gap-3">
                 <img 
                   src={logoBase64 || "/logo.png"} 
@@ -369,30 +369,30 @@ export const Quotation: React.FC<QuotationProps> = ({ products }) => {
                   referrerPolicy="no-referrer"
                 />
                 <div className="text-left space-y-0.5">
-                  <h1 className="text-sm font-black text-[#4840A3] tracking-tight leading-tight">JKM PRIME DIGITAL PRINTS</h1>
-                  <p className="text-[10px] text-[#4840A3]/70 font-sans">Precision Printing • Premium Quality • Quick Turnaround</p>
-                  <p className="text-[9px] text-[#4840A3]/55 font-sans">GHQ Road, South Signal, Taguig • 09524776545</p>
+                  <h1 className="text-sm font-black text-[#0F172A] tracking-tight leading-tight">JKM PRIME DIGITAL PRINTS</h1>
+                  <p className="text-[10px] text-slate-600 font-sans">Precision Printing • Premium Quality • Quick Turnaround</p>
+                  <p className="text-[9px] text-slate-500 font-sans">GHQ Road, South Signal, Taguig • 09524776545</p>
                 </div>
               </div>
-              <div className="sm:text-right space-y-0.5 font-bold text-[#4840A3] shrink-0">
-                <h3 className="text-[#4840A3] font-bold text-xs uppercase tracking-wide">Quotation Proposal</h3>
-                <p className="text-[10px] font-normal font-mono text-[#4840A3]/65">REF: JKM-Q-{Math.floor(10000 + Math.random() * 90000)}</p>
-                <p className="text-[10px] font-normal font-mono text-[#4840A3]/65">DATE: {todayStr}</p>
+              <div className="sm:text-right space-y-0.5 font-bold text-[#0F172A] shrink-0">
+                <h3 className="text-[#0284C7] font-bold text-xs uppercase tracking-wide">Quotation Proposal</h3>
+                <p className="text-[10px] font-normal font-mono text-slate-500">REF: JKM-Q-{Math.floor(10000 + Math.random() * 90000)}</p>
+                <p className="text-[10px] font-normal font-mono text-slate-500">DATE: {todayStr}</p>
               </div>
             </div>
 
             {/* Client info */}
-            <div className="bg-[#F4FAFE] p-3.5 rounded-lg border border-[#4840A3]/15 space-y-1 text-[#4840A3] text-xs">
+            <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-1 text-slate-900 text-xs">
               <div className="flex justify-between">
-                <span className="text-[#4840A3]/65">CUSTOMER:</span>
-                <span className="font-bold text-[#4840A3] uppercase">
+                <span className="text-slate-500">CUSTOMER:</span>
+                <span className="font-bold text-[#0F172A] uppercase">
                   {customerName}
                 </span>
               </div>
 
               <div className="flex justify-between">
-                <span className="text-[#4840A3]/65">CONTACT:</span>
-                <span className="font-mono text-[#4840A3]">
+                <span className="text-slate-500">CONTACT:</span>
+                <span className="font-mono text-[#0F172A]">
                   {contactNumber || 'N/A'}
                 </span>
               </div>
@@ -400,10 +400,10 @@ export const Quotation: React.FC<QuotationProps> = ({ products }) => {
 
             {/* Line items table */}
             <div className="space-y-2">
-              <span className="font-mono text-[10px] text-[#4840A3]/60 uppercase tracking-wider block">Scope of Work & Pricing</span>
+              <span className="font-mono text-[10px] text-slate-500 uppercase tracking-wider block">Scope of Work & Pricing</span>
               
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#4840A3] text-white font-mono text-[10px] uppercase">
+                <thead className="bg-[#0F172A] text-white font-mono text-[10px] uppercase">
                   <tr>
                     <th className="p-2.5">Item Description</th>
                     <th className="p-2.5">Qty</th>

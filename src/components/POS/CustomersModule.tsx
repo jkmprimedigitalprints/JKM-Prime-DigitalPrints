@@ -31,10 +31,12 @@ import {
   Lock,
   Key,
   Loader2,
-  ShoppingCart
+  ShoppingCart,
+  ShieldCheck
 } from 'lucide-react';
 import { Order } from '../../types';
 import { useToast } from '../Toast';
+import { CustomerAccountRecord, hashPassword } from '../../utils/emailNotifications';
 
 // Firebase imports
 import { db, customerUploadsCol, supportChatsCol, createDbNotification } from '../../lib/firebase';
@@ -45,18 +47,7 @@ interface CustomersModuleProps {
   onUpdateOrders: (updatedOrders: Order[]) => void;
 }
 
-interface CustomerAccount {
-  id: string;
-  username: string;
-  name: string;
-  email: string;
-  phone: string;
-  address: string;
-  points: number;
-  isVIP: boolean;
-  birthday: string;
-  password?: string;
-}
+type CustomerAccount = CustomerAccountRecord;
 
 export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpdateOrders }) => {
   const { toast } = useToast();
@@ -218,22 +209,8 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
     if (raw) {
       setCustomers(JSON.parse(raw));
     } else {
-      // Seed default customer if empty
-      const seeded: CustomerAccount[] = [
-        {
-          id: 'CUST-001',
-          username: 'customer',
-          name: 'Juan dela Cruz',
-          email: 'juan.delacruz@gmail.com',
-          phone: '09171234567',
-          address: '128 Orchid St, Barangay Signal Village, Taguig City',
-          points: 240,
-          isVIP: true,
-          birthday: '1995-08-15'
-        }
-      ];
-      localStorage.setItem('jkm_customer_accounts_v2', JSON.stringify(seeded));
-      setCustomers(seeded);
+      localStorage.setItem('jkm_customer_accounts_v2', JSON.stringify([]));
+      setCustomers([]);
     }
   };
 
@@ -361,7 +338,7 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
   };
 
   // Reset or change customer password by admin
-  const handleAdminResetPasswordSubmit = (e: React.FormEvent) => {
+  const handleAdminResetPasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCustomer) return;
     if (!adminResetPassword.trim()) {
@@ -373,11 +350,12 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
       return;
     }
 
+    const hashed = await hashPassword(adminResetPassword.trim());
     const updated = customers.map(c => {
       if (c.id === selectedCustomer.id) {
         return {
           ...c,
-          password: adminResetPassword.trim()
+          password: hashed
         };
       }
       return c;
@@ -386,10 +364,10 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
     saveCustomerList(updated);
     setSelectedCustomer({
       ...selectedCustomer,
-      password: adminResetPassword.trim()
+      password: hashed
     });
     setAdminResetPassword('');
-    toast.success(`Password for ${selectedCustomer.name} updated successfully!`);
+    toast.success(`Password for ${selectedCustomer.name} updated securely!`);
   };
 
   // Add new customer account
@@ -609,44 +587,44 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
   };
 
   return (
-    <div className="space-y-4 text-[#4840A3]">
+    <div className="space-y-4 text-slate-900">
       
       {/* HEADER BAR */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-[#F4FAFE] p-4 rounded-2xl border border-[#4840A3]/15 shadow-sm">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold text-[#4840A3] tracking-tight flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#4840A3]" />
+            <h2 className="text-base font-bold text-[#0F172A] tracking-tight flex items-center gap-2">
+              <Users className="w-4 h-4 text-[#0284C7]" />
               Customer Accounts & Portals
             </h2>
-            <span className="text-[10px] font-mono font-bold px-2 py-0.5 bg-[#F9CD6A]/55 text-[#352E82] rounded-md tabular-nums">
+            <span className="text-[10px] font-mono font-bold px-2 py-0.5 bg-[#FEF9C3] border border-[#FCC302] text-[#0F172A] rounded-md tabular-nums">
               {customers.length} Accounts
             </span>
           </div>
-          <p className="text-[#4840A3]/65 text-xs mt-0.5">Manage customer portals, loyalty rewards, file assets, and payment proof approvals.</p>
+          <p className="text-slate-600 text-xs mt-0.5">Manage customer portals, loyalty rewards, file assets, and payment proof approvals.</p>
         </div>
         
         <div className="flex items-center gap-2 shrink-0">
           {selectedCustomer && (
             <button
               onClick={() => setSelectedCustomer(null)}
-              className="bg-white hover:bg-[#D8EFF7] text-[#4840A3] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors border border-[#4840A3]/20 flex items-center gap-1.5 cursor-pointer"
+              className="bg-white hover:bg-[#E0F2FE] text-[#0F172A] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors border border-slate-200 flex items-center gap-1.5 cursor-pointer"
             >
               All Portals
             </button>
           )}
           <button
             onClick={() => setShowAddModal(true)}
-            className="bg-[#4840A3] hover:bg-[#352E82] text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+            className="bg-[#0F172A] hover:bg-[#1E293B] text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
           >
-            <UserPlus className="w-3.5 h-3.5" />
+            <UserPlus className="w-3.5 h-3.5 text-[#38D4FC]" />
             Add Customer
           </button>
         </div>
       </div>
 
       {/* TABS BAR */}
-      <div className="flex items-center gap-1 overflow-x-auto bg-[#D8EFF7] p-1 rounded-xl border border-[#4840A3]/15 no-scrollbar">
+      <div className="flex items-center gap-1 overflow-x-auto bg-slate-100 p-1 rounded-xl border border-slate-200 no-scrollbar">
         {([
           { id: 'profiles', label: 'Portals & Profiles', icon: Users },
           { id: 'chat', label: 'Support Chat', icon: Send },
@@ -664,14 +642,14 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
               }}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                 isActive
-                  ? 'bg-[#4840A3] text-white shadow-xs font-semibold'
-                  : 'text-[#4840A3]/75 hover:text-[#4840A3] hover:bg-white/60'
+                  ? 'bg-[#0F172A] text-white shadow-xs font-semibold'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
               }`}
             >
-              <IconComponent className={`w-3.5 h-3.5 ${isActive ? 'text-[#F9CD6A]' : 'text-[#4840A3]/55'}`} />
+              <IconComponent className={`w-3.5 h-3.5 ${isActive ? 'text-[#FCC302]' : 'text-slate-500'}`} />
               <span>{tab.label}</span>
               {tab.id === 'payments' && allPendingPaymentSubmissions.length > 0 && (
-                <span className="bg-[#F9CD6A] text-[#352E82] font-mono text-[9px] font-bold h-4 min-w-4 px-1 rounded-full flex items-center justify-center tabular-nums">
+                <span className="bg-[#FCC302] text-[#0F172A] font-mono text-[9px] font-bold h-4 min-w-4 px-1 rounded-full flex items-center justify-center tabular-nums">
                   {allPendingPaymentSubmissions.length}
                 </span>
               )}
@@ -684,24 +662,24 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         
         {/* CUSTOMERS SIDEBAR LIST (4 Columns) */}
-        <div className="lg:col-span-4 bg-[#F4FAFE] rounded-2xl border border-[#4840A3]/15 p-3.5 space-y-3 shadow-sm">
+        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-3.5 space-y-3 shadow-sm">
           
           {/* SEARCH INPUT */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[#4840A3]/45 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter by name, email, phone..."
-              className="w-full bg-white border border-[#4840A3]/20 rounded-xl pl-8.5 pr-3 py-1.5 text-xs text-[#4840A3] placeholder-[#4840A3]/40 focus:outline-none focus:border-[#4840A3] transition-colors"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8.5 pr-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] transition-colors"
             />
           </div>
 
           {/* CUSTOMERS LIST CONTAINER */}
           <div className="space-y-1.5 max-h-[60vh] overflow-y-auto pr-1">
             {filteredCustomers.length === 0 ? (
-              <div className="text-center py-8 text-[#4840A3]/50 text-xs">
+              <div className="text-center py-8 text-slate-400 text-xs">
                 No customer portal accounts found.
               </div>
             ) : (
@@ -713,28 +691,28 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                     onClick={() => handleSelectCustomer(cust)}
                     className={`p-3 rounded-xl border cursor-pointer transition-colors flex justify-between items-center ${
                       isSelected 
-                        ? 'bg-[#4840A3] border-[#4840A3] text-white shadow-xs' 
-                        : 'bg-white hover:bg-[#D8EFF7]/50 border-[#4840A3]/10 text-[#4840A3]'
+                        ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-xs' 
+                        : 'bg-slate-50/70 hover:bg-[#E0F2FE]/60 border-slate-200/80 text-slate-900'
                     }`}
                   >
                     <div className="space-y-0.5 min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className={`text-xs font-medium truncate ${isSelected ? 'text-white font-semibold' : 'text-[#4840A3]'}`}>{cust.name}</span>
+                        <span className={`text-xs font-medium truncate ${isSelected ? 'text-white font-semibold' : 'text-[#0F172A]'}`}>{cust.name}</span>
                         {cust.isVIP && (
                           <span className={`text-[8px] font-bold uppercase px-1 py-0.2 rounded ${
-                            isSelected ? 'bg-[#F9CD6A]/25 text-[#F9CD6A]' : 'bg-[#F9CD6A]/55 text-[#352E82] border border-[#F9CD6A]'
+                            isSelected ? 'bg-[#FCC302]/25 text-[#FCC302]' : 'bg-[#FEF9C3] text-[#0F172A] border border-[#FCC302]'
                           }`}>VIP</span>
                         )}
                       </div>
-                      <span className={`text-[10px] block font-mono truncate ${isSelected ? 'text-[#9CBBFC]' : 'text-[#4840A3]/55'}`}>{cust.email}</span>
+                      <span className={`text-[10px] block font-mono truncate ${isSelected ? 'text-[#38D4FC]' : 'text-slate-500'}`}>{cust.email}</span>
                     </div>
 
                     <div className="flex items-center gap-2">
                       <div className="text-right">
-                        <span className={`text-[10px] font-medium block font-mono tabular-nums ${isSelected ? 'text-[#F9CD6A]' : 'text-[#4840A3]'}`}>{cust.points} pts</span>
-                        <span className={`text-[8px] block uppercase font-mono ${isSelected ? 'text-[#9CBBFC]/80' : 'text-[#4840A3]/45'}`}>{cust.id}</span>
+                        <span className={`text-[10px] font-medium block font-mono tabular-nums ${isSelected ? 'text-[#FCC302]' : 'text-[#0F172A]'}`}>{cust.points} pts</span>
+                        <span className={`text-[8px] block uppercase font-mono ${isSelected ? 'text-slate-300' : 'text-slate-400'}`}>{cust.id}</span>
                       </div>
-                      <ChevronRight className={`w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-[#4840A3]/35'}`} />
+                      <ChevronRight className={`w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-slate-400'}`} />
                     </div>
                   </div>
                 );
@@ -751,20 +729,20 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
               {/* SECTION A: PROFILE CARD */}
               {activeTab === 'profiles' && (
                 <>
-                  <div className="bg-[#F4FAFE] rounded-2xl border border-[#4840A3]/15 p-5 shadow-sm space-y-5">
-                <div className="flex justify-between items-center border-b border-[#4840A3]/10 pb-3.5">
+                  <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+                <div className="flex justify-between items-center border-b border-slate-100 pb-3.5">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#4840A3] text-white flex items-center justify-center font-semibold text-sm">
+                    <div className="w-10 h-10 rounded-full bg-[#0F172A] text-white flex items-center justify-center font-semibold text-sm">
                       {selectedCustomer.name.charAt(0).toUpperCase()}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="font-bold text-[#4840A3] text-sm">{selectedCustomer.name}</h3>
-                        <span className="bg-[#D8EFF7] text-[#352E82] font-mono text-[9px] px-1.5 py-0.5 rounded">
+                        <h3 className="font-bold text-[#0F172A] text-sm">{selectedCustomer.name}</h3>
+                        <span className="bg-[#E0F2FE] text-[#0369A1] font-mono text-[9px] px-1.5 py-0.5 rounded border border-sky-200">
                           {selectedCustomer.id}
                         </span>
                       </div>
-                      <p className="text-[#4840A3]/55 text-xs mt-0.5">Username: <span className="font-mono text-[#4840A3] font-medium">{selectedCustomer.username}</span></p>
+                      <p className="text-slate-500 text-xs mt-0.5">Username: <span className="font-mono text-[#0F172A] font-medium">{selectedCustomer.username}</span></p>
                     </div>
                   </div>
 
@@ -773,15 +751,15 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                       onClick={() => toggleVIP(selectedCustomer.id)}
                       className={`px-2.5 py-1.5 rounded-lg text-[10px] font-semibold transition-colors cursor-pointer border ${
                         selectedCustomer.isVIP
-                          ? 'bg-[#F9CD6A]/55 text-[#352E82] border-[#F9CD6A] hover:bg-[#F9CD6A]/80'
-                          : 'bg-white hover:bg-[#D8EFF7] text-[#4840A3]/80 border-[#4840A3]/20'
+                          ? 'bg-[#FEF9C3] text-[#0F172A] border-[#FCC302] hover:bg-[#FCC302]/40'
+                          : 'bg-white hover:bg-[#E0F2FE] text-slate-700 border-slate-200'
                       }`}
                     >
                       {selectedCustomer.isVIP ? 'VIP Promo Active' : 'Grant VIP Promo'}
                     </button>
                     <button
                       onClick={() => handleDeleteCustomer(selectedCustomer.id)}
-                      className="p-1.5 text-[#4840A3]/50 hover:text-rose-600 hover:bg-rose-50 border border-[#4840A3]/20 rounded-lg transition-colors cursor-pointer bg-white"
+                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 rounded-lg transition-colors cursor-pointer bg-white"
                       title="Delete Account"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -856,13 +834,13 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                     <div className="flex gap-2 justify-end pt-1">
                       <button
                         onClick={() => setIsEditing(false)}
-                        className="bg-white border border-[#4840A3]/20 hover:bg-[#D8EFF7] text-[#4840A3] px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer"
+                        className="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer"
                       >
                         Cancel
                       </button>
                       <button
                         onClick={handleSaveProfile}
-                        className="bg-[#4840A3] hover:bg-[#352E82] text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors shadow-xs cursor-pointer"
+                        className="bg-[#0F172A] hover:bg-[#1E293B] text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors shadow-xs cursor-pointer"
                       >
                         Save Changes
                       </button>
@@ -870,47 +848,58 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div className="space-y-2.5 bg-white p-3.5 rounded-xl border border-[#4840A3]/10">
+                    <div className="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
                       <div className="flex items-center gap-2">
-                        <Mail className="w-3.5 h-3.5 text-[#4840A3]/45" />
-                        <div>
-                          <span className="text-[10px] text-[#4840A3]/50 block font-medium">Email</span>
-                          <span className="font-medium text-[#4840A3]">{selectedCustomer.email}</span>
+                        <Mail className="w-3.5 h-3.5 text-[#0284C7]" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[10px] text-slate-500 font-medium">Email</span>
+                            {selectedCustomer.emailVerified ? (
+                              <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded">
+                                <ShieldCheck className="w-2.5 h-2.5" /> Verified
+                              </span>
+                            ) : (
+                              <span className="text-[9px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.2 rounded">
+                                Unverified
+                              </span>
+                            )}
+                          </div>
+                          <span className="font-medium text-[#0F172A] break-all">{selectedCustomer.email}</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Phone className="w-3.5 h-3.5 text-[#4840A3]/45" />
+                        <Phone className="w-3.5 h-3.5 text-[#0284C7]" />
                         <div>
-                          <span className="text-[10px] text-[#4840A3]/50 block font-medium">Phone</span>
-                          <span className="font-medium text-[#4840A3] font-mono">{selectedCustomer.phone}</span>
+                          <span className="text-[10px] text-slate-500 block font-medium">Phone</span>
+                          <span className="font-medium text-[#0F172A] font-mono">{selectedCustomer.phone}</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Calendar className="w-3.5 h-3.5 text-[#4840A3]/45" />
+                        <Calendar className="w-3.5 h-3.5 text-[#0284C7]" />
                         <div>
-                          <span className="text-[10px] text-[#4840A3]/50 block font-medium">Birthdate</span>
-                          <span className="font-medium text-[#4840A3] font-mono">{selectedCustomer.birthday}</span>
+                          <span className="text-[10px] text-slate-500 block font-medium">Birthdate</span>
+                          <span className="font-medium text-[#0F172A] font-mono">{selectedCustomer.birthday}</span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="space-y-2.5 bg-white p-3.5 rounded-xl border border-[#4840A3]/10 flex flex-col justify-between">
+                    <div className="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 flex flex-col justify-between">
                       <div className="flex items-start gap-2">
-                        <MapPin className="w-3.5 h-3.5 text-[#4840A3]/45 mt-0.5 shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-[#0284C7] mt-0.5 shrink-0" />
                         <div>
-                          <span className="text-[10px] text-[#4840A3]/50 block font-medium">Delivery Address</span>
-                          <span className="font-medium text-[#4840A3] block leading-normal">{selectedCustomer.address}</span>
+                          <span className="text-[10px] text-slate-500 block font-medium">Delivery Address</span>
+                          <span className="font-medium text-[#0F172A] block leading-normal">{selectedCustomer.address}</span>
                         </div>
                       </div>
 
-                      <div className="flex justify-between items-center pt-2 border-t border-[#4840A3]/10">
-                        <div className="flex items-center gap-1 text-[#4840A3]">
-                          <Star className="w-3.5 h-3.5 text-[#F9CD6A] fill-[#F9CD6A]" />
+                      <div className="flex justify-between items-center pt-2 border-t border-slate-200">
+                        <div className="flex items-center gap-1 text-[#0F172A]">
+                          <Star className="w-3.5 h-3.5 text-[#FCC302] fill-[#FCC302]" />
                           <span className="font-bold tabular-nums">{selectedCustomer.points} Points</span>
                         </div>
                         <button
                           onClick={() => setIsEditing(true)}
-                          className="text-[#4840A3] hover:text-[#352E82] font-semibold flex items-center gap-1 cursor-pointer"
+                          className="text-[#0284C7] hover:text-[#0369A1] font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit2 className="w-3 h-3" /> Edit
                         </button>
@@ -921,45 +910,35 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
               </div>
 
               {/* SECTION A.1: PORTAL ACCESS & SECURITY CONTROLS */}
-              <div className="bg-[#F4FAFE] rounded-2xl border border-[#4840A3]/15 p-5 shadow-sm space-y-3.5">
-                <h4 className="font-bold text-[#4840A3] text-xs uppercase tracking-wider flex items-center gap-1.5 border-b border-[#4840A3]/10 pb-2.5">
-                  <Key className="w-4 h-4 text-[#4840A3]" />
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5">
+                <h4 className="font-bold text-[#0F172A] text-xs uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2.5">
+                  <Key className="w-4 h-4 text-[#0284C7]" />
                   Portal Access & Credentials
                 </h4>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                  <div className="bg-white p-3.5 rounded-xl border border-[#4840A3]/10 space-y-2.5">
+                  <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-2.5">
                     <div>
-                      <span className="text-[10px] text-[#4840A3]/50 block font-medium">Portal Username</span>
-                      <span className="font-mono font-semibold text-[#4840A3] text-xs">@{selectedCustomer.username}</span>
+                      <span className="text-[10px] text-slate-500 block font-medium">Portal Username</span>
+                      <span className="font-mono font-semibold text-[#0F172A] text-xs">@{selectedCustomer.username}</span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-[#4840A3]/50 block font-medium">Account Password</span>
+                      <span className="text-[10px] text-slate-500 block font-medium">Account Password</span>
                       {selectedCustomer.password ? (
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span className="font-mono font-medium text-[#4840A3] bg-[#F4FAFE] border border-[#4840A3]/15 px-2 py-0.5 rounded text-xs">
-                            {showAdminResetPassword ? selectedCustomer.password : '••••••••'}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setShowAdminResetPassword(!showAdminResetPassword)}
-                            className="text-[#4840A3]/45 hover:text-[#4840A3] transition-colors cursor-pointer"
-                            title="Show/Hide Password"
-                          >
-                            {showAdminResetPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                          </button>
-                        </div>
+                        <span className="inline-flex items-center gap-1.5 font-mono font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-[11px] mt-0.5">
+                          {selectedCustomer.password.startsWith('pbkdf2$') ? 'Protected (PBKDF2 Hashed)' : 'Password Set'}
+                        </span>
                       ) : (
-                        <span className="text-[#4840A3]/50 text-xs mt-0.5 block">Default ('password')</span>
+                        <span className="text-amber-700 text-xs mt-0.5 block">No password set yet</span>
                       )}
                     </div>
                   </div>
 
-                  <form onSubmit={handleAdminResetPasswordSubmit} className="bg-white p-3.5 rounded-xl border border-[#4840A3]/10 space-y-2.5 flex flex-col justify-between">
+                  <form onSubmit={handleAdminResetPasswordSubmit} className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-2.5 flex flex-col justify-between">
                     <div>
-                      <label className="block text-[10px] text-[#4840A3]/60 font-medium mb-1">Set New Password</label>
+                      <label className="block text-[10px] text-slate-600 font-medium mb-1">Set New Password</label>
                       <div className="relative">
-                        <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-[#4840A3]/45">
+                        <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400">
                           <Lock className="w-3.5 h-3.5" />
                         </span>
                         <input
@@ -967,12 +946,12 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                           placeholder="Enter new password"
                           value={adminResetPassword}
                           onChange={(e) => setAdminResetPassword(e.target.value)}
-                          className="w-full bg-[#F4FAFE] border border-[#4840A3]/20 rounded-lg pl-7.5 pr-8 py-1 text-xs text-[#4840A3] focus:outline-none focus:border-[#4840A3]"
+                          className="w-full bg-white border border-slate-200 rounded-lg pl-7.5 pr-8 py-1 text-xs text-slate-900 focus:outline-none focus:border-[#0284C7]"
                         />
                         <button
                           type="button"
                           onClick={() => setShowAdminResetPassword(!showAdminResetPassword)}
-                          className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-[#4840A3]/45 hover:text-[#4840A3] cursor-pointer"
+                          className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer"
                         >
                           {showAdminResetPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                         </button>
@@ -981,15 +960,15 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
 
                     <button
                       type="submit"
-                      className="w-full bg-[#4840A3] hover:bg-[#352E82] text-white font-semibold py-1.5 rounded-lg text-xs cursor-pointer transition-colors flex items-center justify-center gap-1.5"
+                      className="w-full bg-[#0F172A] hover:bg-[#1E293B] text-white font-semibold py-1.5 rounded-lg text-xs cursor-pointer transition-colors flex items-center justify-center gap-1.5"
                     >
-                      <Key className="w-3.5 h-3.5" />
+                      <Key className="w-3.5 h-3.5 text-[#38D4FC]" />
                       Update Password
                     </button>
                   </form>
                 </div>
 
-                <p className="text-[10px] text-[#4840A3]/55 leading-normal">
+                <p className="text-[10px] text-slate-500 leading-normal">
                   Administrative overrides update credentials immediately. Communicate changes securely to the customer.
                 </p>
               </div>
@@ -998,51 +977,51 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
 
               {/* SECTION B: SUBMITTED PAYMENTS PENDING VERIFICATION */}
               {activeTab === 'payments' && (
-                <div className="bg-[#F4FAFE] rounded-2xl border border-[#4840A3]/15 p-5 shadow-sm space-y-4">
-                <h4 className="font-bold text-[#4840A3] text-xs uppercase tracking-wider flex items-center gap-1.5 border-b border-[#4840A3]/10 pb-2.5">
-                  <DollarSign className="w-4 h-4 text-[#4840A3]" />
+                <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <h4 className="font-bold text-[#0F172A] text-xs uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2.5">
+                  <DollarSign className="w-4 h-4 text-[#0284C7]" />
                   Payment Proof Submissions
                 </h4>
 
                 {customerPaymentSubmissions.length === 0 ? (
-                  <p className="text-[#4840A3]/55 text-xs text-center py-6">No GCash or Bank payment submissions have been made yet by this customer.</p>
+                  <p className="text-slate-500 text-xs text-center py-6">No GCash or Bank payment submissions have been made yet by this customer.</p>
                 ) : (
                   <div className="space-y-2.5">
                     {customerPaymentSubmissions.map((sub, i) => {
                       const isPending = sub.status === 'Pending';
                       return (
-                        <div key={i} className="border border-[#4840A3]/15 rounded-xl p-3.5 bg-white flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                        <div key={i} className="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
                           <div className="space-y-1 text-xs">
                             <div className="flex items-center gap-2">
-                              <span className="font-mono font-bold text-[#4840A3] tabular-nums">₱{sub.amount.toLocaleString()}</span>
-                              <span className="text-[10px] bg-[#D8EFF7] text-[#352E82] px-1.5 py-0.5 rounded font-mono font-medium">{sub.method}</span>
+                              <span className="font-mono font-bold text-[#0F172A] tabular-nums">₱{sub.amount.toLocaleString()}</span>
+                              <span className="text-[10px] bg-[#E0F2FE] text-[#0369A1] px-1.5 py-0.5 rounded font-mono font-medium border border-sky-200">{sub.method}</span>
                               <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium ${
                                 sub.status === 'Approved'
                                   ? 'bg-emerald-50 text-emerald-800'
                                   : sub.status === 'Rejected'
                                   ? 'bg-rose-50 text-rose-800'
-                                  : 'bg-[#F9CD6A]/55 text-[#352E82]'
+                                  : 'bg-[#FEF9C3] text-[#0F172A] border border-[#FCC302]'
                               }`}>
                                 {sub.status}
                               </span>
                             </div>
-                            <p className="text-[#4840A3]/65">Ref: <span className="font-mono text-[#4840A3] font-medium">{sub.referenceNumber}</span></p>
-                            <p className="text-[10px] text-[#4840A3]/50 font-mono">Date: {sub.date} • Order: {sub.orderId}</p>
+                            <p className="text-slate-600">Ref: <span className="font-mono text-[#0F172A] font-medium">{sub.referenceNumber}</span></p>
+                            <p className="text-[10px] text-slate-400 font-mono">Date: {sub.date} • Order: {sub.orderId}</p>
                           </div>
 
                           {isPending && (
                             <div className="flex gap-1.5 self-stretch sm:self-auto justify-end">
                               <button
                                 onClick={() => handleRejectPayment(sub.orderId, sub.id)}
-                                className="bg-white hover:bg-rose-50 hover:text-rose-700 border border-[#4840A3]/20 text-[#4840A3] px-2.5 py-1 rounded-lg text-xs font-medium transition-colors flex items-center gap-1 cursor-pointer"
+                                className="bg-white hover:bg-rose-50 hover:text-rose-700 border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors flex items-center gap-1 cursor-pointer"
                               >
                                 <XCircle className="w-3.5 h-3.5" /> Reject
                               </button>
                               <button
                                 onClick={() => handleApprovePayment(sub.orderId, sub.id, sub.amount)}
-                                className="bg-[#4840A3] hover:bg-[#352E82] text-white px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer"
+                                className="bg-[#0F172A] hover:bg-[#1E293B] text-white px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer"
                               >
-                                <CheckCircle2 className="w-3.5 h-3.5" /> Approve
+                                <CheckCircle2 className="w-3.5 h-3.5 text-[#38D4FC]" /> Approve
                               </button>
                             </div>
                           )}
@@ -1056,13 +1035,13 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
 
               {/* SECTION C: CUSTOMER UPLOADED ARTWORK FILES */}
               {activeTab === 'transfers' && (
-                <div className="bg-[#F4FAFE] rounded-2xl border border-[#4840A3]/15 p-5 shadow-sm space-y-4">
-                <div className="border-b border-[#4840A3]/10 pb-2.5 flex justify-between items-center">
-                  <h4 className="font-bold text-[#4840A3] text-xs uppercase tracking-wider flex items-center gap-1.5">
-                    <FileUp className="w-4 h-4 text-[#4840A3]" />
+                <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <div className="border-b border-slate-100 pb-2.5 flex justify-between items-center">
+                  <h4 className="font-bold text-[#0F172A] text-xs uppercase tracking-wider flex items-center gap-1.5">
+                    <FileUp className="w-4 h-4 text-[#0284C7]" />
                     File Transfers & Design Assets
                   </h4>
-                  <span className="bg-[#F9CD6A]/55 text-[#352E82] text-[10px] font-mono font-bold px-2 py-0.5 rounded tabular-nums">
+                  <span className="bg-[#FEF9C3] border border-[#FCC302] text-[#0F172A] text-[10px] font-mono font-bold px-2 py-0.5 rounded tabular-nums">
                     {adminUploads.length + customerUploadedFiles.length} Assets
                   </span>
                 </div>
@@ -1150,10 +1129,10 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
 
               {/* SECTION C.5: REAL-TIME SUPPORT CHAT WORKSPACE */}
               {activeTab === 'chat' && (
-                <div className="bg-[#F4FAFE] rounded-2xl border border-[#4840A3]/15 p-5 shadow-sm space-y-3.5">
-                <div className="border-b border-[#4840A3]/10 pb-2.5 flex justify-between items-center">
-                  <h4 className="font-bold text-[#4840A3] text-xs uppercase tracking-wider flex items-center gap-1.5">
-                    <Send className="w-4 h-4 text-[#4840A3]" />
+                <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5">
+                <div className="border-b border-slate-100 pb-2.5 flex justify-between items-center">
+                  <h4 className="font-bold text-[#0F172A] text-xs uppercase tracking-wider flex items-center gap-1.5">
+                    <Send className="w-4 h-4 text-[#0284C7]" />
                     Support Chat: {selectedCustomer.name}
                   </h4>
                   <span className="text-emerald-700 bg-emerald-50 text-[9px] font-mono font-medium px-2 py-0.5 rounded border border-emerald-200">
@@ -1161,13 +1140,13 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                   </span>
                 </div>
 
-                <div className="border border-[#4840A3]/15 rounded-xl overflow-hidden flex flex-col h-[380px] bg-white">
+                <div className="border border-slate-200 rounded-xl overflow-hidden flex flex-col h-[380px] bg-white">
                   {/* Message Feed */}
-                  <div className="flex-1 overflow-y-auto p-3.5 bg-[#D8EFF7]/40 space-y-2.5">
+                  <div className="flex-1 overflow-y-auto p-3.5 bg-slate-50 space-y-2.5">
                     {adminChats.length === 0 ? (
-                      <div className="h-full flex flex-col items-center justify-center text-center space-y-1 text-[#4840A3]/50 p-4">
-                        <FileUp className="w-6 h-6 text-[#4840A3]/30" />
-                        <h6 className="font-medium text-[#4840A3] text-xs">No Chat History</h6>
+                      <div className="h-full flex flex-col items-center justify-center text-center space-y-1 text-slate-400 p-4">
+                        <FileUp className="w-6 h-6 text-slate-300" />
+                        <h6 className="font-medium text-slate-700 text-xs">No Chat History</h6>
                         <p className="text-[11px] max-w-xs leading-normal">
                           Send a message to coordinate proofing approval or print specifications.
                         </p>
@@ -1178,12 +1157,12 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                         return (
                           <div key={msg.id || i} className={`flex ${isSelf ? 'justify-end' : 'justify-start'}`}>
                             <div className="max-w-[85%] space-y-0.5">
-                              <div className={`text-[9px] font-medium text-[#4840A3]/55 px-1 flex items-center gap-1.5 ${isSelf ? 'justify-end' : 'justify-start'}`}>
+                              <div className={`text-[9px] font-medium text-slate-500 px-1 flex items-center gap-1.5 ${isSelf ? 'justify-end' : 'justify-start'}`}>
                                 <span>{msg.senderName} • {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteChatMessage(msg.id)}
-                                  className="text-[9px] text-[#4840A3]/45 hover:text-rose-600 transition-colors ml-1 cursor-pointer flex items-center gap-0.5"
+                                  className="text-[9px] text-slate-400 hover:text-rose-600 transition-colors ml-1 cursor-pointer flex items-center gap-0.5"
                                   title="Delete Message"
                                 >
                                   <Trash2 className="w-2.5 h-2.5 inline" />
@@ -1191,8 +1170,8 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                               </div>
                               <div className={`p-2.5 rounded-xl text-xs leading-normal ${
                                 isSelf
-                                  ? 'bg-[#4840A3] text-white rounded-tr-none'
-                                  : 'bg-white border border-[#4840A3]/15 text-[#4840A3] rounded-tl-none'
+                                  ? 'bg-[#0F172A] text-white rounded-tr-none'
+                                  : 'bg-white border border-slate-200 text-slate-900 rounded-tl-none'
                               }`}>
                                 <p className="whitespace-pre-wrap">{msg.message}</p>
                                 
@@ -1208,16 +1187,16 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                                           download={msg.fileAttachment.name || "image.png"}
                                           target="_blank"
                                           rel="noreferrer"
-                                          className="inline-flex items-center gap-1 bg-white hover:bg-[#D8EFF7] text-[#4840A3] px-2 py-0.5 rounded text-[10px] font-medium border border-[#4840A3]/15 transition-colors"
+                                          className="inline-flex items-center gap-1 bg-white hover:bg-[#E0F2FE] text-[#0F172A] px-2 py-0.5 rounded text-[10px] font-medium border border-slate-200 transition-colors"
                                         >
-                                          <Download className="w-3 h-3 text-[#4840A3]/70" /> Save Image
+                                          <Download className="w-3 h-3 text-[#0284C7]" /> Save Image
                                         </a>
                                       </div>
                                     ) : (
-                                      <a href={msg.fileAttachment.url} download={msg.fileAttachment.name} target="_blank" rel="noreferrer" className="bg-[#D8EFF7] hover:bg-[#9CBBFC]/35 px-2.5 py-1 rounded flex items-center gap-2 text-[10px] font-medium truncate text-[#4840A3]">
-                                        <FileUp className="w-3.5 h-3.5 text-[#4840A3]/70 shrink-0" />
+                                      <a href={msg.fileAttachment.url} download={msg.fileAttachment.name} target="_blank" rel="noreferrer" className="bg-[#E0F2FE] hover:bg-sky-200/70 px-2.5 py-1 rounded flex items-center gap-2 text-[10px] font-medium truncate text-[#0369A1]">
+                                        <FileUp className="w-3.5 h-3.5 text-[#0284C7] shrink-0" />
                                         <span className="truncate flex-1">{msg.fileAttachment.name}</span>
-                                        <Download className="w-3 h-3 text-[#4840A3]/70" />
+                                        <Download className="w-3 h-3 text-[#0284C7]" />
                                       </a>
                                     )}
                                   </div>
@@ -1231,11 +1210,11 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                   </div>
 
                   {/* Input Form */}
-                  <form onSubmit={handleAdminSendChat} className="bg-white p-2 border-t border-[#4840A3]/15 space-y-1.5">
+                  <form onSubmit={handleAdminSendChat} className="bg-white p-2 border-t border-slate-200 space-y-1.5">
                     {adminChatAttachment && (
-                      <div className="bg-[#F4FAFE] p-1.5 rounded border border-[#4840A3]/15 flex items-center justify-between text-xs">
+                      <div className="bg-slate-50 p-1.5 rounded border border-slate-200 flex items-center justify-between text-xs">
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-[#4840A3] truncate max-w-[200px]">{adminChatAttachmentName}</span>
+                          <span className="font-medium text-[#0F172A] truncate max-w-[200px]">{adminChatAttachmentName}</span>
                         </div>
                         <button type="button" onClick={() => { setAdminChatAttachment(null); setAdminChatAttachmentName(''); }} className="text-[10px] text-rose-600 font-medium px-1.5 py-0.5 hover:bg-rose-50 rounded">Remove</button>
                       </div>
@@ -1254,7 +1233,7 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                         />
                         <button
                           type="button"
-                          className="p-1.5 text-[#4840A3]/55 hover:text-[#4840A3] hover:bg-[#D8EFF7] rounded-md transition-colors cursor-pointer"
+                          className="p-1.5 text-slate-400 hover:text-[#0F172A] hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
                           title="Attach file"
                         >
                           <Paperclip className="w-3.5 h-3.5" />
@@ -1266,13 +1245,13 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                         placeholder={`Reply to ${selectedCustomer.name}...`}
                         value={adminNewMessage}
                         onChange={(e) => setAdminNewMessage(e.target.value)}
-                        className="flex-1 bg-[#F4FAFE] border border-[#4840A3]/20 rounded-lg px-3 py-1 text-xs text-[#4840A3] focus:outline-none focus:bg-white focus:border-[#4840A3]"
+                        className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-[#0284C7]"
                       />
 
                       <button
                         type="submit"
                         disabled={!adminNewMessage.trim() && !adminChatAttachment}
-                        className="bg-[#4840A3] hover:bg-[#352E82] text-white p-1.5 rounded-lg transition-colors disabled:opacity-40 cursor-pointer flex items-center justify-center shrink-0"
+                        className="bg-[#0F172A] hover:bg-[#1E293B] text-white p-1.5 rounded-lg transition-colors disabled:opacity-40 cursor-pointer flex items-center justify-center shrink-0"
                       >
                         <Send className="w-3.5 h-3.5" />
                       </button>
@@ -1284,39 +1263,39 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
 
               {/* SECTION D: ORDER HISTORY & PRODUCTION TRACKER */}
               {activeTab === 'profiles' && (
-                <div className="bg-[#F4FAFE] rounded-2xl border border-[#4840A3]/15 p-5 shadow-sm space-y-3.5">
-                <h4 className="font-bold text-[#4840A3] text-xs uppercase tracking-wider flex items-center gap-1.5 border-b border-[#4840A3]/10 pb-2.5">
-                  <Clock className="w-4 h-4 text-[#4840A3]" />
+                <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5">
+                <h4 className="font-bold text-[#0F172A] text-xs uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2.5">
+                  <Clock className="w-4 h-4 text-[#0284C7]" />
                   Order History & Status
                 </h4>
 
                 {customerOrders.length === 0 ? (
-                  <p className="text-[#4840A3]/55 text-xs text-center py-6">No orders registered under this customer account.</p>
+                  <p className="text-slate-500 text-xs text-center py-6">No orders registered under this customer account.</p>
                 ) : (
                   <div className="space-y-2">
                     {customerOrders.map(o => (
-                      <div key={o.id} className="border border-[#4840A3]/10 rounded-xl p-3 bg-white hover:bg-[#D8EFF7]/40 transition-colors flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                      <div key={o.id} className="border border-slate-200 rounded-xl p-3 bg-slate-50/70 hover:bg-[#E0F2FE]/40 transition-colors flex flex-col sm:flex-row justify-between sm:items-center gap-3">
                         <div className="space-y-0.5 text-xs">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono font-bold text-[#4840A3]">{o.id}</span>
+                            <span className="font-mono font-bold text-[#0F172A]">{o.id}</span>
                             <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium ${
                               o.status === 'Completed' || o.status === 'Delivered'
                                 ? 'bg-emerald-50 text-emerald-800'
                                 : o.status === 'Cancelled'
                                 ? 'bg-rose-50 text-rose-800'
-                                : 'bg-[#D8EFF7] text-[#352E82]'
+                                : 'bg-[#E0F2FE] text-[#0369A1]'
                             }`}>
                               {o.status}
                             </span>
                           </div>
-                          <p className="text-[#4840A3]/55 font-mono text-[10px]">{o.date} {o.time} • {o.items.length} items</p>
-                          <p className="font-medium text-[#4840A3] font-mono text-xs tabular-nums">Total: ₱{o.grandTotal.toLocaleString()} • Paid: ₱{o.amountPaid.toLocaleString()} • Bal: ₱{o.remainingBalance.toLocaleString()}</p>
+                          <p className="text-slate-500 font-mono text-[10px]">{o.date} {o.time} • {o.items.length} items</p>
+                          <p className="font-medium text-[#0F172A] font-mono text-xs tabular-nums">Total: ₱{o.grandTotal.toLocaleString()} • Paid: ₱{o.amountPaid.toLocaleString()} • Bal: ₱{o.remainingBalance.toLocaleString()}</p>
                         </div>
 
-                        <div className="text-right text-xs shrink-0 bg-[#F4FAFE] px-2.5 py-1.5 rounded-lg border border-[#4840A3]/10 sm:self-auto self-start">
-                          <span className="text-[9px] text-[#4840A3]/50 block font-medium">Delivery</span>
-                          <span className="font-medium text-[#4840A3] block text-xs">{o.deliveryMethod || 'Pickup'}</span>
-                          <span className="text-[10px] text-[#4840A3]/65 block font-mono">{o.selectedCourier || 'In-store'}</span>
+                        <div className="text-right text-xs shrink-0 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 sm:self-auto self-start">
+                          <span className="text-[9px] text-slate-400 block font-medium">Delivery</span>
+                          <span className="font-medium text-[#0F172A] block text-xs">{o.deliveryMethod || 'Pickup'}</span>
+                          <span className="text-[10px] text-slate-500 block font-mono">{o.selectedCourier || 'In-store'}</span>
                         </div>
                       </div>
                     ))}
@@ -1330,54 +1309,54 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
               {activeTab === 'profiles' ? (
                 <>
                   {/* Recent Customer Portal Orders */}
-                  <div className="bg-[#F4FAFE] rounded-2xl border border-[#4840A3]/15 p-5 shadow-sm space-y-3.5">
-                    <div className="flex items-center justify-between border-b border-[#4840A3]/10 pb-2.5">
+                  <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5">
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                       <div className="flex items-center gap-2">
-                        <ShoppingCart className="w-4 h-4 text-[#4840A3]" />
+                        <ShoppingCart className="w-4 h-4 text-[#0284C7]" />
                         <div>
-                          <h4 className="font-bold text-[#4840A3] text-xs uppercase tracking-wider">Recent Portal Orders</h4>
+                          <h4 className="font-bold text-[#0F172A] text-xs uppercase tracking-wider">Recent Portal Orders</h4>
                         </div>
                       </div>
-                      <span className="text-[10px] text-[#4840A3]/55 font-mono font-medium">Latest 5</span>
+                      <span className="text-[10px] text-slate-500 font-mono font-medium">Latest 5</span>
                     </div>
 
                     {orders.length === 0 ? (
-                      <div className="py-8 text-center flex flex-col items-center justify-center space-y-1 text-[#4840A3]/50">
-                        <ShoppingCart className="w-6 h-6 text-[#4840A3]/30" />
-                        <p className="text-xs font-medium text-[#4840A3]">No portal orders yet.</p>
+                      <div className="py-8 text-center flex flex-col items-center justify-center space-y-1 text-slate-400">
+                        <ShoppingCart className="w-6 h-6 text-slate-300" />
+                        <p className="text-xs font-medium text-slate-700">No portal orders yet.</p>
                       </div>
                     ) : (
                       <div className="space-y-2">
                         {orders.slice(0, 5).map(order => (
-                          <div key={order.id} className="border border-[#4840A3]/10 rounded-xl p-3 bg-white hover:bg-[#D8EFF7]/40 transition-colors flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                          <div key={order.id} className="border border-slate-200 rounded-xl p-3 bg-slate-50/70 hover:bg-[#E0F2FE]/40 transition-colors flex flex-col sm:flex-row justify-between sm:items-center gap-3">
                             <div className="space-y-0.5 text-xs">
                               <div className="flex items-center gap-2">
-                                <span className="font-mono font-bold text-[#4840A3]">{order.id}</span>
+                                <span className="font-mono font-bold text-[#0F172A]">{order.id}</span>
                                 <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium ${
                                   order.status === 'Completed' || order.status === 'Delivered'
                                     ? 'bg-emerald-50 text-emerald-800'
                                     : order.status === 'Cancelled'
                                     ? 'bg-rose-50 text-rose-800'
-                                    : 'bg-[#D8EFF7] text-[#352E82]'
+                                    : 'bg-[#E0F2FE] text-[#0369A1]'
                                 }`}>
                                   {order.status}
                                 </span>
                               </div>
-                              <p className="text-xs text-[#4840A3]/70">
+                              <p className="text-xs text-slate-600">
                                 Customer: <button 
                                   onClick={() => handleSelectCustomerByDetails(order.customerName, order.customerContact)}
-                                  className="font-semibold text-[#4840A3] hover:underline"
+                                  className="font-semibold text-[#0284C7] hover:underline"
                                 >
                                   {order.customerName}
                                 </button>
                               </p>
-                              <p className="text-[#4840A3]/50 font-mono text-[10px]">{order.date} • {order.items.length} items</p>
-                              <p className="font-medium text-[#4840A3] font-mono text-xs tabular-nums">Total: ₱{order.grandTotal.toLocaleString()} • Bal: ₱{order.remainingBalance.toLocaleString()}</p>
+                              <p className="text-slate-400 font-mono text-[10px]">{order.date} • {order.items.length} items</p>
+                              <p className="font-medium text-[#0F172A] font-mono text-xs tabular-nums">Total: ₱{order.grandTotal.toLocaleString()} • Bal: ₱{order.remainingBalance.toLocaleString()}</p>
                             </div>
 
                             <button
                               onClick={() => handleSelectCustomerByDetails(order.customerName, order.customerContact)}
-                              className="bg-white hover:bg-[#D8EFF7] border border-[#4840A3]/20 text-[#4840A3] text-[11px] font-semibold px-2.5 py-1 rounded-lg transition-colors cursor-pointer self-start sm:self-auto shrink-0 flex items-center gap-1"
+                              className="bg-white hover:bg-[#E0F2FE] border border-slate-200 text-[#0F172A] text-[11px] font-semibold px-2.5 py-1 rounded-lg transition-colors cursor-pointer self-start sm:self-auto shrink-0 flex items-center gap-1"
                             >
                               View Account <ChevronRight className="w-3 h-3" />
                             </button>
@@ -1388,16 +1367,16 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                   </div>
                 </>
               ) : (
-                <div className="bg-[#F4FAFE] rounded-2xl border border-[#4840A3]/15 p-8 text-center shadow-sm flex flex-col items-center justify-center min-h-[300px]">
-                  <div className="w-10 h-10 bg-[#D8EFF7] text-[#4840A3] rounded-full flex items-center justify-center mb-3">
+                <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-sm flex flex-col items-center justify-center min-h-[300px]">
+                  <div className="w-10 h-10 bg-[#E0F2FE] text-[#0284C7] rounded-full flex items-center justify-center mb-3">
                     {activeTab === 'chat' ? (
-                      <Send className="w-4 h-4 text-[#4840A3]" />
+                      <Send className="w-4 h-4 text-[#0284C7]" />
                     ) : (
-                      <FileUp className="w-4 h-4 text-[#4840A3]" />
+                      <FileUp className="w-4 h-4 text-[#0284C7]" />
                     )}
                   </div>
-                  <h3 className="font-bold text-[#4840A3] text-sm">Select a Customer Account</h3>
-                  <p className="text-[#4840A3]/60 text-xs max-w-sm mt-1 leading-normal">
+                  <h3 className="font-bold text-[#0F172A] text-sm">Select a Customer Account</h3>
+                  <p className="text-slate-500 text-xs max-w-sm mt-1 leading-normal">
                     Select a customer from the left list to inspect {
                       activeTab === 'chat'
                         ? 'support chat history and direct messages'
@@ -1415,20 +1394,20 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
 
       {/* PAYMENTS APPROVAL TAB CONTENT */}
       {activeTab === 'payments' && (
-        <div className="bg-[#F4FAFE] rounded-2xl border border-[#4840A3]/15 p-5 shadow-sm space-y-4">
-          <div className="border-b border-[#4840A3]/10 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div className="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="font-bold text-[#4840A3] text-sm flex items-center gap-1.5">
-                <DollarSign className="w-4 h-4 text-[#4840A3]" />
+              <h3 className="font-bold text-[#0F172A] text-sm flex items-center gap-1.5">
+                <DollarSign className="w-4 h-4 text-[#0284C7]" />
                 Payment Proof Submissions
               </h3>
-              <p className="text-[#4840A3]/60 text-xs mt-0.5">Verify and reconcile GCash & Bank transfer receipts uploaded by portal customers.</p>
+              <p className="text-slate-500 text-xs mt-0.5">Verify and reconcile GCash & Bank transfer receipts uploaded by portal customers.</p>
             </div>
             
             {selectedCustomer && (
               <button
                 onClick={() => { setSelectedCustomer(null); setIsEditing(false); }}
-                className="bg-white hover:bg-[#D8EFF7] text-[#4840A3] border border-[#4840A3]/20 text-xs px-3 py-1.5 rounded-xl font-medium transition-colors cursor-pointer"
+                className="bg-white hover:bg-[#E0F2FE] text-[#0F172A] border border-slate-200 text-xs px-3 py-1.5 rounded-xl font-medium transition-colors cursor-pointer"
               >
                 Show All Pending Payments
               </button>
@@ -1443,7 +1422,7 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                 </div>
                 <button 
                   onClick={() => { setSelectedCustomer(null); setIsEditing(false); }}
-                  className="text-slate-900 hover:underline font-medium cursor-pointer"
+                  className="text-[#0284C7] hover:underline font-medium cursor-pointer"
                 >
                   View All
                 </button>
@@ -1466,7 +1445,7 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                                 ? 'bg-emerald-50 text-emerald-800'
                                 : sub.status === 'Rejected'
                                 ? 'bg-rose-50 text-rose-800'
-                                : 'bg-amber-50 text-amber-800'
+                                : 'bg-[#FEF9C3] text-[#0F172A]'
                             }`}>
                               {sub.status}
                             </span>
@@ -1479,13 +1458,13 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                           <div className="flex gap-2 pt-2 border-t border-slate-100">
                             <button
                               onClick={() => handleRejectPayment(sub.orderId, sub.id)}
-                              className="w-1/2 bg-white hover:bg-rose-50 hover:text-rose-700 border border-[#4840A3]/20 text-[#4840A3] py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                              className="w-1/2 bg-white hover:bg-rose-50 hover:text-rose-700 border border-slate-200 text-slate-700 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
                             >
                               Reject
                             </button>
                             <button
                               onClick={() => handleApprovePayment(sub.orderId, sub.id, sub.amount)}
-                              className="w-1/2 bg-[#4840A3] hover:bg-[#352E82] text-white py-1.5 rounded-lg text-xs font-semibold transition-colors shadow-xs cursor-pointer"
+                              className="w-1/2 bg-[#0F172A] hover:bg-[#1E293B] text-white py-1.5 rounded-lg text-xs font-semibold transition-colors shadow-xs cursor-pointer"
                             >
                               Approve
                             </button>
@@ -1500,63 +1479,63 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
           ) : (
             <div>
               {allPendingPaymentSubmissions.length === 0 ? (
-                <div className="py-10 text-center flex flex-col items-center justify-center space-y-1.5 text-[#4840A3]/55">
-                  <CheckCircle2 className="w-8 h-8 text-[#4840A3]/30" />
-                  <p className="text-xs font-semibold text-[#4840A3]">All payments are reconciled</p>
-                  <p className="text-[10px] text-[#4840A3]/55 max-w-sm">Any GCash or bank receipts submitted in customer portals will appear here for review.</p>
+                <div className="py-10 text-center flex flex-col items-center justify-center space-y-1.5 text-slate-500">
+                  <CheckCircle2 className="w-8 h-8 text-slate-300" />
+                  <p className="text-xs font-semibold text-[#0F172A]">All payments are reconciled</p>
+                  <p className="text-[10px] text-slate-500 max-w-sm">Any GCash or bank receipts submitted in customer portals will appear here for review.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                   {allPendingPaymentSubmissions.map(sub => (
-                    <div key={sub.id} className="border border-[#4840A3]/15 rounded-xl p-3.5 bg-white flex flex-col justify-between gap-3">
+                    <div key={sub.id} className="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70 flex flex-col justify-between gap-3">
                       <div className="space-y-2 text-xs">
                         <div className="flex justify-between items-start">
                           <div className="min-w-0">
-                            <span className="text-[9px] text-[#4840A3]/50 font-mono block">PORTAL USER</span>
+                            <span className="text-[9px] text-slate-400 font-mono block">PORTAL USER</span>
                             <button 
                               onClick={() => handleSelectCustomerByDetails(sub.customerName, sub.customerId)}
-                              className="font-semibold text-xs text-[#4840A3] hover:underline text-left block truncate cursor-pointer"
+                              className="font-semibold text-xs text-[#0284C7] hover:underline text-left block truncate cursor-pointer"
                             >
                               {sub.customerName}
                             </button>
-                            <span className="text-[10px] text-[#4840A3]/50 block font-mono">{sub.customerId}</span>
+                            <span className="text-[10px] text-slate-400 block font-mono">{sub.customerId}</span>
                           </div>
                           <div className="text-right">
-                            <span className="font-mono font-bold text-sm text-[#4840A3] block tabular-nums">₱{sub.amount.toLocaleString()}</span>
-                            <span className="bg-[#D8EFF7] text-[#352E82] font-mono text-[9px] px-1.5 py-0.5 rounded font-medium inline-block mt-0.5">
+                            <span className="font-mono font-bold text-sm text-[#0F172A] block tabular-nums">₱{sub.amount.toLocaleString()}</span>
+                            <span className="bg-[#E0F2FE] text-[#0369A1] font-mono text-[9px] px-1.5 py-0.5 rounded font-medium inline-block mt-0.5">
                               {sub.method}
                             </span>
                           </div>
                         </div>
 
-                        <div className="bg-[#F4FAFE] border border-[#4840A3]/10 rounded-lg p-2 space-y-1 text-[10px]">
+                        <div className="bg-white border border-slate-200 rounded-lg p-2 space-y-1 text-[10px]">
                           <div className="flex justify-between">
-                            <span className="text-[#4840A3]/55">Ref Number</span>
-                            <span className="font-mono font-medium text-[#4840A3] block select-all truncate max-w-[140px]">{sub.referenceNumber}</span>
+                            <span className="text-slate-500">Ref Number</span>
+                            <span className="font-mono font-medium text-[#0F172A] block select-all truncate max-w-[140px]">{sub.referenceNumber}</span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-[#4840A3]/55">Order ID</span>
-                            <span className="font-mono font-medium text-[#4840A3] block">{sub.orderId}</span>
+                            <span className="text-slate-500">Order ID</span>
+                            <span className="font-mono font-medium text-[#0F172A] block">{sub.orderId}</span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-[#4840A3]/55">Submitted</span>
-                            <span className="text-[#4840A3]/70 font-mono block">{sub.date}</span>
+                            <span className="text-slate-500">Submitted</span>
+                            <span className="text-slate-600 font-mono block">{sub.date}</span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex gap-2 pt-2 border-t border-[#4840A3]/10">
+                      <div className="flex gap-2 pt-2 border-t border-slate-200">
                         <button
                           onClick={() => handleRejectPayment(sub.orderId, sub.id)}
-                          className="w-1/3 bg-white hover:bg-rose-50 hover:text-rose-700 border border-[#4840A3]/20 text-[#4840A3] text-[11px] font-medium py-1.5 rounded-lg transition-colors cursor-pointer"
+                          className="w-1/3 bg-white hover:bg-rose-50 hover:text-rose-700 border border-slate-200 text-slate-700 text-[11px] font-medium py-1.5 rounded-lg transition-colors cursor-pointer"
                         >
                           Reject
                         </button>
                         <button
                           onClick={() => handleApprovePayment(sub.orderId, sub.id, sub.amount)}
-                          className="w-2/3 bg-[#4840A3] hover:bg-[#352E82] text-white text-[11px] font-semibold py-1.5 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1 shadow-xs"
+                          className="w-2/3 bg-[#0F172A] hover:bg-[#1E293B] text-white text-[11px] font-semibold py-1.5 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1 shadow-xs"
                         >
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Approve
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#38D4FC]" /> Approve
                         </button>
                       </div>
                     </div>
@@ -1570,14 +1549,14 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
 
       {/* LOYALTY & REWARDS CONFIGURATION TAB CONTENT */}
       {activeTab === 'rewards' && (
-        <div className="bg-[#F4FAFE] rounded-2xl border border-[#4840A3]/15 p-5 shadow-sm space-y-5">
-          <div className="border-b border-[#4840A3]/10 pb-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+          <div className="border-b border-slate-100 pb-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="font-bold text-[#4840A3] text-sm flex items-center gap-1.5">
-                <Award className="w-4 h-4 text-[#4840A3]" />
+              <h3 className="font-bold text-[#0F172A] text-sm flex items-center gap-1.5">
+                <Award className="w-4 h-4 text-[#0284C7]" />
                 Loyalty & Rewards Program
               </h3>
-              <p className="text-[#4840A3]/60 text-xs mt-0.5">Configure automated points accrual, minimum spend thresholds, and promotional rewards.</p>
+              <p className="text-slate-500 text-xs mt-0.5">Configure automated points accrual, minimum spend thresholds, and promotional rewards.</p>
             </div>
 
             <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -1587,8 +1566,8 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                 onChange={(e) => setRewardsEnabled(e.target.checked)} 
                 className="sr-only peer" 
               />
-              <div className="w-8 h-4.5 bg-[#4840A3]/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#4840A3]/20 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#4840A3]"></div>
-              <span className="ml-2 text-xs font-semibold text-[#4840A3]">
+              <div className="w-8 h-4.5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#0F172A]"></div>
+              <span className="ml-2 text-xs font-semibold text-[#0F172A]">
                 {rewardsEnabled ? 'Program Active' : 'Program Disabled'}
               </span>
             </label>
@@ -1596,75 +1575,75 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
 
           <form onSubmit={handleSaveRewardsConfig} className="space-y-4 max-w-3xl">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1.5 bg-white p-4 rounded-xl border border-[#4840A3]/10">
-                <label className="block text-xs font-semibold text-[#4840A3]">Minimum Qualifying Amount (₱)</label>
+              <div className="space-y-1.5 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <label className="block text-xs font-semibold text-[#0F172A]">Minimum Qualifying Amount (₱)</label>
                 <div className="relative mt-1">
-                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-[#4840A3]/50 text-xs font-mono">₱</span>
+                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs font-mono">₱</span>
                   <input 
                     type="number" 
                     value={minOrderValue} 
                     onChange={(e) => setMinOrderValue(Number(e.target.value))} 
                     placeholder="149"
-                    className="w-full bg-[#F4FAFE] border border-[#4840A3]/20 rounded-lg pl-7 pr-3 py-1.5 text-xs font-mono text-[#4840A3] focus:outline-none focus:border-[#4840A3]"
+                    className="w-full bg-white border border-slate-200 rounded-lg pl-7 pr-3 py-1.5 text-xs font-mono text-slate-900 focus:outline-none focus:border-[#0284C7]"
                     disabled={!rewardsEnabled}
                   />
                 </div>
-                <p className="text-[10px] text-[#4840A3]/55">Minimum grand total required for an order to qualify for points.</p>
+                <p className="text-[10px] text-slate-500">Minimum grand total required for an order to qualify for points.</p>
               </div>
 
-              <div className="space-y-1.5 bg-white p-4 rounded-xl border border-[#4840A3]/10">
-                <label className="block text-xs font-semibold text-[#4840A3]">Points Ratio (1 pt per X PHP)</label>
+              <div className="space-y-1.5 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <label className="block text-xs font-semibold text-[#0F172A]">Points Ratio (1 pt per X PHP)</label>
                 <div className="relative mt-1">
-                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-[#4840A3]/50 text-xs font-mono">₱</span>
+                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs font-mono">₱</span>
                   <input 
                     type="number" 
                     value={pointsRatio} 
                     onChange={(e) => setPointsRatio(Number(e.target.value))} 
                     placeholder="10"
-                    className="w-full bg-[#F4FAFE] border border-[#4840A3]/20 rounded-lg pl-7 pr-3 py-1.5 text-xs font-mono text-[#4840A3] focus:outline-none focus:border-[#4840A3]"
+                    className="w-full bg-white border border-slate-200 rounded-lg pl-7 pr-3 py-1.5 text-xs font-mono text-slate-900 focus:outline-none focus:border-[#0284C7]"
                     disabled={!rewardsEnabled}
                   />
                 </div>
-                <p className="text-[10px] text-[#4840A3]/55">Multiplier ratio. E.g., ₱10 spent earns 1 Point.</p>
+                <p className="text-[10px] text-slate-500">Multiplier ratio. E.g., ₱10 spent earns 1 Point.</p>
               </div>
             </div>
 
-            <div className="bg-white p-4 rounded-xl border border-[#4840A3]/10 space-y-3">
-              <h5 className="text-xs font-bold text-[#4840A3]">Featured Redeemable Offer</h5>
+            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <h5 className="text-xs font-bold text-[#0F172A]">Featured Redeemable Offer</h5>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="md:col-span-2 space-y-1">
-                  <label className="block text-[10px] font-medium text-[#4840A3]/60">Offer Title</label>
+                  <label className="block text-[10px] font-medium text-slate-500">Offer Title</label>
                   <input 
                     type="text" 
                     value={promoRewardTitle} 
                     onChange={(e) => setPromoRewardTitle(e.target.value)} 
                     placeholder="e.g. Free Photo ID Bundle"
-                    className="w-full bg-[#F4FAFE] border border-[#4840A3]/20 rounded-lg px-3 py-1.5 text-xs text-[#4840A3] focus:outline-none focus:border-[#4840A3]"
+                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-[#0284C7]"
                     disabled={!rewardsEnabled}
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-medium text-[#4840A3]/60">Points Needed</label>
+                  <label className="block text-[10px] font-medium text-slate-500">Points Needed</label>
                   <input 
                     type="number" 
                     value={promoRewardPoints} 
                     onChange={(e) => setPromoRewardPoints(Number(e.target.value))} 
                     placeholder="100"
-                    className="w-full bg-[#F4FAFE] border border-[#4840A3]/20 rounded-lg px-3 py-1.5 text-xs font-mono text-[#4840A3] focus:outline-none focus:border-[#4840A3]"
+                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-mono text-slate-900 focus:outline-none focus:border-[#0284C7]"
                     disabled={!rewardsEnabled}
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10px] font-medium text-[#4840A3]/60">Terms & Redemption Instructions</label>
+                <label className="block text-[10px] font-medium text-slate-500">Terms & Redemption Instructions</label>
                 <textarea 
                   value={promoRewardDesc} 
                   onChange={(e) => setPromoRewardDesc(e.target.value)} 
                   placeholder="Describe how customers can claim this offer..."
                   rows={2}
-                  className="w-full bg-[#F4FAFE] border border-[#4840A3]/20 rounded-lg px-3 py-1.5 text-xs text-[#4840A3] focus:outline-none focus:border-[#4840A3] leading-normal"
+                  className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-[#0284C7] leading-normal"
                   disabled={!rewardsEnabled}
                 />
               </div>
@@ -1674,7 +1653,7 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
               <button
                 type="submit"
                 disabled={!rewardsEnabled}
-                className="bg-[#4840A3] hover:bg-[#352E82] text-white font-bold px-4 py-2 rounded-xl text-xs transition-colors cursor-pointer disabled:opacity-40 shadow-xs"
+                className="bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold px-4 py-2 rounded-xl text-xs transition-colors cursor-pointer disabled:opacity-40 shadow-xs"
               >
                 Save Rewards Settings
               </button>
@@ -1690,26 +1669,27 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-[#352E82]/65 backdrop-blur-2xs flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-2xs flex items-center justify-center p-4"
           >
             <motion.div
               initial={{ scale: 0.96, y: 8 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.96, y: 8 }}
-              className="bg-[#F4FAFE] border border-[#4840A3]/15 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl"
+              className="bg-white border border-slate-200 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl"
             >
-              <div className="px-5 py-4 border-b border-white/10 flex justify-between items-center bg-[#4840A3] text-white">
+              <div className="px-5 py-4 flex justify-between items-center bg-[#0F172A] text-white">
                 <h4 className="font-bold text-sm flex items-center gap-1.5">
-                  <UserPlus className="w-4 h-4 text-[#F9CD6A]" />
+                  <UserPlus className="w-4 h-4 text-[#FCC302]" />
                   Add Customer Account
                 </h4>
                 <button
                   onClick={() => setShowAddModal(false)}
-                  className="p-1 hover:bg-white/10 rounded text-white/70 hover:text-white transition-colors cursor-pointer"
+                  className="p-1 hover:bg-white/10 rounded text-slate-300 hover:text-white transition-colors cursor-pointer"
                 >
                   <XCircle className="w-4 h-4" />
                 </button>
               </div>
+              <div className="jkm-spectrum-bar h-[2px] w-full shrink-0" />
 
               <form onSubmit={handleAddCustomer} className="p-5 space-y-3.5">
                 <div className="grid grid-cols-2 gap-3">
@@ -1787,17 +1767,17 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                   />
                 </div>
 
-                <div className="flex gap-2 justify-end pt-3 border-t border-[#4840A3]/10">
+                <div className="flex gap-2 justify-end pt-3 border-t border-slate-100">
                   <button
                     type="button"
                     onClick={() => setShowAddModal(false)}
-                    className="bg-white border border-[#4840A3]/20 hover:bg-[#D8EFF7] text-[#4840A3] px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer"
+                    className="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="bg-[#4840A3] hover:bg-[#352E82] text-white px-4 py-1.5 rounded-xl text-xs font-bold transition-colors shadow-xs cursor-pointer"
+                    className="bg-[#0F172A] hover:bg-[#1E293B] text-white px-4 py-1.5 rounded-xl text-xs font-bold transition-colors shadow-xs cursor-pointer"
                   >
                     Create Account
                   </button>
@@ -1813,18 +1793,18 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-[#352E82]/65 backdrop-blur-2xs flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-2xs flex items-center justify-center p-4"
           >
             <motion.div
               initial={{ scale: 0.96, y: 8 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.96, y: 8 }}
-              className="bg-[#F4FAFE] border border-[#4840A3]/15 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl p-5 relative"
+              className="bg-white border border-slate-200 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl p-5 relative"
             >
               {/* Close Button top-right */}
               <button
                 onClick={() => setCustomerToDelete(null)}
-                className="absolute top-4 right-4 p-1 hover:bg-[#D8EFF7] rounded text-[#4840A3]/50 hover:text-[#4840A3] transition-colors cursor-pointer"
+                className="absolute top-4 right-4 p-1 hover:bg-slate-100 rounded text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
               >
                 <XCircle className="w-4 h-4" />
               </button>
@@ -1835,25 +1815,25 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                   <AlertCircle className="w-5 h-5" />
                 </div>
                 
-                <h4 className="font-bold text-[#4840A3] text-base">
+                <h4 className="font-bold text-[#0F172A] text-base">
                   Delete Customer Account?
                 </h4>
                 
-                <p className="text-xs text-[#4840A3]/70 mt-1.5 leading-relaxed">
-                  Permanently delete account for <span className="font-semibold text-[#4840A3]">{customerToDelete.name}</span> ({customerToDelete.username}). Points balance (<span className="text-[#4840A3] font-mono font-medium">{customerToDelete.points} pts</span>) will be removed.
+                <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                  Permanently delete account for <span className="font-semibold text-[#0F172A]">{customerToDelete.name}</span> ({customerToDelete.username}). Points balance (<span className="text-[#0F172A] font-mono font-medium">{customerToDelete.points} pts</span>) will be removed.
                 </p>
               </div>
 
               {/* Protection Checklist */}
-              <div className="mt-4 bg-white border border-[#4840A3]/15 rounded-xl p-3">
+              <div className="mt-4 bg-slate-50 border border-slate-200 rounded-xl p-3">
                 <label className="flex items-start gap-2.5 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={confirmDeleteCheckbox}
                     onChange={(e) => setConfirmDeleteCheckbox(e.target.checked)}
-                    className="mt-0.5 rounded border-[#4840A3]/30 text-rose-600 focus:ring-[#4840A3] h-3.5 w-3.5"
+                    className="mt-0.5 rounded border-slate-300 text-rose-600 focus:ring-[#0284C7] h-3.5 w-3.5"
                   />
-                  <span className="text-xs text-[#4840A3]/80">
+                  <span className="text-xs text-slate-700">
                     I confirm that this account deletion is permanent.
                   </span>
                 </label>
@@ -1864,7 +1844,7 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                 <button
                   type="button"
                   onClick={() => setCustomerToDelete(null)}
-                  className="w-1/2 bg-white hover:bg-[#D8EFF7] border border-[#4840A3]/20 text-[#4840A3] py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer"
+                  className="w-1/2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1875,7 +1855,7 @@ export const CustomersModule: React.FC<CustomersModuleProps> = ({ orders, onUpda
                   className={`w-1/2 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 ${
                     confirmDeleteCheckbox
                       ? 'bg-rose-600 hover:bg-rose-700 text-white cursor-pointer shadow-xs'
-                      : 'bg-[#D8EFF7] text-[#4840A3]/40 cursor-not-allowed border border-[#4840A3]/10'
+                      : 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
                   }`}
                 >
                   <Trash2 className="w-3.5 h-3.5" />

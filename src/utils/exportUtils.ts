@@ -211,17 +211,40 @@ export async function prepareElementForCapture(element: HTMLElement): Promise<vo
   await new Promise((resolve) => setTimeout(resolve, 150));
 }
 
-async function renderElementToCanvas(
+export async function renderElementToCanvas(
   element: HTMLElement,
   options: ExportOptions
 ): Promise<HTMLCanvasElement> {
-  await prepareElementForCapture(element);
-  element.classList.add('is-exporting');
+  const isFixedReceipt = element.id.includes('printable-receipt');
+  let targetForCapture = element;
+  let offscreenHost: HTMLDivElement | null = null;
+
+  if (isFixedReceipt) {
+    offscreenHost = document.createElement('div');
+    offscreenHost.setAttribute('aria-hidden', 'true');
+    offscreenHost.style.position = 'fixed';
+    offscreenHost.style.left = '-10000px';
+    offscreenHost.style.top = '0px';
+    offscreenHost.style.width = '420px';
+    offscreenHost.style.height = '592px';
+    offscreenHost.style.overflow = 'hidden';
+    offscreenHost.style.pointerEvents = 'none';
+    offscreenHost.style.zIndex = '-1';
+
+    const clone = element.cloneNode(true) as HTMLElement;
+    clone.id = `${element.id}-offscreen-capture`;
+    clone.style.transform = 'none';
+    offscreenHost.appendChild(clone);
+    document.body.appendChild(offscreenHost);
+    targetForCapture = clone;
+  }
 
   try {
+    await prepareElementForCapture(targetForCapture);
+    targetForCapture.classList.add('is-exporting');
     await new Promise((resolve) => setTimeout(resolve, 100));
 
-    return await html2canvas(element, {
+    return await html2canvas(targetForCapture, {
       backgroundColor: options.backgroundColor || '#ffffff',
       scale: options.scale || 3,
       useCORS: true,
@@ -229,16 +252,28 @@ async function renderElementToCanvas(
       logging: false,
       scrollX: 0,
       scrollY: 0,
-      windowWidth: element.scrollWidth || element.offsetWidth,
-      windowHeight: element.scrollHeight || element.offsetHeight,
+      windowWidth: targetForCapture.scrollWidth || targetForCapture.offsetWidth,
+      windowHeight: targetForCapture.scrollHeight || targetForCapture.offsetHeight,
       onclone: (clonedDoc, clonedElement) => {
         const target =
-          (element.id ? clonedDoc.getElementById(element.id) : null) || clonedElement;
+          (targetForCapture.id ? clonedDoc.getElementById(targetForCapture.id) : null) ||
+          clonedElement;
         if (target) {
-          target.style.overflow = 'visible';
-          target.style.maxHeight = 'none';
-          target.style.height = 'auto';
+          if (isFixedReceipt) {
+            target.style.overflow = 'hidden';
+            target.style.width = '420px';
+            target.style.height = '592px';
+          } else {
+            target.style.overflow = 'visible';
+            target.style.maxHeight = 'none';
+            target.style.height = 'auto';
+          }
           target.style.boxShadow = 'none';
+          target.style.transform = 'none';
+          if (target.parentElement) {
+            target.parentElement.style.zIndex = '9999';
+            target.parentElement.style.transform = 'none';
+          }
           sanitizeClonedDocumentColors(clonedDoc, target);
         } else {
           sanitizeClonedDocumentColors(clonedDoc, clonedElement);
@@ -246,7 +281,10 @@ async function renderElementToCanvas(
       },
     });
   } finally {
-    element.classList.remove('is-exporting');
+    targetForCapture.classList.remove('is-exporting');
+    if (offscreenHost && offscreenHost.parentNode) {
+      offscreenHost.parentNode.removeChild(offscreenHost);
+    }
   }
 }
 

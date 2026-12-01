@@ -466,8 +466,8 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
       const pageHeight = pdf.internal.pageSize.getHeight();
       const marginX = 14;
       const contentWidth = pageWidth - marginX * 2;
-      const indigo: [number, number, number] = [72, 64, 163];
-      const deepIndigo: [number, number, number] = [53, 46, 130];
+      const inkPrimary: [number, number, number] = [15, 23, 42];
+      const cyanAccent: [number, number, number] = [2, 132, 199];
       const slateDark: [number, number, number] = [30, 41, 59];
       const slateMuted: [number, number, number] = [100, 116, 139];
 
@@ -480,7 +480,7 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
       const brandX = logoDataUrl ? marginX + 20 : marginX;
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(13);
-      pdf.setTextColor(...indigo);
+      pdf.setTextColor(...inkPrimary);
       pdf.text(BUSINESS_INFO.name.toUpperCase(), brandX, y + 5.5);
 
       pdf.setFont('helvetica', 'normal');
@@ -491,12 +491,12 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
 
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(14);
-      pdf.setTextColor(...indigo);
+      pdf.setTextColor(...inkPrimary);
       pdf.text('FINANCIAL REPORT', pageWidth - marginX, y + 6, { align: 'right' });
 
       pdf.setFont('helvetica', 'normal');
       pdf.setFontSize(8);
-      pdf.setTextColor(...deepIndigo);
+      pdf.setTextColor(...cyanAccent);
       const scopeText = singleArchive
         ? `Period: ${singleArchive.monthYear}`
         : `Filter: Year ${filterYear} / Month ${filterMonth}`;
@@ -507,7 +507,7 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
       });
 
       y += 22;
-      pdf.setDrawColor(...indigo);
+      pdf.setDrawColor(...inkPrimary);
       pdf.setLineWidth(0.6);
       pdf.line(marginX, y, pageWidth - marginX, y);
       y += 7;
@@ -517,8 +517,8 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
       const sumNet = records.reduce((s, r) => s + (Number(r.netProfit) || 0), 0);
 
       // Summary bar
-      pdf.setFillColor(244, 250, 254);
-      pdf.setDrawColor(156, 187, 252);
+      pdf.setFillColor(248, 250, 252);
+      pdf.setDrawColor(226, 232, 240);
       pdf.roundedRect(marginX, y, contentWidth, 16, 1.5, 1.5, 'FD');
       const boxW = contentWidth / 3;
       [
@@ -532,14 +532,14 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
         pdf.setTextColor(...slateMuted);
         pdf.text(lbl, bx, y + 5.5);
         pdf.setFontSize(10.5);
-        pdf.setTextColor(...indigo);
+        pdf.setTextColor(...inkPrimary);
         pdf.text(val, bx, y + 12);
       });
       y += 22;
 
       // Table Header
       const drawHeader = (startY: number) => {
-        pdf.setFillColor(...indigo);
+        pdf.setFillColor(...inkPrimary);
         pdf.rect(marginX, startY, contentWidth, 8, 'F');
         pdf.setFont('helvetica', 'bold');
         pdf.setFontSize(7.5);
@@ -564,7 +564,7 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
           y = drawHeader(16);
         }
         if (i % 2 === 1) {
-          pdf.setFillColor(244, 250, 254);
+          pdf.setFillColor(248, 250, 252);
           pdf.rect(marginX, y, contentWidth, rowH, 'F');
         }
         pdf.setDrawColor(226, 232, 240);
@@ -576,7 +576,7 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
         pdf.text(rec.monthYear, marginX + 3, y + 5.5);
 
         pdf.setFont('helvetica', 'normal');
-        pdf.setTextColor(...(rec.status === 'Adjusted' ? deepIndigo : indigo));
+        pdf.setTextColor(...(rec.status === 'Adjusted' ? cyanAccent : inkPrimary));
         pdf.text(rec.status, marginX + 38, y + 5.5);
 
         pdf.setTextColor(...slateDark);
@@ -591,7 +591,7 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
         const latestAdj = rec.adjustments?.[0];
         if (latestAdj) {
           pdf.setFontSize(7);
-          pdf.setTextColor(...deepIndigo);
+          pdf.setTextColor(...cyanAccent);
           pdf.text(
             `Adj (${latestAdj.adjustedBy}): ${latestAdj.reason}`.slice(0, 90),
             marginX + 3,
@@ -620,15 +620,15 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
   };
 
   return (
-    <div className="space-y-5 text-[#4840A3]">
+    <div className="space-y-5 text-[#0F172A]">
       {/* Manila Month-End Automation Banner & Top Controls */}
-      <div className="bg-[#F4FAFE] border border-[#4840A3]/15 p-4 sm:p-5 rounded-2xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 shadow-xs print:hidden">
+      <div className="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 shadow-xs print:hidden">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-display text-base font-bold text-[#4840A3]">
+            <h2 className="font-display text-base font-bold text-[#0F172A]">
               Financial Reconciliation &amp; Reports
             </h2>
-            <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-lg font-semibold bg-[#F9CD6A]/55 text-[#352E82] border border-[#F9CD6A]">
+            <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-lg font-semibold bg-[#FEF9C3] text-[#0F172A] border border-[#FCC302]">
               {scheduleStatus.currentPeriodLabel} ({scheduleStatus.daysInCurrentMonth} days)
             </span>
             {currentPeriodAlreadyArchived && (
@@ -637,12 +637,12 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
               </span>
             )}
           </div>
-          <p className="text-[#4840A3]/75 text-xs flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p className="text-slate-600 text-xs flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="inline-flex items-center gap-1.5">
-              <CalendarClock className="w-3.5 h-3.5 text-[#4840A3]" />
-              Auto-close scheduled: <strong className="font-mono text-[#4840A3]">{scheduleStatus.nextScheduledAutoClose}</strong>
+              <CalendarClock className="w-3.5 h-3.5 text-[#0284C7]" />
+              Auto-close scheduled: <strong className="font-mono text-[#0F172A]">{scheduleStatus.nextScheduledAutoClose}</strong>
             </span>
-            <span className="text-[#4840A3]/50 hidden sm:inline">•</span>
+            <span className="text-slate-400 hidden sm:inline">•</span>
             <span>Non-destructive closing preserves all orders &amp; expenses.</span>
           </p>
         </div>
@@ -652,16 +652,16 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
             type="button"
             onClick={() => fetchScheduleStatus(true)}
             disabled={checkingSchedule}
-            className="px-3 py-2 rounded-xl border border-[#4840A3]/20 bg-white text-[#4840A3] hover:bg-[#D8EFF7] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-[#0F172A] hover:bg-slate-50 hover:border-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
           >
-            <RefreshCcw className={`w-3.5 h-3.5 ${checkingSchedule ? 'animate-spin' : ''}`} />
+            <RefreshCcw className={`w-3.5 h-3.5 text-[#0284C7] ${checkingSchedule ? 'animate-spin' : ''}`} />
             <span>Check Schedule</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsSectionOpen(!isSectionOpen)}
-            className="px-3 py-2 rounded-xl border border-[#4840A3]/20 bg-white text-[#4840A3] hover:bg-[#D8EFF7] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-[#0F172A] hover:bg-slate-50 hover:border-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             {isSectionOpen ? (
               <>
@@ -680,9 +680,9 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
             type="button"
             onClick={handleArchiveMonthClick}
             disabled={archiveStatus === 'processing'}
-            className="bg-[#4840A3] hover:bg-[#352E82] disabled:opacity-50 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer shrink-0"
+            className="bg-[#0F172A] hover:bg-[#1E293B] disabled:opacity-50 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer shrink-0"
           >
-            <Archive className="w-3.5 h-3.5" />
+            <Archive className="w-3.5 h-3.5 text-[#38D4FC]" />
             <span>{currentPeriodAlreadyArchived ? 'Update Period Snapshot' : 'Close & Archive Month'}</span>
           </button>
         </div>
@@ -701,25 +701,25 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
           >
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               {/* Gross Revenue */}
-              <div className="bg-white border border-[#4840A3]/15 p-5 rounded-2xl shadow-xs flex flex-col justify-between space-y-4">
+              <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-xs flex flex-col justify-between space-y-4">
                 <div>
-                  <span className="text-[11px] uppercase tracking-wider font-mono font-bold text-[#4840A3]/65">
+                  <span className="text-[11px] uppercase tracking-wider font-mono font-bold text-slate-500">
                     Gross Revenue ({scheduleStatus.currentPeriodLabel})
                   </span>
-                  <h3 className="text-2xl font-mono font-bold text-[#4840A3] mt-1 tabular-nums">
+                  <h3 className="text-2xl font-mono font-bold text-[#0F172A] mt-1 tabular-nums">
                     {formatPHP(liveDraftArchive.totalSales)}
                   </h3>
                 </div>
-                <div className="text-xs text-[#4840A3]/80 space-y-1.5 bg-[#F4FAFE] border border-[#4840A3]/10 p-3 rounded-xl">
+                <div className="text-xs text-slate-600 space-y-1.5 bg-slate-50 border border-slate-200 p-3 rounded-xl">
                   <div className="flex justify-between">
                     <span>Qualified Orders:</span>
-                    <span className="font-mono font-semibold text-[#4840A3] tabular-nums">
+                    <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
                       {activeOrders.length} active
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Collected Payments:</span>
-                    <span className="font-mono font-semibold text-[#4840A3] tabular-nums">
+                    <span className="font-mono font-semibold text-[#0284C7] tabular-nums">
                       {formatPHP(collectedInBank)}
                     </span>
                   </div>
@@ -727,31 +727,31 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
               </div>
 
               {/* Operating Expenses */}
-              <div className="bg-white border border-[#4840A3]/15 p-5 rounded-2xl shadow-xs flex flex-col justify-between space-y-4">
+              <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-xs flex flex-col justify-between space-y-4">
                 <div>
-                  <span className="text-[11px] uppercase tracking-wider font-mono font-bold text-[#4840A3]/65">
+                  <span className="text-[11px] uppercase tracking-wider font-mono font-bold text-slate-500">
                     Operating Expenses
                   </span>
                   <h3 className="text-2xl font-mono font-bold text-rose-600 mt-1 tabular-nums">
                     {formatPHP(liveDraftArchive.totalExpenses)}
                   </h3>
                 </div>
-                <div className="text-xs text-[#4840A3]/80 space-y-1.5 bg-[#F4FAFE] border border-[#4840A3]/10 p-3 rounded-xl">
+                <div className="text-xs text-slate-600 space-y-1.5 bg-slate-50 border border-slate-200 p-3 rounded-xl">
                   <div className="flex justify-between">
                     <span>Utilities &amp; Rent:</span>
-                    <span className="font-mono font-semibold text-[#4840A3] tabular-nums">
+                    <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
                       {formatPHP(utilitiesAndRentTotal)}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Raw Supplies:</span>
-                    <span className="font-mono font-semibold text-[#4840A3] tabular-nums">
+                    <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
                       {formatPHP(rawSuppliesTotal)}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Maintenance Spend:</span>
-                    <span className="font-mono font-semibold text-[#4840A3] tabular-nums">
+                    <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
                       {formatPHP(liveDraftArchive.totalMaintenanceExpenses)}
                     </span>
                   </div>
@@ -759,39 +759,39 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
               </div>
 
               {/* Net Profit & Shares */}
-              <div className="bg-white border border-[#4840A3]/15 p-5 rounded-2xl shadow-xs flex flex-col justify-between space-y-4">
+              <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-xs flex flex-col justify-between space-y-4">
                 <div>
-                  <span className="text-[11px] uppercase tracking-wider font-mono font-bold text-[#4840A3]/65">
+                  <span className="text-[11px] uppercase tracking-wider font-mono font-bold text-slate-500">
                     Net Profit Pool
                   </span>
                   <h3 className="text-2xl font-mono font-bold text-emerald-700 mt-1 tabular-nums">
                     {formatPHP(liveDraftArchive.netProfit)}
                   </h3>
                 </div>
-                <div className="text-xs text-[#4840A3]/80 space-y-1.5 bg-[#F4FAFE] border border-[#4840A3]/10 p-3 rounded-xl">
+                <div className="text-xs text-slate-600 space-y-1.5 bg-slate-50 border border-slate-200 p-3 rounded-xl">
                   <div className="flex justify-between">
                     <span>Mark (30%):</span>
-                    <span className="font-mono font-semibold text-[#4840A3] tabular-nums">
+                    <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
                       {formatPHP(liveDraftArchive.shareMark)}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Kaye (30%):</span>
-                    <span className="font-mono font-semibold text-[#4840A3] tabular-nums">
+                    <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
                       {formatPHP(liveDraftArchive.shareKaye)}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Jobelle (30%):</span>
-                    <span className="font-mono font-semibold text-[#4840A3] tabular-nums">
+                    <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
                       {formatPHP(liveDraftArchive.shareJobelle)}
                     </span>
                   </div>
-                  <div className="flex justify-between pt-1.5 border-t border-[#4840A3]/10">
+                  <div className="flex justify-between pt-1.5 border-t border-slate-200">
                     <span>Maintenance Fund (10%):</span>
                     <span
                       className={`font-mono font-bold tabular-nums ${
-                        liveDraftArchive.shareMaintenance < 0 ? 'text-rose-600' : 'text-[#4840A3]'
+                        liveDraftArchive.shareMaintenance < 0 ? 'text-rose-600' : 'text-[#0284C7]'
                       }`}
                     >
                       {formatPHP(liveDraftArchive.shareMaintenance)}
@@ -802,10 +802,10 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
             </div>
 
             {/* Maintenance Policy Notice */}
-            <div className="bg-[#F4FAFE] border border-[#4840A3]/15 p-3.5 rounded-xl flex items-start gap-2.5 text-xs text-[#4840A3]/80">
-              <AlertCircle className="w-4 h-4 text-[#4840A3] shrink-0 mt-0.5" />
+            <div className="bg-[#E0F2FE]/60 border border-sky-200 p-3.5 rounded-xl flex items-start gap-2.5 text-xs text-slate-700">
+              <AlertCircle className="w-4 h-4 text-[#0284C7] shrink-0 mt-0.5" />
               <p className="leading-relaxed">
-                <strong className="text-[#4840A3]">Maintenance Allocation Rule:</strong> Equipment maintenance expenses are charged directly against the 10% Maintenance Fund, keeping the 30% partner dividend allocations based on operating net profit. Closing a month saves an immutable snapshot without deleting orders or expenses.
+                <strong className="text-[#0F172A]">Maintenance Allocation Rule:</strong> Equipment maintenance expenses are charged directly against the 10% Maintenance Fund, keeping the 30% partner dividend allocations based on operating net profit. Closing a month saves an immutable snapshot without deleting orders or expenses.
               </p>
             </div>
           </motion.div>
@@ -815,16 +815,16 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
-            className="bg-[#F4FAFE] border border-dashed border-[#4840A3]/25 rounded-2xl p-3.5 flex items-center justify-between text-xs text-[#4840A3]/80 print:hidden"
+            className="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-3.5 flex items-center justify-between text-xs text-slate-600 print:hidden"
           >
             <div className="flex items-center gap-2">
-              <Scale className="w-4 h-4 text-[#4840A3]" />
+              <Scale className="w-4 h-4 text-[#0284C7]" />
               <span>Active month breakdown is collapsed.</span>
             </div>
             <button
               type="button"
               onClick={() => setIsSectionOpen(true)}
-              className="text-[#4840A3] font-bold hover:underline flex items-center gap-1 cursor-pointer"
+              className="text-[#0F172A] font-bold hover:text-[#0284C7] hover:underline flex items-center gap-1 cursor-pointer"
             >
               <span>Expand Breakdown</span>
               <ChevronDown className="w-3.5 h-3.5" />
@@ -836,19 +836,19 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
       {/* Printable & Interactive Monthly Archives + Reporting Section */}
       <div
         id="reconciliation-printable-report"
-        className="bg-white rounded-2xl border border-[#4840A3]/15 shadow-xs overflow-hidden print:border-none print:shadow-none"
+        className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden print:border-none print:shadow-none"
       >
         {/* Print-only formal header */}
-        <div className="hidden print:flex items-center justify-between border-b-2 border-[#4840A3] pb-4 mb-4">
+        <div className="hidden print:flex items-center justify-between border-b-2 border-[#0F172A] pb-4 mb-4">
           <div className="flex items-center gap-3">
             <img src="/logo.png" alt="JKM Logo" className="w-12 h-12 object-contain" />
             <div>
-              <h2 className="font-display font-bold text-lg text-[#4840A3]">{BUSINESS_INFO.name}</h2>
+              <h2 className="font-display font-bold text-lg text-[#0F172A]">{BUSINESS_INFO.name}</h2>
               <p className="text-xs text-slate-600">{BUSINESS_INFO.address} • {BUSINESS_INFO.phone}</p>
             </div>
           </div>
           <div className="text-right">
-            <p className="font-display font-bold text-base text-[#4840A3]">FINANCIAL ARCHIVE REPORT</p>
+            <p className="font-display font-bold text-base text-[#0F172A]">FINANCIAL ARCHIVE REPORT</p>
             <p className="text-xs text-slate-600">
               Filter: Year {filterYear} / Month {filterMonth}
             </p>
@@ -856,14 +856,14 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
         </div>
 
         {/* Report Header & Filter Toolbar */}
-        <div className="px-5 py-4 bg-[#F4FAFE] border-b border-[#4840A3]/15 flex flex-col xl:flex-row xl:items-center justify-between gap-4 print:hidden">
+        <div className="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-4 print:hidden">
           <div className="flex items-center gap-2.5">
-            <Scale className="w-4 h-4 text-[#4840A3]" />
+            <Scale className="w-4 h-4 text-[#0284C7]" />
             <div>
-              <h3 className="text-xs font-bold text-[#4840A3] uppercase tracking-wider font-mono">
+              <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider font-mono">
                 Archived Monthly Reports
               </h3>
-              <p className="text-[11px] text-[#4840A3]/70">
+              <p className="text-[11px] text-slate-500">
                 Showing {filteredArchives.length} of {archives.length} archived fiscal {archives.length === 1 ? 'period' : 'periods'}
               </p>
             </div>
@@ -872,11 +872,11 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Year Filter */}
             <div className="flex items-center gap-1.5">
-              <label className="text-[11px] font-semibold text-[#4840A3]/70">Year:</label>
+              <label className="text-[11px] font-semibold text-slate-600">Year:</label>
               <select
                 value={filterYear}
                 onChange={(e) => setFilterYear(e.target.value)}
-                className="bg-white border border-[#4840A3]/20 rounded-xl px-3 py-1.5 text-xs font-semibold text-[#4840A3] focus:outline-none focus:border-[#4840A3]"
+                className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-[#0284C7]"
               >
                 {availableYears.map((yr) => (
                   <option key={yr} value={yr}>
@@ -888,11 +888,11 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
 
             {/* Month Filter */}
             <div className="flex items-center gap-1.5">
-              <label className="text-[11px] font-semibold text-[#4840A3]/70">Month:</label>
+              <label className="text-[11px] font-semibold text-slate-600">Month:</label>
               <select
                 value={filterMonth}
                 onChange={(e) => setFilterMonth(e.target.value)}
-                className="bg-white border border-[#4840A3]/20 rounded-xl px-3 py-1.5 text-xs font-semibold text-[#4840A3] focus:outline-none focus:border-[#4840A3]"
+                className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-[#0284C7]"
               >
                 {MONTH_OPTIONS.map((m) => (
                   <option key={m.value} value={m.value}>
@@ -902,13 +902,13 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
               </select>
             </div>
 
-            <div className="h-5 w-[1px] bg-[#4840A3]/15 hidden sm:block" />
+            <div className="h-5 w-[1px] bg-slate-200 hidden sm:block" />
 
             {/* Export Controls */}
             <button
               type="button"
               onClick={handleExportCSV}
-              className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#D8EFF7] border border-[#4840A3]/20 text-[#4840A3] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[#0F172A] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
               <span>Export CSV</span>
@@ -916,15 +916,15 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
             <button
               type="button"
               onClick={() => handleDownloadPDFReport()}
-              className="px-3 py-1.5 rounded-xl bg-[#4840A3] hover:bg-[#352E82] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <FileText className="w-3.5 h-3.5 text-[#F9CD6A]" />
+              <FileText className="w-3.5 h-3.5 text-[#38D4FC]" />
               <span>Download PDF</span>
             </button>
             <button
               type="button"
               onClick={handlePrintReport}
-              className="px-3 py-1.5 rounded-xl bg-[#F9CD6A] hover:bg-[#F2BF4E] text-[#352E82] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-[#FCC302] hover:bg-[#EAB308] text-[#0F172A] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print Report</span>
@@ -934,21 +934,21 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
 
         {/* Multi-Month Comparison Summary Strip */}
         {filteredArchives.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 px-5 py-3.5 bg-[#D8EFF7]/45 border-b border-[#4840A3]/10 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 px-5 py-3.5 bg-[#E0F2FE]/45 border-b border-slate-200 text-xs">
             <div className="flex justify-between sm:block">
-              <span className="text-[#4840A3]/70 block text-[10px] font-mono uppercase">Filtered Revenue</span>
-              <span className="font-mono font-bold text-sm text-[#4840A3] tabular-nums">
+              <span className="text-slate-500 block text-[10px] font-mono uppercase">Filtered Revenue</span>
+              <span className="font-mono font-bold text-sm text-[#0F172A] tabular-nums">
                 {formatPHP(filteredTotals.sales)}
               </span>
             </div>
             <div className="flex justify-between sm:block">
-              <span className="text-[#4840A3]/70 block text-[10px] font-mono uppercase">Filtered Expenses</span>
+              <span className="text-slate-500 block text-[10px] font-mono uppercase">Filtered Expenses</span>
               <span className="font-mono font-bold text-sm text-rose-600 tabular-nums">
                 {formatPHP(filteredTotals.expenses)}
               </span>
             </div>
             <div className="flex justify-between sm:block">
-              <span className="text-[#4840A3]/70 block text-[10px] font-mono uppercase">Filtered Net Profit</span>
+              <span className="text-slate-500 block text-[10px] font-mono uppercase">Filtered Net Profit</span>
               <span className="font-mono font-bold text-sm text-emerald-700 tabular-nums">
                 {formatPHP(filteredTotals.netProfit)}
               </span>
@@ -959,7 +959,7 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
         {/* Archives Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#4840A3] text-[#D8EFF7] uppercase font-mono text-[10px] tracking-wider">
+            <thead className="bg-[#0F172A] text-slate-200 uppercase font-mono text-[10px] tracking-wider">
               <tr>
                 <th className="py-3 px-4">Filing Period</th>
                 <th className="py-3 px-4">Status</th>
@@ -971,12 +971,12 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
                 <th className="py-3 px-4 text-right print:hidden">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#4840A3]/10">
+            <tbody className="divide-y divide-slate-200">
               {filteredArchives.map((item) => (
-                <tr key={item.id} className="hover:bg-[#F4FAFE] transition-colors">
+                <tr key={item.id} className="hover:bg-slate-50 transition-colors">
                   <td className="py-3 px-4">
-                    <span className="font-bold text-[#4840A3] block">{item.monthYear}</span>
-                    <span className="text-[10px] font-mono text-[#4840A3]/60">
+                    <span className="font-bold text-[#0F172A] block">{item.monthYear}</span>
+                    <span className="text-[10px] font-mono text-slate-500">
                       {item.orderCount ?? 0} orders • {item.expenseCount ?? 0} expenses
                     </span>
                   </td>
@@ -984,14 +984,14 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
                     <span
                       className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
                         item.status === 'Adjusted'
-                          ? 'bg-[#F9CD6A]/55 text-[#352E82] border border-[#F9CD6A]'
+                          ? 'bg-[#FEF9C3] text-[#0F172A] border border-[#FCC302]'
                           : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                       }`}
                     >
                       {item.status || 'Closed'}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right font-mono font-semibold text-[#4840A3] tabular-nums whitespace-nowrap">
+                  <td className="py-3 px-4 text-right font-mono font-semibold text-[#0F172A] tabular-nums whitespace-nowrap">
                     {formatPHP(item.totalSales)}
                   </td>
                   <td className="py-3 px-4 text-right font-mono text-rose-600 tabular-nums whitespace-nowrap">
@@ -1000,7 +1000,7 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
                   <td className="py-3 px-4 text-right font-mono font-bold text-emerald-700 tabular-nums whitespace-nowrap">
                     {formatPHP(item.netProfit)}
                   </td>
-                  <td className="py-3 px-4 text-[#4840A3]/80">
+                  <td className="py-3 px-4 text-slate-600">
                     <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] font-mono tabular-nums">
                       <span>M: {formatPHP(item.shareMark)}</span>
                       <span>K: {formatPHP(item.shareKaye)}</span>
@@ -1008,7 +1008,7 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
                       <span>Fund: {formatPHP(item.shareMaintenance)}</span>
                     </div>
                   </td>
-                  <td className="py-3 px-4 font-mono text-[#4840A3]/70 text-xs tabular-nums whitespace-nowrap">
+                  <td className="py-3 px-4 font-mono text-slate-500 text-xs tabular-nums whitespace-nowrap">
                     {item.closingDate}
                   </td>
                   <td className="py-3 px-4 text-right print:hidden">
@@ -1017,29 +1017,29 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
                         <button
                           type="button"
                           onClick={() => setViewingAuditArchive(item)}
-                          className="p-1.5 rounded-lg border border-[#4840A3]/20 bg-white hover:bg-[#D8EFF7] text-[#4840A3] cursor-pointer"
+                          className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#E0F2FE] hover:border-sky-200 text-[#0F172A] cursor-pointer"
                           title="View Audit Trail"
                         >
-                          <History className="w-3.5 h-3.5" />
+                          <History className="w-3.5 h-3.5 text-[#0284C7]" />
                         </button>
                       )}
                       {userRole === 'Manager' && (
                         <button
                           type="button"
                           onClick={() => openAdjustModal(item)}
-                          className="p-1.5 rounded-lg border border-[#4840A3]/20 bg-white hover:bg-[#D8EFF7] text-[#4840A3] cursor-pointer"
+                          className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#E0F2FE] hover:border-sky-200 text-[#0F172A] cursor-pointer"
                           title="Adjust Archived Period"
                         >
-                          <Edit3 className="w-3.5 h-3.5" />
+                          <Edit3 className="w-3.5 h-3.5 text-[#0284C7]" />
                         </button>
                       )}
                       <button
                         type="button"
                         onClick={() => handleDownloadPDFReport(item)}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#4840A3] hover:bg-[#352E82] text-white text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
                         title="Download Period PDF"
                       >
-                        <FileText className="w-3 h-3 text-[#F9CD6A]" />
+                        <FileText className="w-3 h-3 text-[#38D4FC]" />
                         <span>PDF</span>
                       </button>
                     </div>
@@ -1048,7 +1048,7 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
               ))}
               {filteredArchives.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="text-center py-10 text-[#4840A3]/60">
+                  <td colSpan={8} className="text-center py-10 text-slate-500">
                     No archived periods match the selected Year/Month filters. Completed months archive automatically at 23:55 Asia/Manila on the last day of each month.
                   </td>
                 </tr>
@@ -1061,91 +1061,103 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
       {/* NON-DESTRUCTIVE MONTH-END CLOSE CONFIRMATION MODAL */}
       <AnimatePresence>
         {showArchiveModal && (
-          <div className="fixed inset-0 z-50 bg-[#352E82]/55 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
+          <div className="fixed inset-0 z-50 bg-[#0F172A]/65 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-[#F4FAFE] rounded-2xl border border-[#4840A3]/15 p-6 max-w-md w-full shadow-2xl space-y-4 text-left"
+              className="bg-white rounded-2xl border border-slate-200 max-w-md w-full shadow-2xl overflow-hidden text-left"
             >
-              <div>
-                <span className="text-[10px] font-mono text-[#4840A3]/75 font-bold uppercase tracking-wider block">
-                  Non-Destructive Month-End Close
-                </span>
-                <h3 className="font-display font-bold text-base text-[#4840A3] mt-0.5">
-                  Archive {scheduleStatus.currentPeriodLabel}?
-                </h3>
+              <div className="bg-[#0F172A] text-white px-6 py-4 flex items-start justify-between">
+                <div>
+                  <span className="text-[10px] font-mono text-[#38D4FC] font-bold uppercase tracking-wider block">
+                    Non-Destructive Month-End Close
+                  </span>
+                  <h3 className="font-display font-bold text-base text-white mt-0.5">
+                    Archive {scheduleStatus.currentPeriodLabel}?
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowArchiveModal(false)}
+                  className="p-1 text-slate-300 hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
+              <div className="jkm-spectrum-bar" />
 
-              {archiveStatus === 'success' ? (
-                <div className="py-5 flex flex-col items-center justify-center text-center space-y-2">
-                  <div className="w-11 h-11 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                    <CheckCircle2 className="w-6 h-6" />
+              <div className="p-6 space-y-4">
+                {archiveStatus === 'success' ? (
+                  <div className="py-5 flex flex-col items-center justify-center text-center space-y-2">
+                    <div className="w-11 h-11 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                      <CheckCircle2 className="w-6 h-6" />
+                    </div>
+                    <h4 className="font-bold text-sm text-[#0F172A]">Archive Snapshot Saved</h4>
+                    <p className="text-xs text-slate-600">
+                      Monthly report archived cleanly. All orders and expense records remain preserved.
+                    </p>
                   </div>
-                  <h4 className="font-bold text-sm text-[#4840A3]">Archive Snapshot Saved</h4>
-                  <p className="text-xs text-[#4840A3]/75">
-                    Monthly report archived cleanly. All orders and expense records remain preserved.
-                  </p>
-                </div>
-              ) : archiveStatus === 'processing' ? (
-                <div className="py-6 flex flex-col items-center justify-center text-center space-y-3">
-                  <Loader2 className="w-8 h-8 animate-spin text-[#4840A3]" />
-                  <p className="text-xs font-semibold text-[#4840A3]">
-                    Compiling {scheduleStatus.currentPeriodLabel} snapshot...
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <p className="text-[#4840A3]/75 text-xs leading-relaxed">
-                    This records the official financial snapshot for <strong>{scheduleStatus.currentPeriodLabel}</strong> in Cloud Firestore archives. Existing orders and expenses will <strong>not</strong> be deleted.
-                  </p>
-
-                  {archiveError && (
-                    <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-2 text-rose-700 text-xs">
-                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                      <span>{archiveError}</span>
-                    </div>
-                  )}
-
-                  <div className="bg-white rounded-xl p-3.5 border border-[#4840A3]/15 space-y-1.5 text-xs">
-                    <div className="flex justify-between">
-                      <span className="text-[#4840A3]/70">Gross Revenue:</span>
-                      <span className="font-mono font-bold text-[#4840A3] tabular-nums">
-                        {formatPHP(liveDraftArchive.totalSales)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#4840A3]/70">Total Expenses:</span>
-                      <span className="font-mono font-bold text-rose-600 tabular-nums">
-                        {formatPHP(liveDraftArchive.totalExpenses)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between border-t border-[#4840A3]/10 pt-1.5 font-bold text-emerald-700">
-                      <span>Net Profit Pool:</span>
-                      <span className="font-mono tabular-nums">
-                        {formatPHP(liveDraftArchive.netProfit)}
-                      </span>
-                    </div>
+                ) : archiveStatus === 'processing' ? (
+                  <div className="py-6 flex flex-col items-center justify-center text-center space-y-3">
+                    <Loader2 className="w-8 h-8 animate-spin text-[#0284C7]" />
+                    <p className="text-xs font-semibold text-[#0F172A]">
+                      Compiling {scheduleStatus.currentPeriodLabel} snapshot...
+                    </p>
                   </div>
+                ) : (
+                  <>
+                    <p className="text-slate-600 text-xs leading-relaxed">
+                      This records the official financial snapshot for <strong className="text-[#0F172A]">{scheduleStatus.currentPeriodLabel}</strong> in Cloud Firestore archives. Existing orders and expenses will <strong className="text-[#0F172A]">not</strong> be deleted.
+                    </p>
 
-                  <div className="flex justify-end gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowArchiveModal(false)}
-                      className="px-4 py-2 rounded-xl border border-[#4840A3]/20 bg-white text-[#4840A3] hover:bg-[#D8EFF7] text-xs font-semibold cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      onClick={executeArchive}
-                      className="bg-[#4840A3] hover:bg-[#352E82] text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer shadow-xs"
-                    >
-                      Confirm &amp; Archive
-                    </button>
-                  </div>
-                </>
-              )}
+                    {archiveError && (
+                      <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-2 text-rose-700 text-xs">
+                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                        <span>{archiveError}</span>
+                      </div>
+                    )}
+
+                    <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-1.5 text-xs">
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Gross Revenue:</span>
+                        <span className="font-mono font-bold text-[#0F172A] tabular-nums">
+                          {formatPHP(liveDraftArchive.totalSales)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Total Expenses:</span>
+                        <span className="font-mono font-bold text-rose-600 tabular-nums">
+                          {formatPHP(liveDraftArchive.totalExpenses)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between border-t border-slate-200 pt-1.5 font-bold text-emerald-700">
+                        <span>Net Profit Pool:</span>
+                        <span className="font-mono tabular-nums">
+                          {formatPHP(liveDraftArchive.netProfit)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowArchiveModal(false)}
+                        className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-[#0F172A] hover:bg-slate-50 text-xs font-semibold cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={executeArchive}
+                        className="bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer shadow-xs"
+                      >
+                        Confirm &amp; Archive
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
             </motion.div>
           </div>
         )}
@@ -1154,35 +1166,36 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
       {/* MANAGER ADJUSTMENT MODAL */}
       <AnimatePresence>
         {adjustingArchive && (
-          <div className="fixed inset-0 z-50 bg-[#352E82]/55 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
+          <div className="fixed inset-0 z-50 bg-[#0F172A]/65 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-[#F4FAFE] rounded-2xl border border-[#4840A3]/15 p-6 max-w-lg w-full shadow-2xl space-y-4"
+              className="bg-white rounded-2xl border border-slate-200 max-w-lg w-full shadow-2xl overflow-hidden"
             >
-              <div className="flex items-start justify-between border-b border-[#4840A3]/10 pb-3">
+              <div className="bg-[#0F172A] text-white px-6 py-4 flex items-start justify-between">
                 <div>
-                  <span className="text-[10px] font-mono text-[#4840A3]/75 font-bold uppercase tracking-wider">
+                  <span className="text-[10px] font-mono text-[#38D4FC] font-bold uppercase tracking-wider">
                     Manager Audit Adjustment
                   </span>
-                  <h3 className="font-display font-bold text-base text-[#4840A3]">
+                  <h3 className="font-display font-bold text-base text-white">
                     Adjust {adjustingArchive.monthYear} Figures
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setAdjustingArchive(null)}
-                  className="p-1 text-[#4840A3]/60 hover:text-[#4840A3] cursor-pointer"
+                  className="p-1 text-slate-300 hover:text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
+              <div className="jkm-spectrum-bar" />
 
-              <form onSubmit={handleSaveAdjustment} className="space-y-4 text-xs">
+              <form onSubmit={handleSaveAdjustment} className="p-6 space-y-4 text-xs">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block font-bold text-[#4840A3] mb-1">Gross Revenue (₱)</label>
+                    <label className="block font-bold text-[#0F172A] mb-1">Gross Revenue (₱)</label>
                     <input
                       type="number"
                       step="0.01"
@@ -1190,11 +1203,11 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
                       required
                       value={adjSales}
                       onChange={(e) => setAdjSales(Number(e.target.value) || 0)}
-                      className="w-full bg-white border border-[#4840A3]/20 rounded-xl px-3 py-2 font-mono font-bold text-[#4840A3] focus:outline-none focus:border-[#4840A3]"
+                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 font-mono font-bold text-[#0F172A] focus:outline-none focus:border-[#0284C7]"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-[#4840A3] mb-1">General Expenses (₱)</label>
+                    <label className="block font-bold text-[#0F172A] mb-1">General Expenses (₱)</label>
                     <input
                       type="number"
                       step="0.01"
@@ -1202,11 +1215,11 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
                       required
                       value={adjGeneralExpenses}
                       onChange={(e) => setAdjGeneralExpenses(Number(e.target.value) || 0)}
-                      className="w-full bg-white border border-[#4840A3]/20 rounded-xl px-3 py-2 font-mono font-bold text-[#4840A3] focus:outline-none focus:border-[#4840A3]"
+                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 font-mono font-bold text-[#0F172A] focus:outline-none focus:border-[#0284C7]"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-[#4840A3] mb-1">Maintenance (₱)</label>
+                    <label className="block font-bold text-[#0F172A] mb-1">Maintenance (₱)</label>
                     <input
                       type="number"
                       step="0.01"
@@ -1214,32 +1227,32 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
                       required
                       value={adjMaintenanceExpenses}
                       onChange={(e) => setAdjMaintenanceExpenses(Number(e.target.value) || 0)}
-                      className="w-full bg-white border border-[#4840A3]/20 rounded-xl px-3 py-2 font-mono font-bold text-[#4840A3] focus:outline-none focus:border-[#4840A3]"
+                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 font-mono font-bold text-[#0F172A] focus:outline-none focus:border-[#0284C7]"
                     />
                   </div>
                 </div>
 
-                <div className="bg-white border border-[#4840A3]/15 rounded-xl p-3 space-y-1.5">
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
                   <div className="flex justify-between">
-                    <span className="text-[#4840A3]/70">Recalculated Total Expenses:</span>
+                    <span className="text-slate-500">Recalculated Total Expenses:</span>
                     <span className="font-mono font-bold text-rose-600 tabular-nums">
                       {formatPHP(previewAdjTotalExpenses)}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#4840A3]/70">Recalculated Net Profit:</span>
+                    <span className="text-slate-500">Recalculated Net Profit:</span>
                     <span className="font-mono font-bold text-emerald-700 tabular-nums">
                       {formatPHP(previewAdjNetProfit)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-[11px] text-[#4840A3]/75 pt-1 border-t border-[#4840A3]/10 font-mono tabular-nums">
+                  <div className="flex justify-between text-[11px] text-slate-600 pt-1 border-t border-slate-200 font-mono tabular-nums">
                     <span>Each Partner (30%): {formatPHP(previewAdjMark)}</span>
                     <span>Maint. Fund: {formatPHP(previewAdjMaint)}</span>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#4840A3] mb-1">
+                  <label className="block font-bold text-[#0F172A] mb-1">
                     Adjustment Reason (Required for Audit Log)
                   </label>
                   <textarea
@@ -1248,7 +1261,7 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
                     placeholder="e.g., Added late utility receipt or corrected order payment..."
                     value={adjReason}
                     onChange={(e) => setAdjReason(e.target.value)}
-                    className="w-full bg-white border border-[#4840A3]/20 rounded-xl p-3 text-xs text-[#4840A3] focus:outline-none focus:border-[#4840A3]"
+                    className="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#0284C7]"
                   />
                 </div>
 
@@ -1256,14 +1269,14 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
                   <button
                     type="button"
                     onClick={() => setAdjustingArchive(null)}
-                    className="px-4 py-2 rounded-xl border border-[#4840A3]/20 bg-white text-[#4840A3] hover:bg-[#D8EFF7] font-semibold cursor-pointer"
+                    className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-[#0F172A] hover:bg-slate-50 font-semibold cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={savingAdjustment}
-                    className="px-4 py-2 rounded-xl bg-[#4840A3] hover:bg-[#352E82] text-white font-bold cursor-pointer disabled:opacity-50"
+                    className="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold cursor-pointer disabled:opacity-50"
                   >
                     {savingAdjustment ? 'Saving...' : 'Save Adjustment'}
                   </button>
@@ -1277,42 +1290,43 @@ export const Reconciliation: React.FC<ReconciliationProps> = ({
       {/* AUDIT TRAIL MODAL */}
       <AnimatePresence>
         {viewingAuditArchive && (
-          <div className="fixed inset-0 z-50 bg-[#352E82]/55 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
+          <div className="fixed inset-0 z-50 bg-[#0F172A]/65 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-[#F4FAFE] rounded-2xl border border-[#4840A3]/15 p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[80vh] flex flex-col"
+              className="bg-white rounded-2xl border border-slate-200 max-w-lg w-full shadow-2xl overflow-hidden max-h-[80vh] flex flex-col"
             >
-              <div className="flex items-center justify-between border-b border-[#4840A3]/10 pb-3">
+              <div className="bg-[#0F172A] text-white px-6 py-4 flex items-center justify-between shrink-0">
                 <div>
-                  <span className="text-[10px] font-mono text-[#4840A3]/75 font-bold uppercase tracking-wider">
+                  <span className="text-[10px] font-mono text-[#38D4FC] font-bold uppercase tracking-wider">
                     Adjustment Audit Log
                   </span>
-                  <h3 className="font-display font-bold text-base text-[#4840A3]">
+                  <h3 className="font-display font-bold text-base text-white">
                     {viewingAuditArchive.monthYear}
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setViewingAuditArchive(null)}
-                  className="p-1 text-[#4840A3]/60 hover:text-[#4840A3] cursor-pointer"
+                  className="p-1 text-slate-300 hover:text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
+              <div className="jkm-spectrum-bar shrink-0" />
 
-              <div className="overflow-y-auto space-y-3 pr-1">
+              <div className="overflow-y-auto space-y-3 p-6">
                 {(viewingAuditArchive.adjustments || []).map((adj) => (
-                  <div key={adj.id} className="bg-white border border-[#4840A3]/15 rounded-xl p-3.5 text-xs space-y-1.5">
+                  <div key={adj.id} className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1.5">
                     <div className="flex justify-between items-center">
-                      <span className="font-bold text-[#4840A3]">{adj.adjustedBy}</span>
-                      <span className="font-mono text-[10px] text-[#4840A3]/60">
+                      <span className="font-bold text-[#0F172A]">{adj.adjustedBy}</span>
+                      <span className="font-mono text-[10px] text-slate-500">
                         {new Date(adj.adjustedAt).toLocaleString()}
                       </span>
                     </div>
-                    <p className="text-[#4840A3]/85">{adj.reason}</p>
-                    <div className="text-[11px] font-mono text-[#4840A3]/75 pt-1 border-t border-[#4840A3]/10 tabular-nums">
+                    <p className="text-slate-700">{adj.reason}</p>
+                    <div className="text-[11px] font-mono text-slate-600 pt-1 border-t border-slate-200 tabular-nums">
                       Net Profit:{' '}
                       {formatPHP(
                         adj.previousNetProfit ??

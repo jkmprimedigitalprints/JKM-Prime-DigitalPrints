@@ -106,37 +106,37 @@ export const Materials: React.FC<MaterialsProps> = ({ materials, onUpdateMateria
   });
 
   return (
-    <div className="space-y-4 text-[#4840A3]">
+    <div className="space-y-4 text-slate-900">
       {/* Capital stats dashboard section */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Total Capital investment */}
-        <div className="bg-[#4840A3] text-white border border-[#352E82] p-4 rounded-2xl shadow-xs flex flex-col justify-between">
-          <span className="text-xs font-mono text-[#F9CD6A] uppercase tracking-wider">Total Capital Invested</span>
+        <div className="bg-[#0F172A] text-white border border-slate-800 p-4 rounded-2xl shadow-xs flex flex-col justify-between">
+          <span className="text-xs font-mono text-[#FCC302] uppercase tracking-wider">Total Capital Invested</span>
           <h3 className="font-mono text-xl font-bold text-white mt-2 tabular-nums">₱{totalCapitalValue.toLocaleString()}</h3>
-          <p className="text-[11px] text-[#9CBBFC] mt-1">Consolidated equipment & supply</p>
+          <p className="text-[11px] text-[#38D4FC] mt-1">Consolidated equipment & supply</p>
         </div>
 
         {/* Breakdown partners */}
         {Object.entries(contributorSharesMap).map(([partner, share]) => (
-          <div key={partner} className="bg-[#F4FAFE] border border-[#4840A3]/15 p-4 rounded-2xl shadow-xs flex flex-col justify-between">
-            <span className="text-xs font-mono text-[#4840A3]/65 uppercase tracking-wider">{partner}'s Share</span>
-            <h3 className="font-mono text-xl font-bold text-[#4840A3] mt-2 tabular-nums">₱{share.toLocaleString()}</h3>
-            <p className="text-[11px] text-[#4840A3]/55 mt-1">Partner contribution ledger</p>
+          <div key={partner} className="bg-white border border-slate-200 p-4 rounded-2xl shadow-xs flex flex-col justify-between">
+            <span className="text-xs font-mono text-slate-500 uppercase tracking-wider">{partner}'s Share</span>
+            <h3 className="font-mono text-xl font-bold text-[#0F172A] mt-2 tabular-nums">₱{share.toLocaleString()}</h3>
+            <p className="text-[11px] text-slate-500 mt-1">Partner contribution ledger</p>
           </div>
         ))}
       </div>
 
       {/* Control row */}
-      <div className="bg-[#F4FAFE] border border-[#4840A3]/15 p-3.5 rounded-2xl flex flex-col sm:flex-row gap-3 items-center justify-between shadow-xs">
+      <div className="bg-white border border-slate-200 p-3.5 rounded-2xl flex flex-col sm:flex-row gap-3 items-center justify-between shadow-xs">
         <div className="flex flex-col sm:flex-row gap-2.5 items-center w-full sm:max-w-xl">
           <div className="relative w-full">
-            <Search className="w-3.5 h-3.5 text-[#4840A3]/45 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search assets or partner names..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-white border border-[#4840A3]/20 rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#4840A3] focus:outline-none focus:border-[#4840A3] font-medium"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] font-medium"
             />
           </div>
 
@@ -147,8 +147,8 @@ export const Materials: React.FC<MaterialsProps> = ({ materials, onUpdateMateria
                 onClick={() => setTypeFilter(type)}
                 className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   typeFilter === type 
-                    ? 'bg-[#4840A3] text-white shadow-xs' 
-                    : 'bg-white text-[#4840A3]/75 hover:bg-[#D8EFF7] border border-[#4840A3]/15'
+                    ? 'bg-[#0F172A] text-white shadow-xs' 
+                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200'
                 }`}
               >
                 {type}
@@ -159,18 +159,18 @@ export const Materials: React.FC<MaterialsProps> = ({ materials, onUpdateMateria
 
         <button
           onClick={handleAddNewContribution}
-          className="bg-[#4840A3] hover:bg-[#352E82] text-white font-medium px-3.5 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer w-full sm:w-auto justify-center shrink-0"
+          className="bg-[#0F172A] hover:bg-[#1E293B] text-white font-medium px-3.5 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer w-full sm:w-auto justify-center shrink-0"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-3.5 h-3.5 text-[#38D4FC]" />
           Log Capital Asset
         </button>
       </div>
 
       {/* Asset log data sheets table */}
-      <div className="bg-[#F4FAFE] border border-[#4840A3]/15 rounded-2xl shadow-xs overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#4840A3] text-white/90 uppercase font-mono text-[10px] tracking-wider">
+            <thead className="bg-[#0F172A] text-white uppercase font-mono text-[10px] tracking-wider">
               <tr>
                 <th className="py-2.5 px-3.5">Asset ID</th>
                 <th className="py-2.5 px-3.5">Equipment / Supply</th>
@@ -182,9 +182,9 @@ export const Materials: React.FC<MaterialsProps> = ({ materials, onUpdateMateria
                 <th className="py-2.5 px-3.5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#4840A3]/10 bg-white">
+            <tbody className="divide-y divide-slate-100 bg-white">
               {filtered.map((item) => (
-                <tr key={item.id} className="hover:bg-[#D8EFF7]/35 transition-colors">
+                <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
                   <td className="py-2.5 px-3.5 font-mono text-slate-400 text-xs">#{item.id}</td>
                   <td className="py-2.5 px-3.5 text-slate-900 font-medium">{item.name}</td>
                   <td className="py-2.5 px-3.5">
@@ -235,31 +235,32 @@ export const Materials: React.FC<MaterialsProps> = ({ materials, onUpdateMateria
       {/* MODERN LOG CAPITAL CONTRIBUTION MODAL */}
       <AnimatePresence>
         {isAddModalOpen && (
-          <div className="fixed inset-0 z-50 bg-[#352E82]/65 backdrop-blur-2xs flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-2xs flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.15 }}
-              className="bg-[#F4FAFE] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-[#4840A3]/15 flex flex-col"
+              className="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col"
             >
               {/* Header */}
-              <div className="bg-[#4840A3] text-white px-5 py-4 flex items-center justify-between border-b border-white/10">
+              <div className="bg-[#0F172A] text-white px-5 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Award className="w-4 h-4 text-[#F9CD6A]" />
+                  <Award className="w-4 h-4 text-[#FCC302]" />
                   <div>
                     <h3 className="font-semibold text-sm">Log Capital Contribution</h3>
-                    <p className="text-[11px] text-[#9CBBFC]">Asset & investment ledger</p>
+                    <p className="text-[11px] text-[#38D4FC]">Asset & investment ledger</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="p-1 hover:bg-white/10 text-white/70 hover:text-white rounded transition-colors cursor-pointer"
+                  className="p-1 hover:bg-white/10 text-slate-300 hover:text-white rounded transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
+              <div className="jkm-spectrum-bar h-[2px] w-full shrink-0" />
 
               {/* Form Body */}
               <form onSubmit={handleSaveContribution} className="p-5 space-y-3.5">
@@ -299,8 +300,8 @@ export const Materials: React.FC<MaterialsProps> = ({ materials, onUpdateMateria
                       onClick={() => setNewType('Equipment')}
                       className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                         newType === 'Equipment'
-                          ? 'bg-[#4840A3] border-[#4840A3] text-white'
-                          : 'border-[#4840A3]/20 hover:bg-[#D8EFF7] text-[#4840A3]/80 bg-white'
+                          ? 'bg-[#0F172A] border-[#0F172A] text-white'
+                          : 'border-slate-200 hover:bg-slate-100 text-slate-700 bg-white'
                       }`}
                     >
                       <HardDrive className="w-3.5 h-3.5" />
@@ -311,8 +312,8 @@ export const Materials: React.FC<MaterialsProps> = ({ materials, onUpdateMateria
                       onClick={() => setNewType('Material')}
                       className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                         newType === 'Material'
-                          ? 'bg-[#4840A3] border-[#4840A3] text-white'
-                          : 'border-[#4840A3]/20 hover:bg-[#D8EFF7] text-[#4840A3]/80 bg-white'
+                          ? 'bg-[#0F172A] border-[#0F172A] text-white'
+                          : 'border-slate-200 hover:bg-slate-100 text-slate-700 bg-white'
                       }`}
                     >
                       <Cpu className="w-3.5 h-3.5" />
@@ -324,7 +325,7 @@ export const Materials: React.FC<MaterialsProps> = ({ materials, onUpdateMateria
                 {/* Quantity and Asset Value */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#4840A3] mb-1">
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
                       Quantity / Unit
                     </label>
                     <input
@@ -332,11 +333,11 @@ export const Materials: React.FC<MaterialsProps> = ({ materials, onUpdateMateria
                       value={newQuantity}
                       onChange={(e) => setNewQuantity(e.target.value)}
                       placeholder="1 Unit"
-                      className="w-full px-3 py-1.5 rounded-lg border border-[#4840A3]/20 focus:border-[#4840A3] text-xs font-medium focus:outline-none transition-colors text-[#4840A3] bg-white"
+                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:border-[#0284C7] text-xs font-medium focus:outline-none transition-colors text-slate-900 bg-slate-50 focus:bg-white"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#4840A3] mb-1">
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
                       Asset Value (₱) *
                     </label>
                     <input
@@ -349,20 +350,20 @@ export const Materials: React.FC<MaterialsProps> = ({ materials, onUpdateMateria
                         if (formError) setFormError('');
                       }}
                       placeholder="15000"
-                      className="w-full px-3 py-1.5 rounded-lg border border-[#4840A3]/20 focus:border-[#4840A3] text-xs font-mono focus:outline-none transition-colors text-[#4840A3] bg-white"
+                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:border-[#0284C7] text-xs font-mono focus:outline-none transition-colors text-slate-900 bg-slate-50 focus:bg-white"
                     />
                   </div>
                 </div>
 
                 {/* Contributor Partner(s) */}
                 <div>
-                  <label className="block text-xs font-medium text-[#4840A3] mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Contributor Partner
                   </label>
                   <select
                     value={newContributor}
                     onChange={(e) => setNewContributor(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded-lg border border-[#4840A3]/20 focus:border-[#4840A3] text-xs font-medium focus:outline-none transition-colors text-[#4840A3] bg-white"
+                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:border-[#0284C7] text-xs font-medium focus:outline-none transition-colors text-slate-900 bg-slate-50 focus:bg-white"
                   >
                     <option value="Mark">Mark</option>
                     <option value="Kaye">Kaye</option>
@@ -375,17 +376,17 @@ export const Materials: React.FC<MaterialsProps> = ({ materials, onUpdateMateria
                 </div>
 
                 {/* Action Buttons */}
-                <div className="pt-2 flex items-center justify-end gap-2 border-t border-[#4840A3]/10">
+                <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
                   <button
                     type="button"
                     onClick={() => setIsAddModalOpen(false)}
-                    className="px-3.5 py-1.5 rounded-lg border border-[#4840A3]/20 text-[#4840A3] hover:bg-[#D8EFF7] text-xs font-medium transition-colors cursor-pointer bg-white"
+                    className="px-3.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-medium transition-colors cursor-pointer bg-white"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="bg-[#4840A3] hover:bg-[#352E82] text-white font-medium px-4 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+                    className="bg-[#0F172A] hover:bg-[#1E293B] text-white font-medium px-4 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
                   >
                     Record Asset
                   </button>

@@ -35,15 +35,21 @@ import {
   MessageSquare,
   FileUp,
   Tag,
-  Film
+  Film,
+  Mail
 } from 'lucide-react';
-import { PRODUCTS, INITIAL_ORDERS, INITIAL_MATERIALS, INITIAL_EXPENSES } from '../utils/data';
+import { PRODUCTS, INITIAL_MATERIALS, INITIAL_EXPENSES } from '../utils/data';
 import { Order, MaterialEquipment, Expense, Product, UserLog, InventoryItem, MonthlyReconciliationArchive } from '../types';
 import { useToast } from './Toast';
 import { BrandWaves } from './BrandWaves';
-import { FormalReceipt } from './FormalReceipt';
+import { A6ReceiptPreview } from './FormalReceipt';
 import { downloadFormalReceiptImage, downloadFormalReceiptPDF } from '../utils/receiptGenerator';
 import { buildMonthlyArchiveRecord, getCompletedUnclosedPeriods } from '../utils/reconciliationUtils';
+import {
+  resolveCustomerRegisteredEmail,
+  sendTransactionReceiptEmail,
+  isValidEmail,
+} from '../utils/emailNotifications';
 
 // Firebase imports
 import { 
@@ -475,6 +481,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
 
   // Receipt Modal State (Triggered upon order creation in Ordering panel)
   const [viewingReceiptOrder, setViewingReceiptOrder] = useState<Order | null>(null);
+  const [isSendingReceiptEmail, setIsSendingReceiptEmail] = useState(false);
 
   // Admin Change Password states
   const [adminOldPassword, setAdminOldPassword] = useState('');
@@ -706,6 +713,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
           const prev = orders.find(o => o.id === u.id);
           // Only write if it's new or has changed (compare serialized representations to prevent infinite update loops / redundant writes)
           if (!prev || JSON.stringify(prev) !== JSON.stringify(u)) {
+            const recipientEmail = resolveCustomerRegisteredEmail(u);
             if (prev) {
               if (prev.status !== u.status) {
                 await logAction(`Updated status of order ${u.id} from "${prev.status}" to "${u.status}"`);
@@ -720,6 +728,15 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
                     linkId: u.id
                   });
                 }
+
+                if (recipientEmail) {
+                  void sendTransactionReceiptEmail({
+                    toEmail: recipientEmail,
+                    customerName: u.customerName,
+                    eventType: 'status_updated',
+                    order: u,
+                  }).catch((emailErr) => console.warn('Status notification email skipped:', emailErr));
+                }
               } else if (prev.remainingBalance !== u.remainingBalance) {
                 await logAction(`Settled outstanding balance of ₱${prev.remainingBalance.toLocaleString()} for order ${u.id}`);
                 
@@ -733,9 +750,32 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
                     linkId: u.id
                   });
                 }
+
+                if (recipientEmail) {
+                  void sendTransactionReceiptEmail({
+                    toEmail: recipientEmail,
+                    customerName: u.customerName,
+                    eventType: 'payment_updated',
+                    order: u,
+                  }).catch((emailErr) => console.warn('Payment notification email skipped:', emailErr));
+                }
               }
             } else {
               await logAction(`Created new customer order ${u.id} totaling ₱${u.grandTotal.toLocaleString()}`);
+              if (recipientEmail) {
+                void sendTransactionReceiptEmail({
+                  toEmail: recipientEmail,
+                  customerName: u.customerName,
+                  eventType: 'order_created',
+                  order: u,
+                })
+                  .then((res) => {
+                    if (res.deliveryMode === 'email') {
+                      toast.success(`Order receipt emailed to ${res.recipient}`);
+                    }
+                  })
+                  .catch((emailErr) => console.warn('Order receipt email skipped:', emailErr));
+              }
             }
             const cleanU = sanitizeForFirestore(u);
             await setDoc(doc(db, 'orders', u.id), cleanU);
@@ -806,11 +846,11 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
       return;
     }
 
-    toast.info('Preparing receipt image...');
+    toast.info('Preparing A6 receipt image...');
 
     try {
       await downloadFormalReceiptImage(element, viewingReceiptOrder);
-      toast.success('Formal receipt image downloaded!');
+      toast.success('Formal A6 receipt image downloaded!');
     } catch (err) {
       console.error('EXPORT ERROR DETAIL:', err);
       toast.error('Failed to export receipt image.');
@@ -819,11 +859,12 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
 
   const handleExportAsPDF = async () => {
     if (!viewingReceiptOrder) return;
-    toast.info('Generating formal PDF receipt...');
+    toast.info('Generating A6 formal PDF receipt...');
 
     try {
-      await downloadFormalReceiptPDF(viewingReceiptOrder);
-      toast.success('Formal PDF receipt downloaded!');
+      const element = document.getElementById('formal-printable-receipt');
+      await downloadFormalReceiptPDF(viewingReceiptOrder, element);
+      toast.success('Formal A6 PDF receipt downloaded!');
     } catch (err) {
       console.error('PDF EXPORT ERROR DETAIL:', err);
       toast.error('Failed to generate formal PDF receipt.');
@@ -835,6 +876,33 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
     setTimeout(() => {
       window.print();
     }, 250);
+  };
+
+  const handleAdminEmailReceipt = async () => {
+    if (!viewingReceiptOrder) return;
+    const recipient = resolveCustomerRegisteredEmail(viewingReceiptOrder);
+    if (!recipient || !isValidEmail(recipient)) {
+      toast.warning('No registered customer email found on this order.');
+      return;
+    }
+    setIsSendingReceiptEmail(true);
+    try {
+      const res = await sendTransactionReceiptEmail({
+        toEmail: recipient,
+        customerName: viewingReceiptOrder.customerName,
+        eventType: 'manual_receipt',
+        order: viewingReceiptOrder,
+      });
+      if (res.deliveryMode === 'email') {
+        toast.success(`Official receipt emailed to ${res.recipient}!`);
+      } else {
+        toast.info(`Receipt prepared for ${res.recipient} (configure SMTP/Resend in Secrets for live inbox delivery).`);
+      }
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to email receipt.');
+    } finally {
+      setIsSendingReceiptEmail(false);
+    }
   };
 
   const toggleSidebar = () => {
@@ -918,7 +986,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
   ];
 
   return (
-    <div className="h-screen bg-[#D8EFF7] relative flex flex-row font-sans select-none text-[#4840A3] overflow-hidden print:bg-white print:h-auto print:overflow-visible">
+    <div className="h-screen bg-[#F6F8FB] relative flex flex-row font-sans select-none text-[#0F172A] overflow-hidden print:bg-white print:h-auto print:overflow-visible">
       <div className="print:hidden">
         <BrandWaves variant="backdrop" />
       </div>
@@ -927,14 +995,14 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
       {isSidebarOpen && (
         <div
           onClick={() => setIsSidebarOpen(false)}
-          className="fixed inset-0 bg-[#352E82]/45 z-40 lg:hidden cursor-pointer transition-opacity"
+          className="fixed inset-0 bg-[#0F172A]/50 z-40 lg:hidden cursor-pointer transition-opacity"
           aria-label="Close navigation overlay"
         />
       )}
 
       {/* Navigation Sidebar */}
       <aside
-        className={`bg-[#4840A3] text-white border-r border-[#352E82] flex flex-col justify-between shrink-0 transition-all duration-200 z-50 print:hidden fixed lg:static top-0 bottom-0 left-0 h-full shadow-xl lg:shadow-none ${
+        className={`bg-[#0F172A] text-white border-r border-slate-800 flex flex-col justify-between shrink-0 transition-all duration-200 z-50 print:hidden fixed lg:static top-0 bottom-0 left-0 h-full shadow-xl lg:shadow-none ${
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         } ${
           isExpanded ? 'w-64 sm:w-72 lg:w-64' : 'lg:w-16'
@@ -942,10 +1010,11 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
       >
         {/* Sidebar Brand & Hamburger Header */}
         <div
-          className={`h-16 px-3.5 border-b border-[#352E82] flex items-center shrink-0 ${
+          className={`h-16 px-3.5 border-b border-slate-800 flex items-center shrink-0 relative ${
             isExpanded ? 'justify-between' : 'justify-center'
           }`}
         >
+          <div className="absolute bottom-0 inset-x-0 h-[2px] jkm-spectrum-bar opacity-85" />
           {isExpanded ? (
             <>
               <div className="flex items-center gap-2.5 min-w-0">
@@ -961,7 +1030,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
                   <div className="font-display font-bold text-xs sm:text-sm tracking-tight text-white leading-tight truncate">
                     JKM PRIME
                   </div>
-                  <div className="text-[10px] font-semibold text-[#F9CD6A] tracking-wider uppercase truncate">
+                  <div className="text-[10px] font-semibold text-[#38D4FC] tracking-wider uppercase truncate">
                     Digital Prints
                   </div>
                 </div>
@@ -969,7 +1038,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
 
               <button
                 onClick={toggleSidebar}
-                className="p-1.5 text-white/80 hover:text-white hover:bg-[#352E82] rounded-lg transition-colors cursor-pointer shrink-0"
+                className="p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer shrink-0"
                 title={isSidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
                 aria-label="Toggle sidebar"
               >
@@ -979,7 +1048,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
           ) : (
             <button
               onClick={toggleSidebar}
-              className="p-2 text-white/90 hover:text-white hover:bg-[#352E82] rounded-lg transition-colors cursor-pointer flex items-center justify-center"
+              className="p-2 text-slate-200 hover:text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer flex items-center justify-center"
               title="Expand sidebar"
               aria-label="Expand sidebar"
             >
@@ -997,7 +1066,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
             return (
               <div key={group.group} className="space-y-1">
                 {isExpanded ? (
-                  <span className="text-[10px] font-semibold tracking-wider text-[#9CBBFC] uppercase px-2.5 block mb-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
+                  <span className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase px-2.5 block mb-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
                     {group.group}
                   </span>
                 ) : (
@@ -1026,22 +1095,22 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
                         isExpanded ? 'justify-between' : 'justify-center'
                       } ${
                         isSelected
-                          ? 'bg-[#F9CD6A] text-[#352E82] font-semibold shadow-sm'
-                          : 'text-white/85 hover:bg-[#352E82] hover:text-white'
+                          ? 'bg-[#FCC302] text-[#0F172A] font-semibold shadow-sm'
+                          : 'text-slate-200 hover:bg-slate-800 hover:text-white'
                       }`}
                       title={!isExpanded ? item.label : undefined}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <item.icon
                           className={`w-4 h-4 shrink-0 transition-colors ${
-                            isSelected ? 'text-[#352E82]' : 'text-[#9CBBFC] group-hover:text-white'
+                            isSelected ? 'text-[#0F172A]' : 'text-[#38D4FC] group-hover:text-white'
                           }`}
                         />
                         {isExpanded && (
                           <span className="flex items-center gap-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
                             {item.label}
                             {pendingOnlineCount > 0 && (
-                              <span className="bg-[#352E82] text-[#F9CD6A] text-[9px] font-mono font-bold px-1.5 py-0.5 rounded leading-none shrink-0 tabular-nums">
+                              <span className="bg-[#0F172A] text-[#FCC302] text-[9px] font-mono font-bold px-1.5 py-0.5 rounded leading-none shrink-0 tabular-nums">
                                 {pendingOnlineCount}
                               </span>
                             )}
@@ -1057,7 +1126,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
         </div>
 
         {/* Sidebar Footer */}
-        <div className="p-3 border-t border-[#352E82] text-[10px] text-[#9CBBFC]/80 font-mono text-center shrink-0">
+        <div className="p-3 border-t border-slate-800 text-[10px] text-slate-400 font-mono text-center shrink-0">
           {isExpanded ? 'JKM Prime • Admin POS' : 'JKM'}
         </div>
       </aside>
@@ -1066,11 +1135,11 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative z-10 print:overflow-visible print:h-auto">
 
         {/* Top Header */}
-        <header className="h-16 bg-[#F4FAFE] border-b border-[#4840A3]/15 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-xs print:hidden shrink-0">
+        <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-xs print:hidden shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setIsSidebarOpen(true)}
-              className="p-1.5 text-[#4840A3] hover:bg-[#D8EFF7] border border-[#4840A3]/20 rounded-lg transition-colors cursor-pointer shrink-0 lg:hidden"
+              className="p-1.5 text-[#0F172A] hover:bg-[#E0F2FE] border border-slate-200 rounded-lg transition-colors cursor-pointer shrink-0 lg:hidden"
               title="Open navigation drawer"
               aria-label="Open navigation drawer"
             >
@@ -1078,10 +1147,10 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
             </button>
 
             <div className="flex items-center gap-2.5 min-w-0">
-              <h1 className="font-display text-base sm:text-lg font-bold text-[#4840A3] tracking-tight truncate">
+              <h1 className="font-display text-base sm:text-lg font-bold text-[#0F172A] tracking-tight truncate">
                 {getActivePageTitle(activeTab)}
               </h1>
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[10px] font-semibold bg-[#D8EFF7] text-[#352E82] border border-[#9CBBFC]/60 shrink-0">
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[10px] font-semibold bg-[#E0F2FE] text-[#0284C7] border border-[#38D4FC]/40 shrink-0">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 block" />
                 Cloud Synced
               </span>
@@ -1094,12 +1163,12 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
             <div className="relative">
               <button
                 onClick={() => setIsNotifDropdownOpen(!isNotifDropdownOpen)}
-                className="relative p-2 text-[#4840A3] hover:bg-[#D8EFF7] rounded-xl transition-colors cursor-pointer border border-[#4840A3]/15 bg-white flex items-center justify-center"
+                className="relative p-2 text-[#0F172A] hover:bg-[#E0F2FE] rounded-xl transition-colors cursor-pointer border border-slate-200 bg-white flex items-center justify-center"
                 title="Notifications Panel"
               >
-                <Bell className="w-4 h-4 text-[#4840A3]" />
+                <Bell className="w-4 h-4 text-[#0F172A]" />
                 {adminUnreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 flex items-center justify-center bg-[#F9CD6A] text-[#352E82] text-[9px] font-bold rounded-full leading-none border-2 border-[#F4FAFE] shadow-xs tabular-nums">
+                  <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 flex items-center justify-center bg-[#FCC302] text-[#0F172A] text-[9px] font-bold rounded-full leading-none border-2 border-white shadow-xs tabular-nums">
                     {adminUnreadCount}
                   </span>
                 )}
@@ -1117,13 +1186,13 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 8, scale: 0.98 }}
                       transition={{ duration: 0.12 }}
-                      className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-[#4840A3]/15 rounded-2xl shadow-xl z-50 overflow-hidden flex flex-col max-h-[460px]"
+                      className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 overflow-hidden flex flex-col max-h-[460px]"
                     >
-                      <div className="p-3.5 border-b border-[#4840A3]/10 bg-[#F4FAFE] flex justify-between items-center shrink-0">
+                      <div className="p-3.5 border-b border-slate-200 bg-[#F8FAFC] flex justify-between items-center shrink-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-[#4840A3] text-xs">Activity Alerts</span>
+                          <span className="font-semibold text-[#0F172A] text-xs">Activity Alerts</span>
                           {adminUnreadCount > 0 && (
-                            <span className="bg-[#F9CD6A]/55 text-[#352E82] text-[10px] font-semibold px-2 py-0.5 rounded-md tabular-nums">
+                            <span className="bg-[#FEF9C3] text-[#0F172A] text-[10px] font-semibold px-2 py-0.5 rounded-md border border-[#FCC302]/50 tabular-nums">
                               {adminUnreadCount} unread
                             </span>
                           )}
@@ -1136,7 +1205,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
                                 e.preventDefault();
                                 handleMarkAllAsRead();
                               }}
-                              className="text-[#4840A3] hover:text-[#352E82] font-medium cursor-pointer"
+                              className="text-[#0284C7] hover:text-[#0F172A] font-medium cursor-pointer"
                             >
                               Mark read
                             </button>
@@ -1156,13 +1225,13 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
                         </div>
                       </div>
 
-                      <div className="overflow-y-auto divide-y divide-[#4840A3]/10 max-h-[350px] flex-grow">
+                      <div className="overflow-y-auto divide-y divide-slate-100 max-h-[350px] flex-grow">
                         {adminNotifications.length === 0 ? (
-                          <div className="p-8 text-center text-[#4840A3]/60 space-y-2">
-                            <Bell className="w-6 h-6 text-[#4840A3]/30 mx-auto" />
+                          <div className="p-8 text-center text-slate-500 space-y-2">
+                            <Bell className="w-6 h-6 text-slate-300 mx-auto" />
                             <div>
-                              <p className="text-xs font-semibold text-[#4840A3]">No active alerts</p>
-                              <p className="text-[11px] text-[#4840A3]/60 mt-0.5">
+                              <p className="text-xs font-semibold text-[#0F172A]">No active alerts</p>
+                              <p className="text-[11px] text-slate-500 mt-0.5">
                                 New customer orders, artwork uploads, and chat inquiries will sync here.
                               </p>
                             </div>
@@ -1171,13 +1240,13 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
                           adminNotifications.map((notif) => {
                             const isRead = notif.isRead;
                             let IconComponent = Bell;
-                            let iconColor = 'text-[#4840A3] bg-[#D8EFF7]';
+                            let iconColor = 'text-[#0284C7] bg-[#E0F2FE]';
                             if (notif.type === 'order') {
                               IconComponent = ShoppingCart;
-                              iconColor = 'text-[#4840A3] bg-[#9CBBFC]/35';
+                              iconColor = 'text-[#0284C7] bg-[#E0F2FE]';
                             } else if (notif.type === 'file') {
                               IconComponent = FileUp;
-                              iconColor = 'text-[#352E82] bg-[#F9CD6A]/45';
+                              iconColor = 'text-[#0F172A] bg-[#FEF9C3]';
                             } else if (notif.type === 'chat') {
                               IconComponent = MessageSquare;
                               iconColor = 'text-emerald-800 bg-emerald-100';
@@ -1189,8 +1258,8 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
                             return (
                               <div
                                 key={notif.id}
-                                className={`p-3 flex gap-3 transition-colors hover:bg-[#F4FAFE] relative group ${
-                                  !isRead ? 'bg-[#D8EFF7]/50' : ''
+                                className={`p-3 flex gap-3 transition-colors hover:bg-[#F8FAFC] relative group ${
+                                  !isRead ? 'bg-[#E0F2FE]/45' : ''
                                 }`}
                               >
                                 <div
@@ -1204,19 +1273,19 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
                                     <div className="flex justify-between items-start gap-1">
                                       <span
                                         className={`text-xs block truncate ${
-                                          !isRead ? 'font-semibold text-[#4840A3]' : 'font-medium text-[#4840A3]/80'
+                                          !isRead ? 'font-semibold text-[#0F172A]' : 'font-medium text-slate-700'
                                         }`}
                                       >
                                         {notif.title}
                                       </span>
                                       {!isRead && (
-                                        <span className="w-1.5 h-1.5 rounded-full bg-[#F9CD6A] border border-[#352E82] shrink-0 mt-1.5" />
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[#FCC302] border border-[#0F172A] shrink-0 mt-1.5" />
                                       )}
                                     </div>
-                                    <p className="text-[11px] text-[#4840A3]/70 leading-normal line-clamp-2">
+                                    <p className="text-[11px] text-slate-600 leading-normal line-clamp-2">
                                       {notif.message}
                                     </p>
-                                    <span className="text-[10px] font-mono text-[#4840A3]/50 block pt-0.5">
+                                    <span className="text-[10px] font-mono text-slate-400 block pt-0.5">
                                       {new Date(notif.timestamp).toLocaleTimeString([], {
                                         hour: '2-digit',
                                         minute: '2-digit',
@@ -1231,7 +1300,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
                                     e.stopPropagation();
                                     handleDismiss(notif.id);
                                   }}
-                                  className="opacity-0 group-hover:opacity-100 p-1.5 text-[#4840A3]/50 hover:text-rose-600 rounded hover:bg-rose-50 transition-all self-center shrink-0 cursor-pointer"
+                                  className="opacity-0 group-hover:opacity-100 p-1.5 text-slate-400 hover:text-rose-600 rounded hover:bg-rose-50 transition-all self-center shrink-0 cursor-pointer"
                                   title="Dismiss notification"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -1247,23 +1316,23 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
               </AnimatePresence>
             </div>
 
-            <div className="h-5 w-[1px] bg-[#4840A3]/15 hidden sm:block" />
+            <div className="h-5 w-[1px] bg-slate-200 hidden sm:block" />
 
             {/* Operator Chip */}
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-[#4840A3] text-white flex items-center justify-center font-bold text-xs shrink-0">
+              <div className="w-8 h-8 rounded-full bg-[#0F172A] text-white flex items-center justify-center font-bold text-xs shrink-0">
                 {userDisplayName.charAt(0).toUpperCase()}
               </div>
               <div className="text-left hidden sm:block">
-                <span className="text-xs font-semibold text-[#4840A3] block leading-tight">{userDisplayName}</span>
-                <span className="text-[10px] font-mono text-[#4840A3]/65 block leading-tight">{userRole}</span>
+                <span className="text-xs font-semibold text-[#0F172A] block leading-tight">{userDisplayName}</span>
+                <span className="text-[10px] font-mono text-slate-500 block leading-tight">{userRole}</span>
               </div>
             </div>
 
             {/* Logout Button */}
             <button
               onClick={handleLogoutClick}
-              className="p-2 text-[#4840A3]/80 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer text-xs font-semibold border border-transparent hover:border-rose-200"
+              className="p-2 text-slate-700 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer text-xs font-semibold border border-transparent hover:border-rose-200"
               title="Logout operator session"
             >
               <LogOut className="w-4 h-4" />
@@ -1324,13 +1393,13 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
               )}
               {activeTab === 'inventory' && (
                 <div className="space-y-6">
-                  <div className="flex border-b border-[#4840A3]/15 bg-[#F4FAFE] px-4 pt-3 rounded-t-2xl">
+                  <div className="flex border-b border-slate-200 bg-white px-4 pt-3 rounded-t-2xl">
                     <button
                       onClick={() => setInventorySubTab('stocks')}
                       className={`pb-2.5 px-4 font-sans text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
                         inventorySubTab === 'stocks'
-                          ? 'border-[#4840A3] text-[#4840A3]'
-                          : 'border-transparent text-[#4840A3]/60 hover:text-[#4840A3]'
+                          ? 'border-[#0284C7] text-[#0F172A]'
+                          : 'border-transparent text-slate-500 hover:text-[#0F172A]'
                       }`}
                     >
                       Raw Stock Levels
@@ -1339,8 +1408,8 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
                       onClick={() => setInventorySubTab('products')}
                       className={`pb-2.5 px-4 font-sans text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
                         inventorySubTab === 'products'
-                          ? 'border-[#4840A3] text-[#4840A3]'
-                          : 'border-transparent text-[#4840A3]/60 hover:text-[#4840A3]'
+                          ? 'border-[#0284C7] text-[#0F172A]'
+                          : 'border-transparent text-slate-500 hover:text-[#0F172A]'
                       }`}
                     >
                       Products Catalog Pricing
@@ -1395,34 +1464,44 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
 
       </div>
 
-      {/* FORMAL RECEIPT OVERLAY PREVIEW MODAL */}
+      {/* FORMAL RECEIPT OVERLAY PREVIEW MODAL (Exact A6 Portrait 105×148mm) */}
       <AnimatePresence>
         {viewingReceiptOrder && (
-          <div className="fixed inset-0 bg-[#352E82]/65 backdrop-blur-xs flex items-center justify-center p-4 z-50 print:p-0 print:bg-white print:static print:block">
+          <div className="fixed inset-0 bg-[#0F172A]/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 print:p-0 print:bg-white print:static print:block">
             <motion.div
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
-              className="bg-[#F4FAFE] rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border border-[#4840A3]/15 max-h-[92vh] flex flex-col print:shadow-none print:border-none print:max-h-none print:w-full print:bg-white"
+              className="bg-white rounded-2xl max-w-2xl w-full h-[min(92vh,760px)] overflow-hidden shadow-2xl border border-slate-200 flex flex-col print:shadow-none print:border-none print:h-auto print:max-w-none print:w-full print:bg-white"
             >
               {/* Header non print controls */}
-              <div className="bg-[#4840A3] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3 print:hidden shrink-0">
+              <div className="bg-[#0F172A] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 print:hidden shrink-0 relative">
+                <div className="absolute bottom-0 inset-x-0 h-[2px] jkm-spectrum-bar" />
                 <div className="flex items-center gap-2.5">
-                  <FileText className="w-4 h-4 text-[#F9CD6A]" />
+                  <FileText className="w-4 h-4 text-[#38D4FC]" />
                   <div>
                     <span className="text-xs font-bold block leading-tight">
                       Official Receipt • RCT-{viewingReceiptOrder.id}
                     </span>
-                    <span className="text-[10px] text-[#9CBBFC]">
-                      {viewingReceiptOrder.customerName}
+                    <span className="text-[10px] text-slate-300">
+                      {viewingReceiptOrder.customerName} · A6 Portrait (105 × 148 mm)
                     </span>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
+                    onClick={handleAdminEmailReceipt}
+                    disabled={isSendingReceiptEmail}
+                    className="bg-[#0284C7] hover:bg-[#0369A1] disabled:opacity-60 text-white font-semibold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    {isSendingReceiptEmail ? 'Sending...' : 'Email Receipt'}
+                  </button>
+                  <button
+                    type="button"
                     onClick={handleExportAsPDF}
-                    className="bg-[#F9CD6A] hover:bg-[#F2BF4E] text-[#352E82] font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
+                    className="bg-[#FCC302] hover:bg-[#EAB308] text-[#0F172A] font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     Download PDF
@@ -1454,10 +1533,11 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
                 </div>
               </div>
 
-              {/* Formal Printable Receipt Preview */}
-              <div className="p-4 sm:p-6 overflow-y-auto bg-[#D8EFF7]/60 print:p-0 print:bg-white print:overflow-visible">
-                <FormalReceipt order={viewingReceiptOrder} id="formal-printable-receipt" />
-              </div>
+              {/* Formal Printable A6 Portrait Receipt Preview (Full Fit, No Scrollbars) */}
+              <A6ReceiptPreview
+                order={viewingReceiptOrder}
+                id="formal-printable-receipt"
+              />
             </motion.div>
           </div>
         )}
@@ -1470,7 +1550,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-[#352E82]/55 backdrop-blur-xs flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-[#0F172A]/60 backdrop-blur-xs flex items-center justify-center p-4"
             onClick={() => setShowLogoutModal(false)}
           >
             <motion.div
@@ -1478,12 +1558,12 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.96, y: 8 }}
               transition={{ duration: 0.15 }}
-              className="bg-[#F4FAFE] rounded-2xl border border-[#4840A3]/15 p-5 sm:p-6 max-w-sm w-full shadow-xl space-y-4 relative"
+              className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 max-w-sm w-full shadow-xl space-y-4 relative"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="space-y-1">
-                <h3 className="font-display font-bold text-base text-[#4840A3]">Sign out of operator session?</h3>
-                <p className="text-[#4840A3]/75 text-xs leading-normal">
+                <h3 className="font-display font-bold text-base text-[#0F172A]">Sign out of operator session?</h3>
+                <p className="text-slate-600 text-xs leading-normal">
                   You are about to end your current session. Make sure all open orders or edits have been saved.
                 </p>
               </div>
@@ -1491,7 +1571,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
               <div className="flex justify-end gap-2.5 pt-2">
                 <button
                   onClick={() => setShowLogoutModal(false)}
-                  className="px-3.5 py-2 rounded-xl border border-[#4840A3]/20 bg-white text-[#4840A3] hover:bg-[#D8EFF7] font-semibold text-xs transition-colors cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-[#0F172A] hover:bg-[#F8FAFC] font-semibold text-xs transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>

@@ -273,37 +273,40 @@ export const LiveChatWidget: React.FC = () => {
             className="w-80 sm:w-96 h-[500px] bg-white rounded-3xl border border-slate-100 shadow-2xl overflow-hidden flex flex-col mb-4"
           >
             {/* Header */}
-            <div className="bg-[#4840A3] text-[#D8EFF7] px-5 py-4 flex items-center justify-between shadow-sm shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-[#F9CD6A] text-[#352E82] flex items-center justify-center text-xs font-extrabold">
-                  JKM
+            <div className="bg-[#0F172A] text-white shrink-0">
+              <div className="px-5 py-4 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-[#FCC302] text-[#0F172A] flex items-center justify-center text-xs font-extrabold">
+                    JKM
+                  </div>
+                  <div>
+                    <h4 className="font-display font-bold text-xs block leading-none text-white">JKM Live Support</h4>
+                    <span className="text-[11px] text-[#38D4FC] mt-1 block">Direct helpdesk · Taguig Studio</span>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-display font-bold text-xs block leading-none text-white">JKM Live Support</h4>
-                  <span className="text-[11px] text-[#9CBBFC] mt-1 block">Direct helpdesk · Taguig Studio</span>
-                </div>
+                <button 
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  className="p-1.5 hover:bg-white/10 rounded-full text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  aria-label="Minimize live chat"
+                >
+                  <Minimize2 className="w-4 h-4" />
+                </button>
               </div>
-              <button 
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="p-1.5 hover:bg-white/10 rounded-full text-[#D8EFF7]/80 hover:text-white transition-colors cursor-pointer"
-                aria-label="Minimize live chat"
-              >
-                <Minimize2 className="w-4 h-4" />
-              </button>
+              <div className="h-[2px] jkm-spectrum-bar" />
             </div>
 
             {/* Content Container */}
-            <div className="flex-1 flex flex-col overflow-hidden bg-[#F4FAFE]">
+            <div className="flex-1 flex flex-col overflow-hidden bg-[#F8FAFC]">
               {!chatUser ? (
                 /* Registration Screen for Unauthenticated Visitors */
                 <div className="flex-1 p-6 flex flex-col justify-center items-center text-center space-y-5">
-                  <div className="w-14 h-14 bg-[#D8EFF7] rounded-full flex items-center justify-center text-[#4840A3] border border-[#9CBBFC]/60">
+                  <div className="w-14 h-14 bg-[#E0F2FE] rounded-full flex items-center justify-center text-[#0284C7] border border-slate-200">
                     <MessageSquare className="w-7 h-7" />
                   </div>
                   <div className="space-y-1.5">
-                    <h5 className="font-display font-bold text-[#4840A3] text-sm">Chat with JKM Prints Support</h5>
-                    <p className="text-xs text-[#4840A3]/75 leading-relaxed max-w-xs">
+                    <h5 className="font-display font-bold text-[#0F172A] text-sm">Chat with JKM Prints Support</h5>
+                    <p className="text-xs text-slate-600 leading-relaxed max-w-xs">
                       Inquire about turnaround times, print finishes, materials, or order statuses in real-time.
                     </p>
                   </div>
@@ -314,11 +317,11 @@ export const LiveChatWidget: React.FC = () => {
                       placeholder="Enter your name to start..."
                       value={guestNameInput}
                       onChange={(e) => setGuestNameInput(e.target.value)}
-                      className="w-full bg-white border border-[#9CBBFC] rounded-xl px-4 py-2.5 text-xs text-[#4840A3] focus:outline-none focus:border-[#4840A3] font-medium"
+                      className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#0284C7] font-medium"
                     />
                     <button
                       type="submit"
-                      className="w-full bg-[#4840A3] hover:bg-[#352E82] text-white py-2.5 rounded-xl font-semibold text-xs transition-colors cursor-pointer"
+                      className="w-full bg-[#0F172A] hover:bg-[#1E293B] text-white py-2.5 rounded-xl font-semibold text-xs transition-colors cursor-pointer"
                     >
                       Start Live Chat
                     </button>
@@ -330,9 +333,9 @@ export const LiveChatWidget: React.FC = () => {
                   {/* Messages list */}
                   <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
                     {messages.length === 0 ? (
-                      <div className="h-full flex flex-col items-center justify-center text-center space-y-2 text-[#4840A3]/65 p-6">
-                        <MessageSquare className="w-10 h-10 text-[#9CBBFC]" />
-                        <h5 className="font-bold text-[#4840A3] text-xs">Start the Conversation</h5>
+                      <div className="h-full flex flex-col items-center justify-center text-center space-y-2 text-slate-500 p-6">
+                        <MessageSquare className="w-10 h-10 text-[#0284C7]" />
+                        <h5 className="font-bold text-[#0F172A] text-xs">Start the Conversation</h5>
                         <p className="text-[11px] max-w-xs leading-normal">
                           Ask for design updates, pricing inquiries, production timelines, or custom specifications right here.
                         </p>
@@ -344,13 +347,13 @@ export const LiveChatWidget: React.FC = () => {
                         return (
                           <div key={msgKey} className={`flex ${isAdmin ? 'justify-start' : 'justify-end'}`}>
                             <div className="max-w-[85%] space-y-0.5">
-                              <div className={`text-[10px] font-semibold text-[#4840A3]/70 px-1 ${isAdmin ? 'text-left' : 'text-right'}`}>
+                              <div className={`text-[10px] font-semibold text-slate-500 px-1 ${isAdmin ? 'text-left' : 'text-right'}`}>
                                 {msg.senderName} · {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                               </div>
                               <div className={`rounded-2xl p-3 text-xs leading-relaxed ${
                                 isAdmin 
-                                  ? 'bg-[#D8EFF7] text-[#4840A3] border border-[#9CBBFC]/60 rounded-tl-none' 
-                                  : 'bg-[#4840A3] text-white rounded-tr-none'
+                                  ? 'bg-[#E0F2FE] text-[#0F172A] border border-sky-200 rounded-tl-none' 
+                                  : 'bg-[#0F172A] text-white rounded-tr-none'
                               }`}>
                                 <p className="whitespace-pre-wrap">{msg.message}</p>
                                 
@@ -369,7 +372,7 @@ export const LiveChatWidget: React.FC = () => {
                                           className="block w-full relative group overflow-hidden rounded-lg border border-black/10 cursor-pointer"
                                         >
                                           <img src={msg.fileAttachment.url} alt={msg.fileAttachment.name || 'Attachment'} className="max-h-[140px] w-full object-cover rounded-lg" referrerPolicy="no-referrer" />
-                                          <span className="absolute inset-0 bg-[#4840A3]/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-[11px] text-white font-semibold gap-1">
+                                          <span className="absolute inset-0 bg-[#0F172A]/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-[11px] text-white font-semibold gap-1">
                                             <Eye className="w-3.5 h-3.5" /> Preview Image
                                           </span>
                                         </button>
@@ -384,7 +387,7 @@ export const LiveChatWidget: React.FC = () => {
                                             onError: (err) => { setDownloadingMsgId(null); toast.error(err); }
                                           })}
                                           className={`w-full px-2.5 py-1.5 rounded-lg flex items-center justify-center gap-1.5 text-[11px] font-medium cursor-pointer transition-colors ${
-                                            isAdmin ? 'bg-white/80 hover:bg-white text-[#4840A3]' : 'bg-white/15 hover:bg-white/25 text-white'
+                                            isAdmin ? 'bg-white/85 hover:bg-white text-[#0F172A]' : 'bg-white/15 hover:bg-white/25 text-white'
                                           }`}
                                         >
                                           {downloadingMsgId === msgKey ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
@@ -403,7 +406,7 @@ export const LiveChatWidget: React.FC = () => {
                                           onError: (err) => { setDownloadingMsgId(null); toast.error(err); }
                                         })}
                                         className={`w-full px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 text-[11px] font-medium truncate cursor-pointer transition-colors ${
-                                          isAdmin ? 'bg-white/80 hover:bg-white text-[#4840A3]' : 'bg-white/15 hover:bg-white/25 text-white'
+                                          isAdmin ? 'bg-white/85 hover:bg-white text-[#0F172A]' : 'bg-white/15 hover:bg-white/25 text-white'
                                         }`}
                                       >
                                         <FileUp className="w-3.5 h-3.5 shrink-0" />
@@ -430,7 +433,7 @@ export const LiveChatWidget: React.FC = () => {
                           {attachmentBase64.startsWith('data:image/') ? (
                             <img src={attachmentBase64} alt="Attachment" className="w-7 h-7 object-cover rounded-lg border border-slate-200" referrerPolicy="no-referrer" />
                           ) : (
-                            <div className="w-7 h-7 bg-[#F9CD6A]/50 rounded-lg flex items-center justify-center text-[7px] font-bold text-[#352E82]">FILE</div>
+                            <div className="w-7 h-7 bg-[#FCC302]/30 rounded-lg flex items-center justify-center text-[7px] font-bold text-[#0F172A]">FILE</div>
                           )}
                           <span className="font-bold text-slate-700 truncate max-w-[150px]">{attachmentName}</span>
                         </div>
@@ -454,7 +457,7 @@ export const LiveChatWidget: React.FC = () => {
                         />
                         <button
                           type="button"
-                          className="bg-slate-100 hover:bg-slate-200 p-2.5 rounded-xl text-slate-550 transition-all cursor-pointer"
+                          className="bg-slate-100 hover:bg-slate-200 p-2.5 rounded-xl text-slate-600 transition-all cursor-pointer"
                           title="Attach Image / Doc (Max 2MB)"
                         >
                           <Paperclip className="w-4 h-4" />
@@ -466,13 +469,13 @@ export const LiveChatWidget: React.FC = () => {
                         placeholder="Type a message..."
                         value={newMessage}
                         onChange={(e) => setNewMessage(e.target.value)}
-                        className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-[#4840A3] font-semibold"
+                        className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-[#0284C7] font-semibold"
                       />
 
                       <button
                         type="submit"
                         disabled={isSending || (!newMessage.trim() && !attachmentBase64)}
-                        className="bg-[#4840A3] hover:bg-[#352E82] text-white p-2.5 rounded-xl transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center shrink-0"
+                        className="bg-[#0F172A] hover:bg-[#1E293B] text-white p-2.5 rounded-xl transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center shrink-0"
                         aria-label="Send message"
                       >
                         {isSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
@@ -490,7 +493,7 @@ export const LiveChatWidget: React.FC = () => {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-13 h-13 bg-[#4840A3] hover:bg-[#352E82] text-[#D8EFF7] rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all relative cursor-pointer border border-[#9CBBFC]/40"
+        className="w-13 h-13 bg-[#0F172A] hover:bg-[#1E293B] text-[#38D4FC] rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all relative cursor-pointer border border-slate-700"
         title="Chat with Customer Support"
         aria-label="Toggle customer support chat"
       >
@@ -519,7 +522,7 @@ export const LiveChatWidget: React.FC = () => {
         </AnimatePresence>
 
         {unreadCount > 0 && !isOpen && (
-          <span className="absolute -top-1 -right-1 bg-[#F9CD6A] text-[#352E82] text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">
+          <span className="absolute -top-1 -right-1 bg-[#FCC302] text-[#0F172A] text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">
             {unreadCount}
           </span>
         )}

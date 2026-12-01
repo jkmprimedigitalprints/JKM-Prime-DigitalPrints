@@ -203,42 +203,42 @@ export const Settings: React.FC<SettingsProps> = ({ userDisplayName, userRole })
   };
 
   return (
-    <div className="space-y-4 text-[#4840A3]">
+    <div className="space-y-4 text-slate-900">
       {/* Header Banner */}
-      <div className="bg-[#F4FAFE] border border-[#4840A3]/15 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <Film className="w-4 h-4 text-[#4840A3]" />
-            <h2 className="text-sm font-semibold text-[#352E82]">
+            <Film className="w-4 h-4 text-[#0284C7]" />
+            <h2 className="text-sm font-semibold text-[#0F172A]">
               Landing Page Reels Management
             </h2>
           </div>
-          <p className="text-xs text-[#4840A3]/65 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             Add, remove, or rearrange Facebook Reels featured on the storefront landing page.
           </p>
         </div>
         
         <button
           onClick={handleRestoreDefaultReels}
-          className="bg-white hover:bg-[#D8EFF7] text-[#4840A3] border border-[#4840A3]/18 px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors shadow-xs shrink-0 self-start sm:self-center"
+          className="bg-white hover:bg-[#E0F2FE] text-[#0F172A] border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors shadow-xs shrink-0 self-start sm:self-center"
         >
-          <RefreshCw className="w-3.5 h-3.5 text-[#4840A3]/70" />
+          <RefreshCw className="w-3.5 h-3.5 text-[#0284C7]" />
           Restore Defaults
         </button>
       </div>
 
       {/* Add New Reels Form Section */}
-      <div className="bg-[#F4FAFE] border border-[#4840A3]/15 rounded-2xl p-4 shadow-xs space-y-3">
-        <div className="flex items-center justify-between pb-2 border-b border-[#4840A3]/10">
-          <h3 className="font-semibold text-xs text-[#352E82] flex items-center gap-1.5">
-            <Plus className="w-3.5 h-3.5 text-[#4840A3]" />
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+        <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+          <h3 className="font-semibold text-xs text-[#0F172A] flex items-center gap-1.5">
+            <Plus className="w-3.5 h-3.5 text-[#0284C7]" />
             Add Reels
           </h3>
-          <div className="flex bg-[#D8EFF7] p-0.5 rounded-lg border border-[#9CBBFC]/50">
+          <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
             <button
               onClick={() => setIsBulkMode(false)}
               className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                !isBulkMode ? 'bg-[#4840A3] text-white shadow-xs' : 'text-[#4840A3]/75 hover:text-[#4840A3]'
+                !isBulkMode ? 'bg-[#0F172A] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Single Link
@@ -246,7 +246,7 @@ export const Settings: React.FC<SettingsProps> = ({ userDisplayName, userRole })
             <button
               onClick={() => setIsBulkMode(true)}
               className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                isBulkMode ? 'bg-[#4840A3] text-white shadow-xs' : 'text-[#4840A3]/75 hover:text-[#4840A3]'
+                isBulkMode ? 'bg-[#0F172A] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Bulk Add
@@ -257,25 +257,25 @@ export const Settings: React.FC<SettingsProps> = ({ userDisplayName, userRole })
         {!isBulkMode ? (
           <form onSubmit={handleAddSingleReel} className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-6">
-              <label className="block text-xs font-medium text-[#4840A3] mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Facebook Reel URL *
               </label>
 
               <div className="relative">
-                <LinkIcon className="w-3.5 h-3.5 text-[#4840A3]/45 absolute left-3 top-1/2 -translate-y-1/2" />
+                <LinkIcon className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
                   placeholder="https://www.facebook.com/reel/1499561185538757"
                   value={newUrl}
                   onChange={(e) => setNewUrl(e.target.value)}
-                  className="w-full bg-white border border-[#4840A3]/18 pl-8 pr-3 py-1.5 rounded-xl text-xs focus:outline-none focus:border-[#4840A3] text-[#4840A3] font-medium"
+                  className="w-full bg-slate-50 border border-slate-200 pl-8 pr-3 py-1.5 rounded-xl text-xs focus:outline-none focus:bg-white focus:border-[#0284C7] text-slate-900 font-medium"
                 />
               </div>
             </div>
 
             <div className="md:col-span-4">
-              <label className="block text-xs font-medium text-[#4840A3] mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Display Title (Optional)
               </label>
               <input
@@ -283,16 +283,16 @@ export const Settings: React.FC<SettingsProps> = ({ userDisplayName, userRole })
                 placeholder="e.g. Premium Mug Printing Showcase"
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                className="w-full bg-white border border-[#4840A3]/18 px-3 py-1.5 rounded-xl text-xs focus:outline-none focus:border-[#4840A3] text-[#4840A3] font-medium"
+                className="w-full bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl text-xs focus:outline-none focus:bg-white focus:border-[#0284C7] text-slate-900 font-medium"
               />
             </div>
 
             <div className="md:col-span-2 flex items-end">
               <button
                 type="submit"
-                className="w-full bg-[#4840A3] hover:bg-[#352E82] text-white font-semibold py-1.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                className="w-full bg-[#0F172A] hover:bg-[#1E293B] text-white font-semibold py-1.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-3.5 h-3.5 text-[#38D4FC]" />
                 Add Reel
               </button>
             </div>
@@ -300,7 +300,7 @@ export const Settings: React.FC<SettingsProps> = ({ userDisplayName, userRole })
         ) : (
           <form onSubmit={handleAddBulkReels} className="space-y-3">
             <div>
-              <label className="block text-xs font-medium text-[#4840A3] mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Paste Multiple Facebook Reel Links (One URL per line)
               </label>
               <textarea
@@ -309,14 +309,14 @@ export const Settings: React.FC<SettingsProps> = ({ userDisplayName, userRole })
                 placeholder={`https://www.facebook.com/reel/1499561185538757\nhttps://www.facebook.com/reel/1741909163830480`}
                 value={bulkUrls}
                 onChange={(e) => setBulkUrls(e.target.value)}
-                className="w-full bg-white border border-[#4840A3]/18 p-2.5 rounded-xl text-xs font-mono text-[#4840A3] focus:outline-none focus:border-[#4840A3]"
+                className="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs font-mono text-slate-900 focus:outline-none focus:bg-white focus:border-[#0284C7]"
               />
             </div>
             <button
               type="submit"
-              className="bg-[#4840A3] hover:bg-[#352E82] text-white font-semibold px-4 py-1.5 rounded-xl text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="bg-[#0F172A] hover:bg-[#1E293B] text-white font-semibold px-4 py-1.5 rounded-xl text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5 text-[#38D4FC]" />
               Add All Reels
             </button>
           </form>
@@ -324,48 +324,48 @@ export const Settings: React.FC<SettingsProps> = ({ userDisplayName, userRole })
       </div>
 
       {/* Active Reels List & Rearrange Section */}
-      <div className="bg-[#F4FAFE] border border-[#4840A3]/15 rounded-2xl shadow-xs overflow-hidden">
-        <div className="px-4 py-3 bg-[#4840A3] text-white flex items-center justify-between">
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+        <div className="px-4 py-3 bg-[#0F172A] text-white flex items-center justify-between">
           <div>
             <h3 className="font-semibold text-xs uppercase tracking-wider font-mono">
               Active Storefront Reels ({reels.length})
             </h3>
           </div>
-          <p className="text-[11px] text-[#9CBBFC]">
+          <p className="text-[11px] text-[#38D4FC]">
             Reels appear in order from top to bottom
           </p>
         </div>
 
         {isLoading ? (
-          <div className="py-10 text-center text-xs font-mono text-[#4840A3]/60">
+          <div className="py-10 text-center text-xs font-mono text-slate-500">
             Loading configuration...
           </div>
         ) : reels.length === 0 ? (
-          <div className="py-10 text-center text-[#4840A3]/60 bg-white">
-            <Film className="w-6 h-6 text-[#4840A3]/30 mx-auto mb-1.5" />
-            <p className="text-xs font-medium text-[#4840A3]">No Facebook Reels added.</p>
-            <p className="text-[11px] text-[#4840A3]/55 mt-0.5">Add a link above or click "Restore Defaults".</p>
+          <div className="py-10 text-center text-slate-500 bg-white">
+            <Film className="w-6 h-6 text-slate-300 mx-auto mb-1.5" />
+            <p className="text-xs font-medium text-[#0F172A]">No Facebook Reels added.</p>
+            <p className="text-[11px] text-slate-500 mt-0.5">Add a link above or click "Restore Defaults".</p>
           </div>
         ) : (
-          <div className="divide-y divide-[#4840A3]/10 bg-white">
+          <div className="divide-y divide-slate-100 bg-white">
             {reels.map((reel, index) => (
               <div
                 key={reel.id}
-                className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F4FAFE]/80 transition-colors"
+                className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-6 h-6 rounded-lg bg-[#F9CD6A] text-[#352E82] font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-lg bg-[#FCC302] text-[#0F172A] font-mono font-bold text-xs flex items-center justify-center shrink-0">
                     {index + 1}
                   </div>
                   <div className="min-w-0">
-                    <h4 className="font-medium text-xs text-[#352E82] truncate">
+                    <h4 className="font-medium text-xs text-[#0F172A] truncate">
                       {reel.title}
                     </h4>
                     <a
                       href={reel.facebookUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[11px] font-mono text-[#4840A3]/65 hover:text-[#4840A3] flex items-center gap-1 truncate mt-0.5"
+                      className="text-[11px] font-mono text-[#0284C7] hover:text-[#0369A1] flex items-center gap-1 truncate mt-0.5"
                     >
                       <ExternalLink className="w-3 h-3 shrink-0" />
                       <span className="truncate">{reel.facebookUrl}</span>
@@ -379,8 +379,8 @@ export const Settings: React.FC<SettingsProps> = ({ userDisplayName, userRole })
                     disabled={index === 0}
                     className={`p-1 rounded-lg border transition-colors cursor-pointer ${
                       index === 0
-                        ? 'border-[#4840A3]/10 text-[#4840A3]/25 bg-[#F4FAFE] cursor-not-allowed'
-                        : 'border-[#4840A3]/18 text-[#4840A3] bg-white hover:bg-[#D8EFF7]'
+                        ? 'border-slate-100 text-slate-300 bg-slate-50 cursor-not-allowed'
+                        : 'border-slate-200 text-slate-700 bg-white hover:bg-[#E0F2FE]'
                     }`}
                     title="Move Up"
                   >
@@ -392,8 +392,8 @@ export const Settings: React.FC<SettingsProps> = ({ userDisplayName, userRole })
                     disabled={index === reels.length - 1}
                     className={`p-1 rounded-lg border transition-colors cursor-pointer ${
                       index === reels.length - 1
-                        ? 'border-[#4840A3]/10 text-[#4840A3]/25 bg-[#F4FAFE] cursor-not-allowed'
-                        : 'border-[#4840A3]/18 text-[#4840A3] bg-white hover:bg-[#D8EFF7]'
+                        ? 'border-slate-100 text-slate-300 bg-slate-50 cursor-not-allowed'
+                        : 'border-slate-200 text-slate-700 bg-white hover:bg-[#E0F2FE]'
                     }`}
                     title="Move Down"
                   >
@@ -402,7 +402,7 @@ export const Settings: React.FC<SettingsProps> = ({ userDisplayName, userRole })
 
                   <button
                     onClick={() => handleDeleteReel(reel.id, reel.title)}
-                    className="p-1 rounded-lg border border-[#4840A3]/15 text-[#4840A3]/60 hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 transition-colors cursor-pointer ml-1"
+                    className="p-1 rounded-lg border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 transition-colors cursor-pointer ml-1"
                     title="Delete Reel"
                   >
                     <Trash2 className="w-3 h-3" />

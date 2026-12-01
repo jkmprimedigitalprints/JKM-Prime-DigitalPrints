@@ -201,7 +201,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#D8EFF7] text-[#4840A3] flex items-center justify-center p-4 sm:p-6 lg:p-10 relative overflow-hidden selection:bg-[#4840A3] selection:text-white">
+    <div className="min-h-screen bg-[#F6F8FB] text-[#0F172A] flex items-center justify-center p-4 sm:p-6 lg:p-10 relative overflow-hidden selection:bg-[#0F172A] selection:text-white">
 
       {/* Official Brand Wave Canvas */}
       <BrandWaves variant="backdrop" />
@@ -210,23 +210,24 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       <div className="absolute top-5 left-5 right-5 flex items-center justify-between z-20">
         <button
           onClick={onBackToLanding}
-          className="flex items-center gap-2 text-[#4840A3] hover:text-[#352E82] bg-white hover:bg-[#F4FAFE] border border-[#9CBBFC]/60 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer group"
+          className="flex items-center gap-2 text-[#0F172A] hover:text-[#0284C7] bg-white hover:bg-[#F8FAFC] border border-slate-200 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer group"
         >
-          <ArrowLeft className="w-4 h-4 text-[#4840A3] group-hover:-translate-x-0.5 transition-transform" />
+          <ArrowLeft className="w-4 h-4 text-[#0284C7] group-hover:-translate-x-0.5 transition-transform" />
           <span>Back to Public Storefront</span>
         </button>
 
-        <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#4840A3] text-[#D8EFF7] border border-[#352E82] text-[11px] font-mono shadow-sm">
-          <span className="w-2 h-2 rounded-full bg-[#F9CD6A]" />
+        <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0F172A] text-white border border-slate-800 text-[11px] font-mono shadow-sm">
+          <span className="w-2 h-2 rounded-full bg-[#FCC302]" />
           <span>JKM Admin &amp; POS Portal</span>
         </div>
       </div>
 
       {/* Main Container */}
-      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white border border-[#9CBBFC]/50 rounded-3xl shadow-xl overflow-hidden relative z-10 mt-14 mb-6">
+      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white border border-slate-200 rounded-3xl shadow-xl overflow-hidden relative z-10 mt-14 mb-6">
+        <div className="lg:col-span-12 h-1 jkm-spectrum-bar" />
 
         {/* Left Brand Panel */}
-        <div className="hidden lg:flex lg:col-span-5 flex-col justify-between p-8 bg-[#4840A3] text-[#D8EFF7] border-r border-[#352E82] relative">
+        <div className="hidden lg:flex lg:col-span-5 flex-col justify-between p-8 bg-[#0F172A] text-slate-200 border-r border-slate-800 relative">
           <div>
             {/* Brand */}
             <div className="flex items-center gap-3 mb-8">
@@ -241,7 +242,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <h1 className="font-display font-bold text-white text-base leading-tight">
                   JKM Prime Digital Prints
                 </h1>
-                <span className="text-[10px] font-mono text-[#F9CD6A] uppercase tracking-wider block font-semibold mt-0.5">
+                <span className="text-[10px] font-mono text-[#38D4FC] uppercase tracking-wider block font-semibold mt-0.5">
                   Operations &amp; POS Workspace
                 </span>
               </div>
@@ -249,29 +250,29 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
             {/* Features */}
             <div className="space-y-4 my-8">
-              <div className="p-4 rounded-2xl bg-[#352E82]/85 border border-[#9CBBFC]/20 flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-[#F9CD6A]/20 text-[#F9CD6A] flex items-center justify-center shrink-0 mt-0.5">
+              <div className="p-4 rounded-2xl bg-[#1E293B] border border-slate-700/80 flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-[#FCC302]/15 text-[#FCC302] flex items-center justify-center shrink-0 mt-0.5">
                   <Activity className="w-4 h-4" />
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-white">
                     Live Order &amp; Production Sync
                   </h4>
-                  <p className="text-[11px] text-[#D8EFF7]/85 leading-relaxed mt-1">
+                  <p className="text-[11px] text-slate-300 leading-relaxed mt-1">
                     Manage printing queues, formal receipts, stock deductions, and customer inquiries in one place.
                   </p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#352E82]/85 border border-[#9CBBFC]/20 flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-[#9CBBFC]/20 text-[#F9CD6A] flex items-center justify-center shrink-0 mt-0.5">
+              <div className="p-4 rounded-2xl bg-[#1E293B] border border-slate-700/80 flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-[#38D4FC]/15 text-[#38D4FC] flex items-center justify-center shrink-0 mt-0.5">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-white">
                     Month-End Financial Archives
                   </h4>
-                  <p className="text-[11px] text-[#D8EFF7]/85 leading-relaxed mt-1">
+                  <p className="text-[11px] text-slate-300 leading-relaxed mt-1">
                     Automated Asia/Manila monthly closing, revenue reports, and partner profit reconciliation.
                   </p>
                 </div>
@@ -279,9 +280,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             </div>
           </div>
 
-          <div className="pt-6 border-t border-[#9CBBFC]/20 flex items-center justify-between text-[11px] text-[#D8EFF7]/80 font-mono">
+          <div className="pt-6 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400 font-mono">
             <span>South Signal, Taguig City</span>
-            <span className="flex items-center gap-1 text-[#F9CD6A]">
+            <span className="flex items-center gap-1 text-[#FCC302]">
               <Zap className="w-3.5 h-3.5" />
               <span>Cloud Sync</span>
             </span>
@@ -298,13 +299,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           >
             {/* Header */}
             <div className="mb-7">
-              <span className="inline-block text-[10px] font-mono font-bold uppercase tracking-widest text-[#4840A3] bg-[#D8EFF7] px-2.5 py-1 rounded-md mb-2">
+              <span className="inline-block text-[10px] font-mono font-bold uppercase tracking-widest text-[#0284C7] bg-[#E0F2FE] px-2.5 py-1 rounded-md mb-2">
                 Authorized Staff &amp; Management
               </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#4840A3] tracking-tight">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
                 Admin Portal Sign In
               </h2>
-              <p className="text-xs text-[#4840A3]/75 mt-1.5">
+              <p className="text-xs text-slate-600 mt-1.5">
                 Sign in to access orders, products, inventory, receipts, and financial reports.
               </p>
             </div>
@@ -315,11 +316,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             >
               {/* Username */}
               <div>
-                <label className="block text-xs font-bold text-[#4840A3] mb-1.5">
+                <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
                   Admin Username or Email
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#4840A3]/55">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                     <User className="w-4 h-4" />
                   </div>
                   <input
@@ -331,7 +332,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     placeholder="Enter admin username"
                     disabled={isLoading}
                     autoComplete="username"
-                    className="w-full bg-[#F4FAFE] border border-[#9CBBFC] rounded-xl pl-10 pr-4 py-3 text-sm text-[#4840A3] placeholder-[#4840A3]/45 focus:outline-none focus:border-[#4840A3] focus:ring-2 focus:ring-[#9CBBFC]/40 transition-all font-medium disabled:opacity-50"
+                    className="w-full bg-[#F8FAFC] border border-slate-300 rounded-xl pl-10 pr-4 py-3 text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:border-[#0284C7] focus:ring-2 focus:ring-[#38D4FC]/25 transition-all font-medium disabled:opacity-50"
                   />
                 </div>
               </div>
@@ -339,20 +340,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               {/* Password */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold text-[#4840A3]">
+                  <label className="block text-xs font-bold text-[#0F172A]">
                     Admin Password
                   </label>
                   <button
                     type="button"
                     onClick={handleForgotPassword}
-                    className="text-xs text-[#4840A3] hover:text-[#352E82] font-semibold transition-colors hover:underline cursor-pointer"
+                    className="text-xs text-[#0284C7] hover:text-[#0369A1] font-semibold transition-colors hover:underline cursor-pointer"
                   >
                     Forgot password?
                   </button>
                 </div>
 
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#4840A3]/55">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
@@ -368,14 +369,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     placeholder="••••••••••••"
                     disabled={isLoading}
                     autoComplete="current-password"
-                    className="w-full bg-[#F4FAFE] border border-[#9CBBFC] rounded-xl pl-10 pr-10 py-3 text-sm text-[#4840A3] placeholder-[#4840A3]/45 focus:outline-none focus:border-[#4840A3] focus:ring-2 focus:ring-[#9CBBFC]/40 transition-all font-medium disabled:opacity-50"
+                    className="w-full bg-[#F8FAFC] border border-slate-300 rounded-xl pl-10 pr-10 py-3 text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:border-[#0284C7] focus:ring-2 focus:ring-[#38D4FC]/25 transition-all font-medium disabled:opacity-50"
                   />
                   <button
                     type="button"
                     onClick={() =>
                       setShowPassword(!showPassword)
                     }
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#4840A3]/55 hover:text-[#4840A3] transition-colors cursor-pointer"
+                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-[#0F172A] transition-colors cursor-pointer"
                     aria-label={
                       showPassword
                         ? 'Hide password'
@@ -396,7 +397,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full bg-[#4840A3] hover:bg-[#352E82] active:bg-[#2A246A] text-white font-bold py-3.5 rounded-xl text-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:bg-[#4840A3]/30 disabled:text-white/70 disabled:cursor-not-allowed shadow-md shadow-[#4840A3]/20"
+                  className="w-full bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold py-3.5 rounded-xl text-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:bg-slate-400 disabled:text-white/80 disabled:cursor-not-allowed shadow-md"
                 >
                   {isLoading ? (
                     <>

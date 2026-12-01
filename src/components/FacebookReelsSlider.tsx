@@ -105,8 +105,8 @@ export function FacebookReelsSlider() {
   return (
     <div className="w-full relative space-y-5">
       <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-xs font-mono text-[#D8EFF7]">
-          <Film className="w-4 h-4 text-[#F9CD6A]" />
+        <div className="flex items-center gap-2 text-xs font-mono text-slate-200">
+          <Film className="w-4 h-4 text-[#FCC302]" />
           <span className="tabular-nums">
             Showing {reels.length > 0 ? currentIndex + 1 : 0}–{Math.min(currentIndex + visibleSlides, reels.length)} of {reels.length} reels
           </span>
@@ -119,8 +119,8 @@ export function FacebookReelsSlider() {
             disabled={currentIndex === 0}
             className={`min-w-[40px] min-h-[40px] rounded-lg border flex items-center justify-center transition-colors ${
               currentIndex === 0
-                ? 'border-[#9CBBFC]/20 text-[#9CBBFC]/40 cursor-not-allowed'
-                : 'border-[#9CBBFC]/35 text-[#D8EFF7] bg-[#352E82] hover:bg-[#F9CD6A] hover:text-[#352E82] hover:border-[#F9CD6A] cursor-pointer'
+                ? 'border-slate-700 text-slate-500 cursor-not-allowed'
+                : 'border-slate-600 text-slate-100 bg-[#1E293B] hover:bg-[#FCC302] hover:text-[#0F172A] hover:border-[#FCC302] cursor-pointer'
             }`}
             aria-label="Previous reels"
           >
@@ -132,8 +132,8 @@ export function FacebookReelsSlider() {
             disabled={currentIndex >= maxIndex}
             className={`min-w-[40px] min-h-[40px] rounded-lg border flex items-center justify-center transition-colors ${
               currentIndex >= maxIndex
-                ? 'border-[#9CBBFC]/20 text-[#9CBBFC]/40 cursor-not-allowed'
-                : 'border-[#9CBBFC]/35 text-[#D8EFF7] bg-[#352E82] hover:bg-[#F9CD6A] hover:text-[#352E82] hover:border-[#F9CD6A] cursor-pointer'
+                ? 'border-slate-700 text-slate-500 cursor-not-allowed'
+                : 'border-slate-600 text-slate-100 bg-[#1E293B] hover:bg-[#FCC302] hover:text-[#0F172A] hover:border-[#FCC302] cursor-pointer'
             }`}
             aria-label="Next reels"
           >
@@ -143,7 +143,7 @@ export function FacebookReelsSlider() {
       </div>
 
       <div
-        className="overflow-hidden relative rounded-2xl border border-[#9CBBFC]/25 bg-[#352E82] p-4 sm:p-5"
+        className="overflow-hidden relative rounded-2xl border border-slate-700/80 bg-[#1E293B] p-4 sm:p-5"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -160,16 +160,16 @@ export function FacebookReelsSlider() {
             {reels.map((reel) => (
               <div
                 key={reel.id}
-                className="relative flex flex-col bg-[#4840A3] rounded-xl overflow-hidden border border-[#9CBBFC]/25"
+                className="relative flex flex-col bg-[#0F172A] rounded-xl overflow-hidden border border-slate-700/80"
                 style={{
                   width: `calc(${100 / Math.max(reels.length, 1)}% - ${(16 * (visibleSlides - 1)) / visibleSlides}px)`,
                 }}
               >
-                <div className="bg-[#2A246A] px-4 py-2.5 border-b border-[#9CBBFC]/20 flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#D8EFF7] truncate">{reel.title}</span>
+                <div className="bg-[#090D16] px-4 py-2.5 border-b border-slate-800 flex items-center justify-between text-xs">
+                  <span className="font-medium text-slate-100 truncate">{reel.title}</span>
                 </div>
 
-                <div className="relative aspect-[9/16] w-full bg-[#241E5C] overflow-hidden flex items-center justify-center">
+                <div className="relative aspect-[9/16] w-full bg-[#090D16] overflow-hidden flex items-center justify-center">
                   <iframe
                     src={`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(reel.facebookUrl)}&show_text=false&width=280`}
                     title={reel.title}
@@ -180,12 +180,12 @@ export function FacebookReelsSlider() {
                   />
                 </div>
 
-                <div className="p-3 bg-[#2A246A] border-t border-[#9CBBFC]/20">
+                <div className="p-3 bg-[#090D16] border-t border-slate-800">
                   <a
                     href={reel.facebookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full min-h-[40px] bg-[#4840A3] hover:bg-[#F9CD6A] hover:text-[#352E82] text-[#D8EFF7] border border-[#9CBBFC]/30 font-semibold text-xs py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-1.5"
+                    className="w-full min-h-[40px] bg-[#1E293B] hover:bg-[#FCC302] hover:text-[#0F172A] text-slate-100 border border-slate-700 font-semibold text-xs py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-1.5"
                   >
                     <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                     <span>Watch on Facebook</span>
@@ -197,9 +197,9 @@ export function FacebookReelsSlider() {
         </div>
       </div>
 
-      <div className="bg-[#352E82] border border-[#9CBBFC]/25 rounded-xl p-3.5 flex items-start gap-2.5 max-w-2xl">
-        <HelpCircle className="w-4 h-4 text-[#F9CD6A] shrink-0 mt-0.5" />
-        <p className="text-xs text-[#D8EFF7]/85 leading-relaxed">
+      <div className="bg-[#1E293B] border border-slate-700/80 rounded-xl p-3.5 flex items-start gap-2.5 max-w-2xl">
+        <HelpCircle className="w-4 h-4 text-[#FCC302] shrink-0 mt-0.5" />
+        <p className="text-xs text-slate-300 leading-relaxed">
           If your browser blocks embedded Facebook video previews, click <strong className="text-white">Watch on Facebook</strong> beneath any clip to open the reel directly.
         </p>
       </div>

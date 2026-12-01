@@ -395,15 +395,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
     <MotionConfig reducedMotion="user">
     <div
       id="landing-container"
-      className="relative min-h-screen bg-[#D8EFF7] text-[#4840A3] font-sans flex flex-col selection:bg-[#4840A3] selection:text-white overflow-x-hidden"
+      className="relative min-h-screen bg-[#F6F8FB] text-[#0F172A] font-sans flex flex-col selection:bg-[#0F172A] selection:text-white overflow-x-hidden"
     >
       <BrandWaves variant="backdrop" />
 
       {/* 1. EDITORIAL TOP NAVBAR */}
-      <header className="sticky top-0 z-40 bg-[#F4FAFE]/95 backdrop-blur-md border-b border-[#9CBBFC]/50">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
         {customerView === 'home' && (
           <motion.div
-            className="h-[3px] bg-[#4840A3] origin-left"
+            className="h-[3px] jkm-spectrum-bar origin-left"
             style={{ scaleX }}
           />
         )}
@@ -418,14 +418,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
             <img
               src="/logo.png"
               alt="JKM Prime Digital Prints Logo"
-              className="w-10 h-10 object-contain rounded-lg bg-white p-1 border border-[#9CBBFC]/60 shrink-0"
+              className="w-10 h-10 object-contain rounded-lg bg-white p-1 border border-slate-200 shrink-0"
               referrerPolicy="no-referrer"
             />
             <div className="leading-tight">
-              <span className="font-display font-extrabold text-sm sm:text-base text-[#4840A3] tracking-tight block whitespace-nowrap">
+              <span className="font-display font-extrabold text-sm sm:text-base text-[#0F172A] tracking-tight block whitespace-nowrap">
                 JKM Prime
               </span>
-              <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#4840A3]/75 font-semibold block whitespace-nowrap">
+              <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#0284C7] font-semibold block whitespace-nowrap">
                 Digital Prints
               </span>
             </div>
@@ -441,7 +441,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                 key={item.id}
                 type="button"
                 onClick={() => handleNavClick(item.id)}
-                className="text-sm font-semibold text-[#4840A3]/80 hover:text-[#352E82] transition-colors cursor-pointer whitespace-nowrap py-2"
+                className="text-sm font-semibold text-slate-600 hover:text-[#0284C7] transition-colors cursor-pointer whitespace-nowrap py-2"
               >
                 {item.label}
               </button>
@@ -453,10 +453,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
             <button
               type="button"
               onClick={() => handleNavClick('', 'dashboard')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer min-h-[40px] whitespace-nowrap ${
+              className={`hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer min-h-[40px] whitespace-nowrap ${
                 customerView === 'dashboard'
-                  ? 'bg-[#F9CD6A] text-[#352E82]'
-                  : 'bg-[#4840A3] hover:bg-[#352E82] text-white'
+                  ? 'bg-[#FCC302] text-[#0F172A]'
+                  : 'bg-[#0F172A] hover:bg-[#1E293B] text-white'
               }`}
               title="Access Customer Portal"
             >
@@ -467,7 +467,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-[#4840A3] hover:bg-[#9CBBFC]/25 border border-[#9CBBFC]/50 transition-colors cursor-pointer"
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-[#0F172A] hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer shrink-0"
               aria-label="Toggle navigation menu"
               aria-expanded={isMobileMenuOpen}
             >
@@ -490,7 +490,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="lg:hidden fixed inset-0 top-16 bg-[#352E82]/40 z-30"
+              className="lg:hidden fixed inset-0 top-16 bg-[#0F172A]/40 z-30"
               aria-hidden="true"
             />
             <motion.div
@@ -498,7 +498,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.16 }}
-              className="lg:hidden fixed top-16 left-0 right-0 bg-[#F4FAFE] border-b border-[#9CBBFC]/50 shadow-xl z-40 p-4 max-h-[calc(100vh-4rem)] overflow-y-auto"
+              className="lg:hidden fixed top-16 left-0 right-0 bg-white border-b border-slate-200 shadow-xl z-40 p-4 max-h-[calc(100vh-4rem)] overflow-y-auto"
             >
               <div className="space-y-1">
                 {navLinks.map((item) => {
@@ -508,20 +508,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                       key={item.id}
                       type="button"
                       onClick={() => handleNavClick(item.id)}
-                      className="w-full flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-xl text-sm font-semibold text-[#4840A3] hover:bg-[#D8EFF7] transition-colors text-left cursor-pointer"
+                      className="w-full flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-xl text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition-colors text-left cursor-pointer"
                     >
-                      <Icon className="w-4 h-4 text-[#4840A3] shrink-0" />
+                      <Icon className="w-4 h-4 text-[#0284C7] shrink-0" />
                       <span>{item.label}</span>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="pt-3 mt-3 border-t border-[#9CBBFC]/40">
+              <div className="pt-3 mt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => handleNavClick('', 'dashboard')}
-                  className="w-full flex items-center justify-center gap-2 py-3 px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-[#F9CD6A] text-[#352E82] hover:bg-[#F2BF4E] transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 py-3 px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-[#FCC302] text-[#0F172A] hover:bg-[#EAB308] transition-colors cursor-pointer"
                 >
                   <User className="w-4 h-4" />
                   <span>Customer Portal</span>
@@ -560,12 +560,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
         ) : (
           <>
             {/* BULK ORDER ANNOUNCEMENT BAR BELOW NAVBAR */}
-            <div className="relative z-20 bg-[#4840A3] text-white border-b border-[#352E82]">
+            <div className="relative z-20 bg-[#0F172A] text-white border-b border-slate-800">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-2 text-center sm:text-left">
                 <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-medium">
-                  <Package className="w-4 h-4 text-[#F9CD6A] shrink-0" />
+                  <Package className="w-4 h-4 text-[#FCC302] shrink-0" />
                   <span>
-                    <strong className="font-bold text-[#F9CD6A]">
+                    <strong className="font-bold text-[#FCC302]">
                       We accept bulk orders
                     </strong>{' '}
                     for company giveaways, shirt uniforms for businesses, corporate kits, event souvenirs, etc.
@@ -574,7 +574,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                 <button
                   type="button"
                   onClick={() => handleNavClick('contact')}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#F9CD6A] hover:text-white underline underline-offset-4 transition-colors cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#38D4FC] hover:text-white underline underline-offset-4 transition-colors cursor-pointer shrink-0"
                 >
                   <span>Inquire for Bulk Quotes</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -585,7 +585,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
             {/* 2. HERO SECTION */}
             <section
               id="hero"
-              className="relative bg-[#D8EFF7] pt-10 pb-14 sm:pt-14 sm:pb-16 overflow-hidden"
+              className="relative bg-[#F6F8FB] pt-10 pb-14 sm:pt-14 sm:pb-16 overflow-hidden"
             >
               <BrandWaves variant="hero" />
               <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -595,17 +595,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, ease: 'easeOut' }}
-                    className="lg:col-span-6 bg-white/95 backdrop-blur-xs border border-[#9CBBFC]/50 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6"
+                    className="lg:col-span-6 bg-white/95 backdrop-blur-xs border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6"
                   >
-                    <p className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-[#4840A3] bg-[#D8EFF7] px-3 py-1 rounded-md font-semibold">
+                    <p className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-[#0284C7] bg-[#E0F2FE] px-3 py-1 rounded-md font-semibold">
                       South Signal Village, Taguig · Digital Print Studio
                     </p>
 
-                    <h1 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-[#4840A3] tracking-tight leading-[1.12]">
+                    <h1 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-[#0F172A] tracking-tight leading-[1.12]">
                       Custom Prints Crafted for Everyday Brands &amp; Milestones.
                     </h1>
 
-                    <p className="text-[#4840A3]/80 text-base sm:text-lg leading-relaxed max-w-xl">
+                    <p className="text-slate-600 text-base sm:text-lg leading-relaxed max-w-xl">
                       From single-piece DTF apparel, sublimated ceramic mugs, and customized umbrellas to wirebound notebooks, Sintra displays, and rush document prints — proofed digitally and produced with genuine Epson and Canon inks.
                     </p>
 
@@ -614,7 +614,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                       <button
                         type="button"
                         onClick={() => handleNavClick('services')}
-                        className="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[46px] rounded-xl bg-[#4840A3] hover:bg-[#352E82] text-white font-semibold text-sm transition-colors cursor-pointer shadow-xs"
+                        className="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[46px] rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white font-semibold text-sm transition-colors cursor-pointer shadow-xs"
                       >
                         <span>Explore Our Services</span>
                         <ChevronRight className="w-4 h-4" />
@@ -623,28 +623,28 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                       <button
                         type="button"
                         onClick={() => handleNavClick('contact')}
-                        className="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[46px] rounded-xl bg-[#F9CD6A] hover:bg-[#F2BF4E] text-[#352E82] font-bold text-sm transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[46px] rounded-xl bg-[#FCC302] hover:bg-[#EAB308] text-[#0F172A] font-bold text-sm transition-colors cursor-pointer"
                       >
                         <span>Contact Us</span>
                       </button>
                     </div>
 
                     {/* Concise studio highlights */}
-                    <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 pt-3 border-t border-[#9CBBFC]/40 text-xs sm:text-sm text-[#4840A3]/85 font-medium max-w-lg">
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 pt-3 border-t border-slate-200 text-xs sm:text-sm text-slate-700 font-medium max-w-lg">
                       <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[#4840A3] shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-[#0284C7] shrink-0" />
                         <span>Zero minimum &amp; bulk orders accepted</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[#4840A3] shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-[#0284C7] shrink-0" />
                         <span>Digital layout proof before print</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[#4840A3] shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-[#0284C7] shrink-0" />
                         <span>Same-day rush prints available</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[#4840A3] shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-[#0284C7] shrink-0" />
                         <span>Store pickup &amp; Metro Manila courier</span>
                       </div>
                     </div>
@@ -657,7 +657,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                     transition={{ duration: 0.45, delay: 0.08, ease: 'easeOut' }}
                     className="lg:col-span-6"
                   >
-                    <div className="bg-[#4840A3] rounded-2xl p-4 sm:p-5 text-[#D8EFF7] shadow-lg border border-[#352E82]">
+                    <div className="bg-[#0F172A] rounded-2xl p-4 sm:p-5 text-slate-200 shadow-lg border border-slate-800">
+                      <div className="h-[2px] jkm-spectrum-bar rounded-full mb-3.5" />
                       <div className="grid grid-cols-12 gap-3">
                         {/* Primary feature frame */}
                         <button
@@ -665,7 +666,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                           onClick={() =>
                             setLightboxState({ items: heroShowcaseItems, index: 0 })
                           }
-                          className="col-span-12 sm:col-span-7 relative rounded-xl overflow-hidden bg-[#352E82] aspect-[4/5] sm:aspect-auto sm:h-[320px] text-left group cursor-pointer"
+                          className="col-span-12 sm:col-span-7 relative rounded-xl overflow-hidden bg-[#1E293B] aspect-[4/5] sm:aspect-auto sm:h-[320px] text-left group cursor-pointer"
                         >
                           <img
                             src="/tshirtcover.jpg"
@@ -673,16 +674,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                             className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300"
                             referrerPolicy="no-referrer"
                           />
-                          <div className="absolute inset-x-0 bottom-0 bg-[#352E82]/92 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                          <div className="absolute inset-x-0 bottom-0 bg-[#0F172A]/92 px-3.5 py-2.5 flex items-center justify-between gap-2">
                             <div className="min-w-0">
-                              <p className="text-[11px] font-mono uppercase tracking-wider text-[#F9CD6A]">
+                              <p className="text-[11px] font-mono uppercase tracking-wider text-[#FCC302]">
                                 Custom Apparel
                               </p>
                               <p className="text-xs sm:text-sm font-semibold text-white truncate">
                                 DTF T-Shirts &amp; Uniforms
                               </p>
                             </div>
-                            <Maximize2 className="w-4 h-4 text-[#9CBBFC] shrink-0" />
+                            <Maximize2 className="w-4 h-4 text-[#38D4FC] shrink-0" />
                           </div>
                         </button>
 
@@ -693,7 +694,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                             onClick={() =>
                               setLightboxState({ items: heroShowcaseItems, index: 1 })
                             }
-                            className="relative rounded-xl overflow-hidden bg-[#352E82] h-36 sm:h-[154px] text-left group cursor-pointer"
+                            className="relative rounded-xl overflow-hidden bg-[#1E293B] h-36 sm:h-[154px] text-left group cursor-pointer"
                           >
                             <img
                               src="/mug2.jpg"
@@ -701,11 +702,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                               className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300"
                               referrerPolicy="no-referrer"
                             />
-                            <div className="absolute inset-x-0 bottom-0 bg-[#352E82]/90 px-3 py-2 flex items-center justify-between gap-2">
+                            <div className="absolute inset-x-0 bottom-0 bg-[#0F172A]/90 px-3 py-2 flex items-center justify-between gap-2">
                               <span className="text-xs font-semibold text-white truncate">
                                 Ceramic Mugs · Starts at ₱90
                               </span>
-                              <Maximize2 className="w-3.5 h-3.5 text-[#9CBBFC] shrink-0" />
+                              <Maximize2 className="w-3.5 h-3.5 text-[#38D4FC] shrink-0" />
                             </div>
                           </button>
 
@@ -714,7 +715,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                             onClick={() =>
                               setLightboxState({ items: heroShowcaseItems, index: 2 })
                             }
-                            className="relative rounded-xl overflow-hidden bg-[#352E82] h-36 sm:h-[154px] text-left group cursor-pointer"
+                            className="relative rounded-xl overflow-hidden bg-[#1E293B] h-36 sm:h-[154px] text-left group cursor-pointer"
                           >
                             <img
                               src="/Lyceum.png"
@@ -722,25 +723,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                               className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300"
                               referrerPolicy="no-referrer"
                             />
-                            <div className="absolute inset-x-0 bottom-0 bg-[#352E82]/90 px-3 py-2 flex items-center justify-between gap-2">
+                            <div className="absolute inset-x-0 bottom-0 bg-[#0F172A]/90 px-3 py-2 flex items-center justify-between gap-2">
                               <span className="text-xs font-semibold text-white truncate">
                                 Notebooks · Starts at ₱79
                               </span>
-                              <Maximize2 className="w-3.5 h-3.5 text-[#9CBBFC] shrink-0" />
+                              <Maximize2 className="w-3.5 h-3.5 text-[#38D4FC] shrink-0" />
                             </div>
                           </button>
                         </div>
                       </div>
 
                       {/* Studio bar */}
-                      <div className="mt-4 pt-3 border-t border-[#9CBBFC]/25 flex flex-wrap items-center justify-between gap-3 text-xs text-[#D8EFF7]">
-                        <span className="font-mono text-[#9CBBFC]">
+                      <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300">
+                        <span className="font-mono text-[#38D4FC]">
                           Click any preview to inspect full resolution
                         </span>
                         <button
                           type="button"
                           onClick={() => handleNavClick('gallery')}
-                          className="font-semibold text-[#F9CD6A] hover:text-white inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          className="font-semibold text-[#FCC302] hover:text-white inline-flex items-center gap-1 cursor-pointer transition-colors"
                         >
                           <span>Browse Studio Samples</span>
                           <ChevronRight className="w-3.5 h-3.5" />
@@ -757,7 +758,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
             {/* 3. CURATED SERVICES & STARTING PRICES */}
             <section
               id="services"
-              className="relative z-10 py-16 sm:py-20 bg-[#F4FAFE] border-b border-[#9CBBFC]/40 scroll-mt-16"
+              className="relative z-10 py-16 sm:py-20 bg-white border-b border-slate-200 scroll-mt-16"
             >
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <motion.div
@@ -765,16 +766,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.12 }}
                   transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className="bg-white border border-[#9CBBFC]/50 rounded-3xl p-6 sm:p-8 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6 shadow-xs"
+                  className="bg-[#F8FAFC] border border-slate-200 rounded-3xl p-6 sm:p-8 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6 shadow-xs"
                 >
                   <div className="max-w-2xl">
-                    <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#4840A3] font-semibold mb-1">
+                    <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#0284C7] font-semibold mb-1">
                       Services &amp; Starting Rates
                     </p>
-                    <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#4840A3] tracking-tight">
+                    <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-tight">
                       Custom Printing Services
                     </h2>
-                    <p className="text-sm text-[#4840A3]/75 mt-1.5">
+                    <p className="text-sm text-slate-600 mt-1.5">
                       Explore our core printing lines—shirts, mugs, bags, notebooks, Sintra displays, souvenirs, IDs, documents, etc.—with starting rates. Message us for custom sizes or bulk quotes.
                     </p>
                   </div>
@@ -782,9 +783,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                   <button
                     type="button"
                     onClick={() => handleNavClick('contact')}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] rounded-xl bg-[#4840A3] hover:bg-[#352E82] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0"
                   >
-                    <MessageCircle className="w-4 h-4 text-[#F9CD6A]" />
+                    <MessageCircle className="w-4 h-4 text-[#FCC302]" />
                     <span>Inquire for Quotes</span>
                   </button>
                 </motion.div>
@@ -806,8 +807,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                         onClick={() => setSelectedProductCategory(cat)}
                         className={`px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-semibold transition-colors cursor-pointer border ${
                           isSelected
-                            ? 'bg-[#4840A3] text-white border-[#4840A3]'
-                            : 'bg-white text-[#4840A3] border-[#9CBBFC]/60 hover:bg-[#D8EFF7]'
+                            ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                            : 'bg-white text-[#0F172A] border-slate-200 hover:bg-[#E0F2FE]'
                         }`}
                       >
                         {cat}
@@ -830,7 +831,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                         ease: [0.22, 1, 0.36, 1]
                       }}
                       whileHover={{ y: -3 }}
-                      className="bg-white border border-[#9CBBFC]/50 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#4840A3]/50 transition-colors group shadow-xs"
+                      className="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#0284C7]/60 transition-colors group shadow-xs"
                     >
                       <div>
                         <button
@@ -838,7 +839,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                           onClick={() =>
                             setLightboxState({ items: productLightboxItems, index })
                           }
-                          className="w-full aspect-[4/3] bg-[#F4FAFE] overflow-hidden relative block cursor-pointer border-b border-[#9CBBFC]/35"
+                          className="w-full aspect-[4/3] bg-[#F8FAFC] overflow-hidden relative block cursor-pointer border-b border-slate-200"
                           aria-label={`Preview ${service.name}`}
                         >
                           <img
@@ -852,30 +853,30 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                         </button>
 
                         <div className="p-4 space-y-1.5">
-                          <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#4840A3]/70">
+                          <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500">
                             <span className="uppercase tracking-wider truncate">
                               {service.category}
                             </span>
-                            <span className="font-bold text-[#4840A3] tabular-nums shrink-0">
+                            <span className="font-bold text-[#0284C7] tabular-nums shrink-0">
                               Price starts at ₱{service.startsAt.toLocaleString()}
                             </span>
                           </div>
-                          <h3 className="font-display font-bold text-[#4840A3] text-sm sm:text-base leading-snug">
+                          <h3 className="font-display font-bold text-[#0F172A] text-sm sm:text-base leading-snug">
                             {service.name}
                           </h3>
-                          <p className="text-[#4840A3]/75 text-xs leading-relaxed">
+                          <p className="text-slate-600 text-xs leading-relaxed">
                             {service.description}
                           </p>
                         </div>
                       </div>
 
-                      <div className="px-4 py-3 border-t border-[#9CBBFC]/35 bg-[#F4FAFE]">
+                      <div className="px-4 py-3 border-t border-slate-200 bg-[#F8FAFC]">
                         <button
                           type="button"
                           onClick={() =>
                             setLightboxState({ items: productLightboxItems, index })
                           }
-                          className="w-full py-2 px-3 min-h-[38px] bg-[#D8EFF7] hover:bg-[#F9CD6A] text-[#352E82] rounded-lg inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer"
+                          className="w-full py-2 px-3 min-h-[38px] bg-[#E0F2FE] hover:bg-[#FCC302] text-[#0F172A] rounded-lg inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer"
                           title="Preview full image"
                           aria-label={`Preview full image for ${service.name}`}
                         >
@@ -892,7 +893,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
             {/* 4. ORGANIZED PRODUCT GALLERY + COLOR CALIBRATION */}
             <section
               id="gallery"
-              className="relative z-10 py-16 sm:py-20 bg-[#D8EFF7] border-b border-[#9CBBFC]/45 scroll-mt-16"
+              className="relative z-10 py-16 sm:py-20 bg-[#F6F8FB] border-b border-slate-200 scroll-mt-16"
             >
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <motion.div
@@ -903,13 +904,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                   className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8"
                 >
                   <div className="max-w-2xl">
-                    <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#4840A3] font-semibold mb-1">
+                    <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#0284C7] font-semibold mb-1">
                       Product Gallery
                     </p>
-                    <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#4840A3] tracking-tight">
+                    <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-tight">
                       Print Samples &amp; Studio Gallery
                     </h2>
-                    <p className="text-sm text-[#4840A3]/75 mt-1.5">
+                    <p className="text-sm text-slate-600 mt-1.5">
                       Every portrait, square, and landscape sample is displayed uncropped. Click any photo to inspect full resolution with Next/Previous navigation.
                     </p>
                   </div>
@@ -932,8 +933,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                         onClick={() => setSelectedGalleryCategory(cat)}
                         className={`px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-semibold transition-colors cursor-pointer border ${
                           isSelected
-                            ? 'bg-[#4840A3] text-white border-[#4840A3]'
-                            : 'bg-white text-[#4840A3] border-[#9CBBFC]/60 hover:bg-[#F4FAFE]'
+                            ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                            : 'bg-white text-[#0F172A] border-slate-200 hover:bg-[#E0F2FE]'
                         }`}
                       >
                         {cat}
@@ -956,7 +957,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                         ease: [0.22, 1, 0.36, 1]
                       }}
                       whileHover={{ y: -3 }}
-                      className="bg-white border border-[#9CBBFC]/50 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#4840A3]/50 transition-colors group shadow-xs"
+                      className="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#0284C7]/60 transition-colors group shadow-xs"
                     >
                       <div>
                         <button
@@ -964,7 +965,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                           onClick={() =>
                             setLightboxState({ items: galleryLightboxItems, index: idx })
                           }
-                          className="w-full h-64 bg-[#F4FAFE] flex items-center justify-center p-3 overflow-hidden border-b border-[#9CBBFC]/35 cursor-pointer relative"
+                          className="w-full h-64 bg-[#F8FAFC] flex items-center justify-center p-3 overflow-hidden border-b border-slate-200 cursor-pointer relative"
                           aria-label={`Open ${item.title} in image viewer`}
                         >
                           <img
@@ -977,25 +978,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                         </button>
 
                         <div className="p-4 space-y-1">
-                          <p className="text-[11px] font-mono uppercase tracking-wider text-[#4840A3]/65">
+                          <p className="text-[11px] font-mono uppercase tracking-wider text-[#0284C7]">
                             {item.category}
                           </p>
-                          <h3 className="font-display font-bold text-sm text-[#4840A3] leading-snug">
+                          <h3 className="font-display font-bold text-sm text-[#0F172A] leading-snug">
                             {item.title}
                           </h3>
-                          <p className="text-xs text-[#4840A3]/75 leading-relaxed line-clamp-2">
+                          <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
                             {item.description}
                           </p>
                         </div>
                       </div>
 
-                      <div className="px-4 py-3 border-t border-[#9CBBFC]/35 bg-[#F4FAFE]">
+                      <div className="px-4 py-3 border-t border-slate-200 bg-[#F8FAFC]">
                         <button
                           type="button"
                           onClick={() =>
                             setLightboxState({ items: galleryLightboxItems, index: idx })
                           }
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4840A3] hover:text-[#352E82] py-1.5 cursor-pointer transition-colors"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A] hover:text-[#0284C7] py-1.5 cursor-pointer transition-colors"
                         >
                           <Maximize2 className="w-3.5 h-3.5" />
                           <span>View Larger</span>
@@ -1011,16 +1012,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.12 }}
                   transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                  className="mt-12 bg-white border border-[#9CBBFC]/55 rounded-2xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-xs"
+                  className="mt-12 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-xs"
                 >
                   <div className="lg:col-span-5 space-y-3">
-                    <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#4840A3] bg-[#D8EFF7] inline-block px-2.5 py-1 rounded-md font-semibold">
+                    <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#0284C7] bg-[#E0F2FE] inline-block px-2.5 py-1 rounded-md font-semibold">
                       Print Color Calibration
                     </p>
-                    <h3 className="font-display font-bold text-xl sm:text-2xl text-[#4840A3]">
+                    <h3 className="font-display font-bold text-xl sm:text-2xl text-[#0F172A]">
                       Compare Final Sublimation Output vs. Draft File
                     </h3>
-                    <p className="text-sm text-[#4840A3]/75 leading-relaxed">
+                    <p className="text-sm text-slate-600 leading-relaxed">
                       Drag the divider handle left or right to inspect how calibrated ICC color profiles and controlled heat-press dwell time preserve crisp contrast and vibrant tones.
                     </p>
                   </div>
@@ -1034,7 +1035,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
             {/* 5. REAL COMPLETED PORTFOLIO PROJECTS */}
             <section
               id="portfolio"
-              className="relative z-10 py-16 sm:py-20 bg-[#F4FAFE] border-b border-[#9CBBFC]/45 scroll-mt-16"
+              className="relative z-10 py-16 sm:py-20 bg-white border-b border-slate-200 scroll-mt-16"
             >
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <motion.div
@@ -1042,16 +1043,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.12 }}
                   transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className="bg-white border border-[#9CBBFC]/50 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 shadow-xs"
+                  className="bg-[#F8FAFC] border border-slate-200 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 shadow-xs"
                 >
                   <div>
-                    <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#4840A3] font-semibold mb-1">
+                    <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#0284C7] font-semibold mb-1">
                       Completed Projects
                     </p>
-                    <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#4840A3] tracking-tight">
+                    <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-tight">
                       Selected Client Portfolio
                     </h2>
-                    <p className="text-[#4840A3]/75 text-sm mt-1 max-w-xl">
+                    <p className="text-slate-600 text-sm mt-1 max-w-xl">
                       Actual production batches completed by JKM Prime Digital Prints for schools, clinics, businesses, and corporate teams.
                     </p>
                   </div>
@@ -1064,8 +1065,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                         onClick={() => setActivePortfolioCategory(cat)}
                         className={`px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-semibold transition-colors cursor-pointer border ${
                           activePortfolioCategory === cat
-                            ? 'bg-[#4840A3] text-white border-[#4840A3]'
-                            : 'bg-[#F4FAFE] text-[#4840A3] border-[#9CBBFC]/60 hover:bg-[#D8EFF7]'
+                            ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                            : 'bg-white text-[#0F172A] border-slate-200 hover:bg-[#E0F2FE]'
                         }`}
                       >
                         {cat}
@@ -1087,7 +1088,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                         ease: [0.22, 1, 0.36, 1]
                       }}
                       whileHover={{ y: -3 }}
-                      className="bg-white border border-[#9CBBFC]/50 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#4840A3]/50 transition-colors group shadow-xs"
+                      className="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#0284C7]/60 transition-colors group shadow-xs"
                     >
                       <div>
                         <button
@@ -1095,7 +1096,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                           onClick={() =>
                             setLightboxState({ items: portfolioLightboxItems, index: idx })
                           }
-                          className="w-full h-60 bg-[#F4FAFE] flex items-center justify-center p-3 overflow-hidden border-b border-[#9CBBFC]/35 cursor-pointer"
+                          className="w-full h-60 bg-[#F8FAFC] flex items-center justify-center p-3 overflow-hidden border-b border-slate-200 cursor-pointer"
                           aria-label={`Preview ${item.title}`}
                         >
                           <img
@@ -1108,25 +1109,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                         </button>
 
                         <div className="p-5 space-y-2">
-                          <p className="text-[11px] font-mono uppercase tracking-wider text-[#4840A3]/70 font-semibold">
+                          <p className="text-[11px] font-mono uppercase tracking-wider text-[#0284C7] font-semibold">
                             {item.category}
                           </p>
-                          <h3 className="font-display font-bold text-[#4840A3] text-base leading-snug">
+                          <h3 className="font-display font-bold text-[#0F172A] text-base leading-snug">
                             {item.title}
                           </h3>
-                          <p className="text-[#4840A3]/75 text-xs sm:text-sm leading-relaxed">
+                          <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
                             {item.description}
                           </p>
                         </div>
                       </div>
 
-                      <div className="px-5 py-3.5 border-t border-[#9CBBFC]/35 bg-[#F4FAFE]">
+                      <div className="px-5 py-3.5 border-t border-slate-200 bg-[#F8FAFC]">
                         <button
                           type="button"
                           onClick={() =>
                             setLightboxState({ items: portfolioLightboxItems, index: idx })
                           }
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4840A3] hover:text-[#352E82] cursor-pointer transition-colors py-1"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A] hover:text-[#0284C7] cursor-pointer transition-colors py-1"
                         >
                           <Maximize2 className="w-3.5 h-3.5" />
                           <span>Inspect Project</span>
@@ -1141,7 +1142,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
             {/* 6. ABOUT US & WORKSHOP REELS */}
             <section
               id="about"
-              className="relative z-10 py-16 sm:py-20 bg-[#D8EFF7] border-b border-[#9CBBFC]/45 scroll-mt-16"
+              className="relative z-10 py-16 sm:py-20 bg-[#F6F8FB] border-b border-slate-200 scroll-mt-16"
             >
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
                 <motion.div
@@ -1149,15 +1150,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.12 }}
                   transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className="bg-white border border-[#9CBBFC]/55 rounded-3xl p-6 sm:p-10 shadow-xs space-y-4"
+                  className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-xs space-y-4"
                 >
-                  <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#4840A3] font-semibold">
+                  <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#0284C7] font-semibold">
                     About Us
                   </p>
-                  <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#4840A3] tracking-tight">
+                  <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-tight">
                     A Hands-On Small Printing Studio Built in South Signal, Taguig
                   </h2>
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 text-sm sm:text-base text-[#4840A3]/80 leading-relaxed">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 text-sm sm:text-base text-slate-600 leading-relaxed">
                     <p>{BUSINESS_INFO.description}</p>
                     <p>
                       Operating directly from our workshop along GHQ Road, South Signal Village, we run calibrated Epson and Canon print systems, heat presses, loopwire binding equipment, and laminators in-house. Every custom mug, shirt, umbrella, ID photo sheet, or corporate notebook batch is personally checked for color accuracy and clean finishing before pickup or courier dispatch.
@@ -1171,16 +1172,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.12 }}
                   transition={{ duration: 0.48, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-                  className="bg-[#4840A3] text-[#D8EFF7] rounded-3xl p-6 sm:p-10 border border-[#352E82] shadow-lg space-y-6"
+                  className="bg-[#0F172A] text-slate-200 rounded-3xl p-6 sm:p-10 border border-slate-800 shadow-lg space-y-6"
                 >
                   <div className="max-w-2xl space-y-2">
-                    <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#F9CD6A] font-semibold">
+                    <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#FCC302] font-semibold">
                       Workshop In Action
                     </p>
                     <h3 className="font-display font-bold text-2xl sm:text-3xl text-white tracking-tight">
                       Inside Our Production Bench
                     </h3>
-                    <p className="text-[#D8EFF7]/80 text-sm sm:text-base">
+                    <p className="text-slate-300 text-sm sm:text-base">
                       Real mug pressing, wirebound notebook assembly, and DTF garment curing from our Facebook Reels feed.
                     </p>
                   </div>
@@ -1193,7 +1194,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
             {/* 7. LIVE ORDER TRACKING */}
             <section
               id="tracking"
-              className="relative z-10 py-16 sm:py-20 bg-[#F4FAFE] border-b border-[#9CBBFC]/45 scroll-mt-16"
+              className="relative z-10 py-16 sm:py-20 bg-white border-b border-slate-200 scroll-mt-16"
             >
               <motion.div
                 initial={{ opacity: 0, y: 22 }}
@@ -1202,16 +1203,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
               >
-                <div className="bg-white border border-[#9CBBFC]/55 rounded-3xl p-6 sm:p-8 max-w-2xl mb-8 space-y-1.5 shadow-xs">
-                  <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#4840A3] font-semibold">
+                <div className="bg-[#F8FAFC] border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-2xl mb-8 space-y-1.5 shadow-xs">
+                  <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#0284C7] font-semibold">
                     Order Tracking Desk
                   </p>
-                  <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#4840A3] tracking-tight">
+                  <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-tight">
                     Check Your Live Print Status
                   </h2>
-                  <p className="text-[#4840A3]/75 text-sm">
+                  <p className="text-slate-600 text-sm">
                     Enter your tracking number (e.g.{' '}
-                    <span className="font-mono font-semibold text-[#4840A3]">
+                    <span className="font-mono font-semibold text-[#0F172A]">
                       JKM-20260715-001
                     </span>
                     ) or customer name to view milestones, download attached files, or settle any remaining balance.
@@ -1225,7 +1226,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
             {/* 8. FREQUENTLY ASKED QUESTIONS */}
             <section
               id="faq"
-              className="py-16 sm:py-20 bg-[#D8EFF7] border-b border-[#9CBBFC]/45 scroll-mt-16"
+              className="py-16 sm:py-20 bg-[#F6F8FB] border-b border-slate-200 scroll-mt-16"
             >
               <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                 <motion.div
@@ -1235,13 +1236,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                   transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                   className="text-center max-w-2xl mx-auto mb-10 space-y-2"
                 >
-                  <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#4840A3] font-semibold">
+                  <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#0284C7] font-semibold">
                     Information &amp; Policies
                   </p>
-                  <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#4840A3] tracking-tight">
+                  <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-tight">
                     Frequently Asked Questions
                   </h2>
-                  <p className="text-[#4840A3]/75 text-sm">
+                  <p className="text-slate-600 text-sm">
                     File formats, rush print availability, down payments, and delivery guidelines.
                   </p>
                 </motion.div>
@@ -1260,18 +1261,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                           delay: Math.min(idx * 0.03, 0.2),
                           ease: 'easeOut'
                         }}
-                        className="bg-white border border-[#9CBBFC]/55 rounded-xl overflow-hidden"
+                        className="bg-white border border-slate-200 rounded-xl overflow-hidden"
                       >
                         <button
                           type="button"
                           onClick={() => setOpenFAQId(isOpen ? null : faq.id)}
-                          className="w-full flex items-center justify-between p-4 sm:p-5 text-left font-semibold text-[#4840A3] hover:text-[#352E82] transition-colors cursor-pointer"
+                          className="w-full flex items-center justify-between p-4 sm:p-5 text-left font-semibold text-[#0F172A] hover:text-[#0284C7] transition-colors cursor-pointer"
                           aria-expanded={isOpen}
                         >
                           <span className="text-sm sm:text-base pr-4">{faq.question}</span>
-                          <span className="p-1.5 rounded-lg bg-[#D8EFF7] text-[#4840A3] shrink-0">
+                          <span className="p-1.5 rounded-lg bg-[#E0F2FE] text-[#0284C7] shrink-0">
                             {isOpen ? (
-                              <ChevronUp className="w-4 h-4 text-[#4840A3]" />
+                              <ChevronUp className="w-4 h-4 text-[#0284C7]" />
                             ) : (
                               <ChevronDown className="w-4 h-4" />
                             )}
@@ -1286,7 +1287,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                               exit={{ height: 0, opacity: 0 }}
                               transition={{ duration: 0.16 }}
                             >
-                              <div className="px-4 sm:px-5 pb-5 text-[#4840A3]/80 text-xs sm:text-sm leading-relaxed border-t border-[#9CBBFC]/35 pt-3">
+                              <div className="px-4 sm:px-5 pb-5 text-slate-600 text-xs sm:text-sm leading-relaxed border-t border-slate-200 pt-3">
                                 {faq.answer}
                               </div>
                             </motion.div>
@@ -1302,7 +1303,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
             {/* 9. CONTACT & LOCATION CTA SECTION */}
             <section
               id="contact"
-              className="relative z-10 py-16 sm:py-20 bg-[#F4FAFE] scroll-mt-16"
+              className="relative z-10 py-16 sm:py-20 bg-white scroll-mt-16"
             >
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <motion.div
@@ -1315,13 +1316,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                   {/* Left: Working Contact Cards + Google Map */}
                   <div className="lg:col-span-7 space-y-6">
                     <div>
-                      <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#4840A3] font-semibold mb-1">
+                      <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#0284C7] font-semibold mb-1">
                         Get In Touch
                       </p>
-                      <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#4840A3] tracking-tight">
+                      <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-tight">
                         Visit or Message JKM Prime Digital Prints
                       </h2>
-                      <p className="text-[#4840A3]/75 text-sm mt-1.5">
+                      <p className="text-slate-600 text-sm mt-1.5">
                         Reach us directly for rush prints, layout questions, or bulk quotes.
                       </p>
                     </div>
@@ -1332,29 +1333,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                         href="https://maps.google.com/?q=GHQ+Road+South+Signal+Village+Taguig+City"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-4 bg-white border border-[#9CBBFC]/55 hover:border-[#4840A3] rounded-2xl space-y-1.5 transition-colors block"
+                        className="p-4 bg-[#F8FAFC] border border-slate-200 hover:border-[#0284C7] rounded-2xl space-y-1.5 transition-colors block"
                       >
-                        <div className="w-9 h-9 rounded-lg bg-[#D8EFF7] text-[#4840A3] flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-lg bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center">
                           <MapPin className="w-4 h-4" />
                         </div>
-                        <h4 className="font-bold text-[#4840A3] text-xs uppercase font-mono">
+                        <h4 className="font-bold text-[#0F172A] text-xs uppercase font-mono">
                           Studio Address
                         </h4>
-                        <p className="text-[#4840A3]/80 text-xs leading-relaxed">
+                        <p className="text-slate-600 text-xs leading-relaxed">
                           {BUSINESS_INFO.address}
                         </p>
                       </a>
 
                       {/* Phone */}
-                      <div className="p-4 bg-white border border-[#9CBBFC]/55 rounded-2xl space-y-1.5">
+                      <div className="p-4 bg-[#F8FAFC] border border-slate-200 rounded-2xl space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <div className="w-9 h-9 rounded-lg bg-[#D8EFF7] text-[#4840A3] flex items-center justify-center">
+                          <div className="w-9 h-9 rounded-lg bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center">
                             <Phone className="w-4 h-4" />
                           </div>
                           <button
                             type="button"
                             onClick={() => handleCopyContact(BUSINESS_INFO.phone, 'phone')}
-                            className="p-1.5 rounded-lg text-[#4840A3]/65 hover:text-[#4840A3] hover:bg-[#D8EFF7] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#0F172A] hover:bg-[#E0F2FE] transition-colors cursor-pointer"
                             title="Copy phone number"
                             aria-label="Copy phone number"
                           >
@@ -1365,27 +1366,27 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                             )}
                           </button>
                         </div>
-                        <h4 className="font-bold text-[#4840A3] text-xs uppercase font-mono">
+                        <h4 className="font-bold text-[#0F172A] text-xs uppercase font-mono">
                           Call / SMS
                         </h4>
                         <a
                           href={`tel:${BUSINESS_INFO.phone}`}
-                          className="text-[#4840A3] hover:underline text-sm font-mono font-bold block"
+                          className="text-[#0F172A] hover:underline text-sm font-mono font-bold block"
                         >
                           {BUSINESS_INFO.phone}
                         </a>
                       </div>
 
                       {/* Email */}
-                      <div className="p-4 bg-white border border-[#9CBBFC]/55 rounded-2xl space-y-1.5">
+                      <div className="p-4 bg-[#F8FAFC] border border-slate-200 rounded-2xl space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <div className="w-9 h-9 rounded-lg bg-[#D8EFF7] text-[#4840A3] flex items-center justify-center">
+                          <div className="w-9 h-9 rounded-lg bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center">
                             <Mail className="w-4 h-4" />
                           </div>
                           <button
                             type="button"
                             onClick={() => handleCopyContact(BUSINESS_INFO.email, 'email')}
-                            className="p-1.5 rounded-lg text-[#4840A3]/65 hover:text-[#4840A3] hover:bg-[#D8EFF7] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#0F172A] hover:bg-[#E0F2FE] transition-colors cursor-pointer"
                             title="Copy email address"
                             aria-label="Copy email address"
                           >
@@ -1396,33 +1397,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                             )}
                           </button>
                         </div>
-                        <h4 className="font-bold text-[#4840A3] text-xs uppercase font-mono">
+                        <h4 className="font-bold text-[#0F172A] text-xs uppercase font-mono">
                           Email Support
                         </h4>
                         <a
                           href={`mailto:${BUSINESS_INFO.email}?subject=Print%20Inquiry`}
-                          className="text-[#4840A3] hover:underline text-xs font-mono font-semibold block truncate"
+                          className="text-[#0F172A] hover:underline text-xs font-mono font-semibold block truncate"
                         >
                           {BUSINESS_INFO.email}
                         </a>
                       </div>
 
                       {/* Hours */}
-                      <div className="p-4 bg-white border border-[#9CBBFC]/55 rounded-2xl space-y-1.5">
-                        <div className="w-9 h-9 rounded-lg bg-[#D8EFF7] text-[#4840A3] flex items-center justify-center">
+                      <div className="p-4 bg-[#F8FAFC] border border-slate-200 rounded-2xl space-y-1.5">
+                        <div className="w-9 h-9 rounded-lg bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center">
                           <Clock className="w-4 h-4" />
                         </div>
-                        <h4 className="font-bold text-[#4840A3] text-xs uppercase font-mono">
+                        <h4 className="font-bold text-[#0F172A] text-xs uppercase font-mono">
                           Store Hours
                         </h4>
-                        <p className="text-[#4840A3]/80 text-xs leading-relaxed">
+                        <p className="text-slate-600 text-xs leading-relaxed">
                           {BUSINESS_INFO.hours}
                         </p>
                       </div>
                     </div>
 
                     {/* Google Map Embed */}
-                    <div className="border border-[#9CBBFC]/60 rounded-2xl overflow-hidden h-56 bg-white">
+                    <div className="border border-slate-200 rounded-2xl overflow-hidden h-56 bg-white">
                       <iframe
                         title="JKM Prime Digital Prints Taguig Map"
                         src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3862.2472718166564!2d121.05658607590487!3d14.502072279262593!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3397cf15c5afebdd%3A0xc31eb5c55be0cbe7!2sSouth%20Signal%2C%20Taguig%2C%20Metro%20Manila!5e0!3m2!1sen!2sph!4v1700000000000!5m2!1sen!2sph"
@@ -1438,54 +1439,54 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
 
                   {/* Right: Direct Studio Messaging */}
                   <div className="lg:col-span-5">
-                    <div className="bg-white border border-[#9CBBFC]/60 rounded-2xl p-6 sm:p-8 space-y-6 h-full flex flex-col justify-between">
+                    <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6 h-full flex flex-col justify-between">
                       <div className="space-y-4">
                         <div>
-                          <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#4840A3] font-semibold">
+                          <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#0284C7] font-semibold">
                             Direct Channels
                           </p>
-                          <h3 className="font-display font-bold text-xl sm:text-2xl text-[#4840A3] mt-1">
+                          <h3 className="font-display font-bold text-xl sm:text-2xl text-[#0F172A] mt-1">
                             Chat With Our Print Desk
                           </h3>
-                          <p className="text-xs sm:text-sm text-[#4840A3]/75 mt-1 leading-relaxed">
+                          <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
                             Send your print specifications, artwork files, or custom quote requests directly through Messenger, Email, or our Customer Portal.
                           </p>
                         </div>
 
-                        <div className="p-4 rounded-xl bg-[#F4FAFE] border border-[#9CBBFC]/45 space-y-2.5 text-xs text-[#4840A3]/85">
-                          <p className="font-semibold text-[#4840A3]">
+                        <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-2.5 text-xs text-slate-700">
+                          <p className="font-semibold text-[#0F172A]">
                             What to include when inquiring:
                           </p>
                           <ul className="space-y-1.5">
                             <li className="flex items-start gap-2">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-[#4840A3] shrink-0 mt-0.5" />
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[#0284C7] shrink-0 mt-0.5" />
                               <span>Preferred item or service (apparel, mugs, Sintra, notebooks, etc.)</span>
                             </li>
                             <li className="flex items-start gap-2">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-[#4840A3] shrink-0 mt-0.5" />
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[#0284C7] shrink-0 mt-0.5" />
                               <span>Quantity, dimensions, and target pickup or delivery date</span>
                             </li>
                             <li className="flex items-start gap-2">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-[#4840A3] shrink-0 mt-0.5" />
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[#0284C7] shrink-0 mt-0.5" />
                               <span>Design file or layout reference (PDF, PNG, JPG, DOCX)</span>
                             </li>
                           </ul>
                         </div>
                       </div>
 
-                      <div className="space-y-3 pt-4 border-t border-[#9CBBFC]/40">
+                      <div className="space-y-3 pt-4 border-t border-slate-200">
                         <a
                           href={BUSINESS_INFO.messenger}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[46px] bg-[#4840A3] hover:bg-[#352E82] text-white font-semibold text-xs sm:text-sm rounded-xl transition-colors"
+                          className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[46px] bg-[#0F172A] hover:bg-[#1E293B] text-white font-semibold text-xs sm:text-sm rounded-xl transition-colors"
                         >
-                          <MessageCircle className="w-4 h-4 text-[#F9CD6A]" />
+                          <MessageCircle className="w-4 h-4 text-[#FCC302]" />
                           <span>Message on Facebook Messenger</span>
                         </a>
                         <a
                           href={`mailto:${BUSINESS_INFO.email}?subject=Print%20Quote%20Inquiry`}
-                          className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[46px] bg-[#F9CD6A] hover:bg-[#F2BF4E] text-[#352E82] font-bold text-xs sm:text-sm rounded-xl transition-colors"
+                          className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[46px] bg-[#FCC302] hover:bg-[#EAB308] text-[#0F172A] font-bold text-xs sm:text-sm rounded-xl transition-colors"
                         >
                           <Send className="w-4 h-4" />
                           <span>Send Email Inquiry</span>
@@ -1498,9 +1499,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
             </section>
 
             {/* 10. FOOTER */}
-            <footer className="bg-[#4840A3] text-[#D8EFF7]/85 py-12">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 pb-8 border-b border-[#9CBBFC]/25">
+            <footer className="bg-[#0F172A] text-slate-300">
+              <div className="h-[3px] jkm-spectrum-bar" />
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 pb-8 border-b border-slate-800">
                   {/* Brand */}
                   <div className="space-y-3 md:col-span-2">
                     <div className="flex items-center gap-3">
@@ -1514,19 +1516,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                         <span className="font-display font-extrabold text-base text-white tracking-tight block">
                           JKM Prime Digital Prints
                         </span>
-                        <span className="text-[11px] font-mono text-[#F9CD6A]">
+                        <span className="text-[11px] font-mono text-[#FCC302]">
                           {BUSINESS_INFO.tagline}
                         </span>
                       </div>
                     </div>
-                    <p className="text-[#D8EFF7]/75 text-xs sm:text-sm leading-relaxed max-w-md">
+                    <p className="text-slate-400 text-xs sm:text-sm leading-relaxed max-w-md">
                       {BUSINESS_INFO.description}
                     </p>
                   </div>
 
                   {/* Navigation */}
                   <div className="space-y-3">
-                    <h4 className="font-bold text-xs uppercase font-mono text-[#F9CD6A] tracking-wider">
+                    <h4 className="font-bold text-xs uppercase font-mono text-[#FCC302] tracking-wider">
                       Explore
                     </h4>
                     <ul className="space-y-2 text-xs sm:text-sm">
@@ -1546,7 +1548,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
 
                   {/* Contact & Social */}
                   <div className="space-y-3">
-                    <h4 className="font-bold text-xs uppercase font-mono text-[#F9CD6A] tracking-wider">
+                    <h4 className="font-bold text-xs uppercase font-mono text-[#FCC302] tracking-wider">
                       Connect
                     </h4>
                     <div className="flex flex-col gap-2 text-xs sm:text-sm">
@@ -1557,7 +1559,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                         className="hover:text-white transition-colors inline-flex items-center gap-1.5"
                       >
                         <span>Facebook Messenger</span>
-                        <ExternalLink className="w-3.5 h-3.5 text-[#9CBBFC]" />
+                        <ExternalLink className="w-3.5 h-3.5 text-[#38D4FC]" />
                       </a>
                       <a
                         href={BUSINESS_INFO.facebook}
@@ -1566,7 +1568,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                         className="hover:text-white transition-colors inline-flex items-center gap-1.5"
                       >
                         <span>Facebook Page</span>
-                        <ExternalLink className="w-3.5 h-3.5 text-[#9CBBFC]" />
+                        <ExternalLink className="w-3.5 h-3.5 text-[#38D4FC]" />
                       </a>
                       <a
                         href={BUSINESS_INFO.instagram}
@@ -1575,7 +1577,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                         className="hover:text-white transition-colors inline-flex items-center gap-1.5"
                       >
                         <span>Instagram</span>
-                        <ExternalLink className="w-3.5 h-3.5 text-[#9CBBFC]" />
+                        <ExternalLink className="w-3.5 h-3.5 text-[#38D4FC]" />
                       </a>
                       <a
                         href={`tel:${BUSINESS_INFO.phone}`}
@@ -1593,11 +1595,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-[#D8EFF7]/70">
+                <div className="flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-slate-400">
                   <span>
                     &copy; {new Date().getFullYear()} JKM Prime Digital Prints. All rights reserved.
                   </span>
-                  <span className="font-mono text-[11px] text-[#9CBBFC]">
+                  <span className="font-mono text-[11px] text-[#38D4FC]">
                     {BUSINESS_INFO.address}
                   </span>
                 </div>
