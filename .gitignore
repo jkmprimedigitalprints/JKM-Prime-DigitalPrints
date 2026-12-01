@@ -4,5 +4,20 @@ dist/
 coverage/
 .DS_Store
 *.log
-.env*
+.vercel/
+
+# Environment & Secret Files (never commit)
+.env
+.env.local
+.env.*.local
+.env.*
 !.env.example
+
+# Keys & Credential Artifacts
+*.pem
+*.key
+*.p12
+*.pfx
+service-account*.json
+*credentials*.json
+

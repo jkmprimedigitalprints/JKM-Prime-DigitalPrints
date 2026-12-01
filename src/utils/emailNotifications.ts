@@ -27,6 +27,7 @@ export interface SendVerificationResult {
   deliveryMode: 'email' | 'preview';
   provider: 'resend' | 'smtp' | 'preview';
   expiresInMinutes: number;
+  verificationToken?: string;
   previewCode?: string;
 }
 
@@ -132,6 +133,26 @@ export async function verifyPassword(plain: string, stored?: string): Promise<bo
   return constantTimeEqualHex(actualHex, expectedHashHex);
 }
 
+async function parseApiJsonResponse(res: Response, fallbackError: string): Promise<Record<string, unknown>> {
+  const rawText = await res.text().catch(() => '');
+  let parsed: Record<string, unknown> = {};
+  if (rawText) {
+    try {
+      const candidate = JSON.parse(rawText);
+      if (candidate && typeof candidate === 'object') {
+        parsed = candidate as Record<string, unknown>;
+      }
+    } catch {
+      parsed = {};
+    }
+  }
+  if (!res.ok) {
+    const serverMessage = typeof parsed.error === 'string' && parsed.error.trim() ? parsed.error.trim() : '';
+    throw new Error(serverMessage || `${fallbackError} (HTTP ${res.status})`);
+  }
+  return parsed;
+}
+
 export async function requestEmailVerificationCode(
   email: string,
   name?: string
@@ -141,24 +162,26 @@ export async function requestEmailVerificationCode(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: email.trim(), name: (name || 'Customer').trim() }),
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || 'Failed to send verification code.');
-  }
-  return data as SendVerificationResult;
+  const data = await parseApiJsonResponse(res, 'Failed to send verification code.');
+  return data as unknown as SendVerificationResult;
 }
 
-export async function verifyEmailCode(email: string, code: string): Promise<VerifyCodeResult> {
+export async function verifyEmailCode(
+  email: string,
+  code: string,
+  verificationToken?: string
+): Promise<VerifyCodeResult> {
   const res = await fetch('/api/customer/verify-code', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: email.trim(), code: code.trim() }),
+    body: JSON.stringify({
+      email: email.trim(),
+      code: code.trim(),
+      verificationToken: verificationToken || undefined,
+    }),
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || 'Failed to verify email code.');
-  }
-  return data as VerifyCodeResult;
+  const data = await parseApiJsonResponse(res, 'Failed to verify email code.');
+  return data as unknown as VerifyCodeResult;
 }
 
 export async function sendTransactionReceiptEmail({
@@ -199,11 +222,8 @@ export async function sendTransactionReceiptEmail({
       },
     }),
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || 'Failed to send receipt email notification.');
-  }
-  return data as ReceiptEmailResult;
+  const data = await parseApiJsonResponse(res, 'Failed to send receipt email notification.');
+  return data as unknown as ReceiptEmailResult;
 }
 
 export function loadStoredCustomerAccounts(): CustomerAccountRecord[] {

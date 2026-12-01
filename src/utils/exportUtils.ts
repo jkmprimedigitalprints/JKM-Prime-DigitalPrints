@@ -227,13 +227,14 @@ export async function renderElementToCanvas(
     offscreenHost.style.top = '0px';
     offscreenHost.style.width = '420px';
     offscreenHost.style.height = '592px';
-    offscreenHost.style.overflow = 'hidden';
+    offscreenHost.style.overflow = 'visible';
     offscreenHost.style.pointerEvents = 'none';
     offscreenHost.style.zIndex = '-1';
 
     const clone = element.cloneNode(true) as HTMLElement;
     clone.id = `${element.id}-offscreen-capture`;
     clone.style.transform = 'none';
+    clone.style.margin = '0';
     offscreenHost.appendChild(clone);
     document.body.appendChild(offscreenHost);
     targetForCapture = clone;
@@ -252,14 +253,37 @@ export async function renderElementToCanvas(
       logging: false,
       scrollX: 0,
       scrollY: 0,
-      windowWidth: targetForCapture.scrollWidth || targetForCapture.offsetWidth,
-      windowHeight: targetForCapture.scrollHeight || targetForCapture.offsetHeight,
+      ...(isFixedReceipt
+        ? {
+            x: 0,
+            y: 0,
+            width: 420,
+            height: 592,
+            windowWidth: 1280,
+            windowHeight: 900,
+          }
+        : {
+            windowWidth: targetForCapture.scrollWidth || targetForCapture.offsetWidth,
+            windowHeight: targetForCapture.scrollHeight || targetForCapture.offsetHeight,
+          }),
       onclone: (clonedDoc, clonedElement) => {
         const target =
           (targetForCapture.id ? clonedDoc.getElementById(targetForCapture.id) : null) ||
           clonedElement;
         if (target) {
           if (isFixedReceipt) {
+            if (clonedDoc.documentElement) clonedDoc.documentElement.scrollTop = 0;
+            if (clonedDoc.body) {
+              clonedDoc.body.scrollTop = 0;
+              clonedDoc.body.style.margin = '0';
+            }
+            if (target.parentElement) {
+              target.parentElement.style.left = '0px';
+              target.parentElement.style.top = '0px';
+              target.parentElement.style.zIndex = '99999';
+              target.parentElement.style.transform = 'none';
+              target.parentElement.style.overflow = 'visible';
+            }
             target.style.overflow = 'hidden';
             target.style.width = '420px';
             target.style.height = '592px';
@@ -270,10 +294,6 @@ export async function renderElementToCanvas(
           }
           target.style.boxShadow = 'none';
           target.style.transform = 'none';
-          if (target.parentElement) {
-            target.parentElement.style.zIndex = '9999';
-            target.parentElement.style.transform = 'none';
-          }
           sanitizeClonedDocumentColors(clonedDoc, target);
         } else {
           sanitizeClonedDocumentColors(clonedDoc, clonedElement);

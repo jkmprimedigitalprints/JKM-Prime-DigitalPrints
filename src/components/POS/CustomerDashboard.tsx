@@ -127,12 +127,14 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
   const [regVerifiedEmail, setRegVerifiedEmail] = useState<string>('');
   const [regVerifiedAt, setRegVerifiedAt] = useState<string>('');
   const [regPreviewCode, setRegPreviewCode] = useState<string | null>(null);
+  const [regVerificationToken, setRegVerificationToken] = useState<string>('');
   const [isSendingRegOtp, setIsSendingRegOtp] = useState<boolean>(false);
   const [isVerifyingRegOtp, setIsVerifyingRegOtp] = useState<boolean>(false);
 
   const [profileOtpSent, setProfileOtpSent] = useState<boolean>(false);
   const [profileOtpCode, setProfileOtpCode] = useState<string>('');
   const [profilePreviewOtp, setProfilePreviewOtp] = useState<string | null>(null);
+  const [profileVerificationToken, setProfileVerificationToken] = useState<string>('');
   const [isSendingProfileOtp, setIsSendingProfileOtp] = useState<boolean>(false);
   const [isVerifyingProfileOtp, setIsVerifyingProfileOtp] = useState<boolean>(false);
   const [isSendingReceiptEmail, setIsSendingReceiptEmail] = useState<boolean>(false);
@@ -570,6 +572,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
       const res = await requestEmailVerificationCode(regEmail, regName);
       setRegVerificationSent(true);
       setRegEmailVerified(false);
+      setRegVerificationToken(res.verificationToken || '');
       setRegPreviewCode(res.deliveryMode === 'preview' ? res.previewCode || null : null);
       if (res.deliveryMode === 'email') {
         toast.success(`Verification code sent to ${regEmail.trim()}.`);
@@ -595,11 +598,12 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
     setIsVerifyingRegOtp(true);
     try {
-      const res = await verifyEmailCode(regEmail, regVerificationCode);
+      const res = await verifyEmailCode(regEmail, regVerificationCode, regVerificationToken);
       setRegEmailVerified(true);
       setRegVerifiedEmail(res.verifiedEmail);
       setRegVerifiedAt(res.verifiedAt);
       setRegPreviewCode(null);
+      setRegVerificationToken('');
       toast.success('Email address verified! You can now complete your registration.');
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Verification failed.');
@@ -1155,6 +1159,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
     try {
       const res = await requestEmailVerificationCode(currentCustomer.email, currentCustomer.name);
       setProfileOtpSent(true);
+      setProfileVerificationToken(res.verificationToken || '');
       setProfilePreviewOtp(res.deliveryMode === 'preview' ? res.previewCode || null : null);
       if (res.deliveryMode === 'email') {
         toast.success(`Verification code sent to ${currentCustomer.email.trim()}.`);
@@ -1180,7 +1185,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
     setIsVerifyingProfileOtp(true);
     try {
-      const res = await verifyEmailCode(currentCustomer.email, profileOtpCode);
+      const res = await verifyEmailCode(currentCustomer.email, profileOtpCode, profileVerificationToken);
       const accountsRaw = localStorage.getItem('jkm_customer_accounts_v2');
       const accounts: CustomerAccount[] = accountsRaw ? JSON.parse(accountsRaw) : [];
 
@@ -1213,6 +1218,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
       setProfileOtpSent(false);
       setProfileOtpCode('');
       setProfilePreviewOtp(null);
+      setProfileVerificationToken('');
       toast.success(`Email ${res.verifiedEmail} verified for transaction receipts!`);
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Verification failed.');
@@ -1663,6 +1669,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                               setRegVerificationSent(false);
                               setRegVerificationCode('');
                               setRegPreviewCode(null);
+                              setRegVerificationToken('');
                             }
                           }}
                           placeholder="juan@gmail.com"
@@ -2928,6 +2935,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                                 setProfileOtpSent(false);
                                 setProfileOtpCode('');
                                 setProfilePreviewOtp(null);
+                                setProfileVerificationToken('');
                               }}
                               className="flex-1 bg-slate-50 border border-slate-200 px-4 py-2.5 rounded-xl text-xs focus:outline-none focus:border-[#0284C7] font-semibold"
                             />

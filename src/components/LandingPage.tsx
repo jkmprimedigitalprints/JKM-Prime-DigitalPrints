@@ -400,7 +400,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
       <BrandWaves variant="backdrop" />
 
       {/* 1. EDITORIAL TOP NAVBAR */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+      <header className="fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
         {customerView === 'home' && (
           <motion.div
             className="h-[3px] jkm-spectrum-bar origin-left"
@@ -480,6 +480,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
           </div>
         </div>
       </header>
+      <div
+        className={customerView === 'home' ? 'h-[68px] shrink-0' : 'h-[65px] shrink-0'}
+        aria-hidden="true"
+      />
 
       {/* MOBILE DRAWER */}
       <AnimatePresence>
@@ -490,7 +494,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="lg:hidden fixed inset-0 top-16 bg-[#0F172A]/40 z-30"
+              className="lg:hidden fixed inset-0 top-[67px] bg-[#0F172A]/40 z-30"
               aria-hidden="true"
             />
             <motion.div
@@ -498,7 +502,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.16 }}
-              className="lg:hidden fixed top-16 left-0 right-0 bg-white border-b border-slate-200 shadow-xl z-40 p-4 max-h-[calc(100vh-4rem)] overflow-y-auto"
+              className="lg:hidden fixed top-[67px] left-0 right-0 bg-white border-b border-slate-200 shadow-xl z-40 p-4 max-h-[calc(100vh-4.25rem)] overflow-y-auto"
             >
               <div className="space-y-1">
                 {navLinks.map((item) => {

@@ -99,7 +99,7 @@ export const FormalReceipt: React.FC<FormalReceiptProps> = ({
         width: `${A6_CANVAS_WIDTH_PX}px`,
         height: `${A6_CANVAS_HEIGHT_PX}px`,
       }}
-      className="bg-white text-[#0F172A] px-[18px] py-[16px] flex flex-col justify-between font-sans border border-slate-200 overflow-hidden box-border select-text shrink-0"
+      className="bg-white text-[#0F172A] px-[18px] py-[15px] flex flex-col justify-between font-sans border border-slate-200 overflow-hidden box-border select-text shrink-0"
     >
       {/* Top Section: Header + Metadata + Line Items */}
       <div className="flex-1 min-h-0 flex flex-col">
@@ -113,24 +113,24 @@ export const FormalReceipt: React.FC<FormalReceiptProps> = ({
               crossOrigin="anonymous"
             />
             <div className="min-w-0">
-              <h2 className="font-display font-extrabold text-[11px] tracking-tight text-[#0F172A] uppercase leading-tight">
+              <h2 className="font-display font-extrabold text-[11px] tracking-tight text-[#0F172A] uppercase leading-[1.3]">
                 {BUSINESS_INFO.name}
               </h2>
-              <p className="text-[7.5px] text-slate-600 leading-snug mt-0.5">
+              <p className="text-[7.5px] text-slate-600 leading-[1.35] mt-0.5 break-words">
                 {BUSINESS_INFO.address}
               </p>
-              <p className="text-[7.5px] text-slate-600 font-mono leading-snug">
+              <p className="text-[7.5px] text-slate-600 font-mono leading-[1.35] break-words">
                 Tel: {BUSINESS_INFO.phone} · {BUSINESS_INFO.email}
               </p>
             </div>
           </div>
 
-          <div className="text-right shrink-0">
-            <span className="block font-display font-extrabold text-[15px] tracking-widest text-[#0F172A] uppercase leading-none">
+          <div className="text-right shrink-0 flex flex-col items-end">
+            <span className="block font-display font-extrabold text-[14px] tracking-[0.14em] text-[#0F172A] uppercase leading-[1.2]">
               RECEIPT
             </span>
             <span
-              className={`mt-1.5 inline-block px-2 py-0.5 text-[7.5px] font-bold uppercase tracking-wider rounded border ${
+              className={`mt-1.5 inline-flex items-center justify-center px-2 py-[3px] text-[7.5px] font-bold uppercase tracking-wide leading-normal rounded border whitespace-nowrap ${
                 paymentStatus === 'Fully Paid'
                   ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                   : paymentStatus === 'Partially Paid'
@@ -147,49 +147,51 @@ export const FormalReceipt: React.FC<FormalReceiptProps> = ({
         <div className="h-[2.5px] w-full jkm-spectrum-bar rounded-full shrink-0" />
 
         {/* Customer & Transaction Metadata Grid (fixed 2-col A6 layout) */}
-        <div className="grid grid-cols-12 gap-2.5 py-2.5 border-b border-slate-200 shrink-0">
-          <div className="col-span-6 space-y-0.5 min-w-0">
-            <span className="block text-[7.5px] font-bold uppercase tracking-wider text-[#0284C7]">
+        <div className="grid grid-cols-12 gap-2.5 py-2.5 border-b border-slate-200 shrink-0 items-start">
+          <div className="col-span-5 space-y-0.5 min-w-0">
+            <span className="block text-[7.5px] font-bold uppercase tracking-wider text-[#0284C7] leading-[1.3]">
               Bill To
             </span>
-            <p className="text-[10.5px] font-bold text-[#0F172A] leading-tight truncate">
+            <p className="text-[10px] font-bold text-[#0F172A] leading-[1.3] break-words">
               {order.customerName}
             </p>
             {customerContact ? (
-              <p className="text-[8px] text-slate-600 font-mono truncate">{customerContact}</p>
+              <p className="text-[7.5px] text-slate-600 font-mono leading-[1.35] break-all">
+                {customerContact}
+              </p>
             ) : (
-              <p className="text-[8px] text-slate-400">Walk-in / Counter Customer</p>
+              <p className="text-[7.5px] text-slate-400 leading-[1.35]">Walk-in / Counter Customer</p>
             )}
             {order.deliveryAddress && (
-              <p className="text-[7.5px] text-slate-600 leading-snug line-clamp-2">
+              <p className="text-[7.5px] text-slate-600 leading-[1.35] break-words">
                 {order.deliveryAddress}
               </p>
             )}
           </div>
 
-          <div className="col-span-6 bg-[#F8FAFC] border border-slate-200 rounded-md px-2.5 py-1.5 space-y-0.5 text-[8px]">
-            <div className="flex justify-between gap-2">
-              <span className="text-slate-500 font-medium">Receipt No.</span>
-              <span className="font-mono font-bold text-[#0F172A] tabular-nums truncate">
+          <div className="col-span-7 bg-[#F8FAFC] border border-slate-200 rounded-md px-2.5 py-1.5 space-y-1 text-[7.5px] leading-[1.35] min-w-0">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-slate-500 font-medium shrink-0">Receipt No.</span>
+              <span className="font-mono font-bold text-[#0F172A] tabular-nums text-right break-all">
                 {receiptNumber}
               </span>
             </div>
-            <div className="flex justify-between gap-2">
-              <span className="text-slate-500 font-medium">Date</span>
-              <span className="font-mono font-semibold text-slate-800 tabular-nums truncate">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-slate-500 font-medium shrink-0">Date</span>
+              <span className="font-mono font-semibold text-slate-800 tabular-nums text-right">
                 {order.date}{order.time ? ` · ${order.time}` : ''}
               </span>
             </div>
-            <div className="flex justify-between gap-2">
-              <span className="text-slate-500 font-medium">Order No.</span>
-              <span className="font-mono font-semibold text-slate-800 tabular-nums truncate">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-slate-500 font-medium shrink-0">Order No.</span>
+              <span className="font-mono font-semibold text-slate-800 tabular-nums text-right break-all">
                 {order.id}
               </span>
             </div>
             {dueDate && (
-              <div className="flex justify-between gap-2">
-                <span className="text-slate-500 font-medium">Due Date</span>
-                <span className="font-mono font-semibold text-slate-800 tabular-nums">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-slate-500 font-medium shrink-0">Due Date</span>
+                <span className="font-mono font-semibold text-slate-800 tabular-nums text-right">
                   {dueDate}
                 </span>
               </div>
@@ -198,15 +200,15 @@ export const FormalReceipt: React.FC<FormalReceiptProps> = ({
         </div>
 
         {/* 4-Column Line Items Table */}
-        <div className="py-2 flex-1 min-h-0 overflow-hidden">
-          <div className="border border-slate-200 rounded-md overflow-hidden">
+        <div className="py-2 flex-1 min-h-0">
+          <div className="border border-slate-200 rounded-md">
             <table className="w-full text-left border-collapse table-fixed">
               <thead>
-                <tr className="bg-[#0F172A] text-white text-[7.5px] font-bold uppercase tracking-wider">
-                  <th className="py-1.5 px-2 w-[36px] text-center">QTY</th>
+                <tr className="bg-[#0F172A] text-white text-[7.5px] font-bold uppercase tracking-wider leading-[1.3]">
+                  <th className="py-1.5 px-1.5 w-[34px] text-center">QTY</th>
                   <th className="py-1.5 px-2">DESCRIPTION</th>
-                  <th className="py-1.5 px-2 w-[68px] text-right">UNIT</th>
-                  <th className="py-1.5 px-2 w-[74px] text-right">AMOUNT</th>
+                  <th className="py-1.5 px-2 w-[74px] text-right">UNIT</th>
+                  <th className="py-1.5 px-2 w-[80px] text-right">AMOUNT</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -226,8 +228,8 @@ export const FormalReceipt: React.FC<FormalReceiptProps> = ({
                       <td
                         className={`${
                           isDense ? 'py-1' : isCompact ? 'py-1.5' : 'py-2'
-                        } px-2 text-center font-mono font-semibold text-[#0F172A] tabular-nums ${
-                          isDense ? 'text-[8px]' : 'text-[9px]'
+                        } px-1.5 text-center font-mono font-semibold text-[#0F172A] tabular-nums leading-[1.35] ${
+                          isDense ? 'text-[8px]' : 'text-[8.5px]'
                         }`}
                       >
                         {item.quantity}
@@ -238,19 +240,19 @@ export const FormalReceipt: React.FC<FormalReceiptProps> = ({
                         } px-2 min-w-0`}
                       >
                         <p
-                          className={`font-semibold text-[#0F172A] leading-tight break-words ${
-                            isDense ? 'text-[8px]' : 'text-[9px]'
+                          className={`font-semibold text-[#0F172A] leading-[1.35] break-words ${
+                            isDense ? 'text-[8px]' : 'text-[8.5px]'
                           }`}
                         >
                           {itemName}
                         </p>
                         {item.width && item.height && (
-                          <p className="text-[7px] text-slate-500 font-mono leading-tight mt-0.5">
+                          <p className="text-[7px] text-slate-500 font-mono leading-[1.35] mt-0.5">
                             Size: {item.width} x {item.height} ft
                           </p>
                         )}
                         {item.notes && !isDense && (
-                          <p className="text-[7.5px] text-slate-500 leading-tight mt-0.5 line-clamp-1 break-words">
+                          <p className="text-[7px] text-slate-500 leading-[1.35] mt-0.5 break-words">
                             {item.notes}
                           </p>
                         )}
@@ -258,8 +260,8 @@ export const FormalReceipt: React.FC<FormalReceiptProps> = ({
                       <td
                         className={`${
                           isDense ? 'py-1' : isCompact ? 'py-1.5' : 'py-2'
-                        } px-2 text-right font-mono text-slate-700 tabular-nums whitespace-nowrap ${
-                          isDense ? 'text-[8px]' : 'text-[8.5px]'
+                        } px-2 text-right font-mono text-slate-700 tabular-nums leading-[1.35] ${
+                          isDense ? 'text-[7.5px]' : 'text-[8px]'
                         }`}
                       >
                         ₱{unitPrice.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -267,8 +269,8 @@ export const FormalReceipt: React.FC<FormalReceiptProps> = ({
                       <td
                         className={`${
                           isDense ? 'py-1' : isCompact ? 'py-1.5' : 'py-2'
-                        } px-2 text-right font-mono font-semibold text-[#0F172A] tabular-nums whitespace-nowrap ${
-                          isDense ? 'text-[8px]' : 'text-[8.5px]'
+                        } px-2 text-right font-mono font-semibold text-[#0F172A] tabular-nums leading-[1.35] ${
+                          isDense ? 'text-[7.5px]' : 'text-[8px]'
                         }`}
                       >
                         ₱{(Number(item.subtotal) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -283,67 +285,67 @@ export const FormalReceipt: React.FC<FormalReceiptProps> = ({
       </div>
 
       {/* Bottom Section: Payment Summary + Terms */}
-      <div className="shrink-0 pt-1.5 border-t border-slate-200 space-y-2">
+      <div className="shrink-0 pt-2 border-t border-slate-200 space-y-2">
         {/* Totals Summary */}
         <div className="grid grid-cols-12 gap-3 items-start pb-2 border-b border-slate-200">
-          <div className="col-span-5 space-y-0.5 text-[8px] text-slate-600">
-            <p className="font-bold text-[#0F172A] uppercase tracking-wider text-[7.5px]">
+          <div className="col-span-5 space-y-0.5 text-[7.5px] leading-[1.35] text-slate-600 min-w-0">
+            <p className="font-bold text-[#0F172A] uppercase tracking-wider text-[7.5px] mb-0.5">
               Payment Details
             </p>
-            <p>
+            <p className="break-words">
               Method: <span className="font-semibold text-[#0F172A]">{order.paymentMethod}</span>
             </p>
             {order.deliveryMethod && (
-              <p className="leading-snug">
+              <p className="break-words">
                 Fulfillment: <span className="font-semibold text-[#0F172A]">{order.deliveryMethod}</span>
               </p>
             )}
           </div>
 
-          <div className="col-span-7 space-y-1 text-[8.5px]">
-            <div className="flex justify-between text-slate-600">
-              <span>Subtotal</span>
-              <span className="font-mono font-medium tabular-nums text-[#0F172A]">
+          <div className="col-span-7 space-y-1 text-[8px] leading-[1.35] min-w-0">
+            <div className="flex items-baseline justify-between gap-2 text-slate-600">
+              <span className="shrink-0">Subtotal</span>
+              <span className="font-mono font-medium tabular-nums text-[#0F172A] text-right">
                 ₱{(Number(order.subtotal) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
 
             {hasDiscount && (
-              <div className="flex justify-between text-[#0284C7] font-medium">
-                <span>Discount</span>
-                <span className="font-mono font-semibold tabular-nums">
+              <div className="flex items-baseline justify-between gap-2 text-[#0284C7] font-medium">
+                <span className="shrink-0">Discount</span>
+                <span className="font-mono font-semibold tabular-nums text-right">
                   -₱{(Number(order.discount) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
             )}
 
-            <div className="flex justify-between items-center pt-1 border-t-[1.5px] border-[#0F172A] text-[10px] font-bold text-[#0F172A]">
-              <span>Total Amount</span>
-              <span className="font-mono text-[11px] tabular-nums">
+            <div className="flex items-baseline justify-between gap-2 pt-1 border-t-[1.5px] border-[#0F172A] text-[9.5px] font-bold text-[#0F172A]">
+              <span className="shrink-0">Total Amount</span>
+              <span className="font-mono text-[10.5px] tabular-nums text-right">
                 ₱{(Number(order.grandTotal) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
 
-            <div className="flex justify-between text-slate-700">
-              <span>Amount Paid</span>
-              <span className="font-mono font-semibold text-emerald-700 tabular-nums">
+            <div className="flex items-baseline justify-between gap-2 text-slate-700">
+              <span className="shrink-0">Amount Paid</span>
+              <span className="font-mono font-semibold text-emerald-700 tabular-nums text-right">
                 ₱{(Number(order.amountPaid) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
 
             {hasBalance && (
-              <div className="flex justify-between text-rose-700 font-bold">
-                <span>Remaining Balance</span>
-                <span className="font-mono tabular-nums">
+              <div className="flex items-baseline justify-between gap-2 text-rose-700 font-bold">
+                <span className="shrink-0">Remaining Balance</span>
+                <span className="font-mono tabular-nums text-right">
                   ₱{(Number(order.remainingBalance) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
             )}
 
             {hasChange && (
-              <div className="flex justify-between text-slate-700 font-semibold">
-                <span>Change</span>
-                <span className="font-mono tabular-nums">
+              <div className="flex items-baseline justify-between gap-2 text-slate-700 font-semibold">
+                <span className="shrink-0">Change</span>
+                <span className="font-mono tabular-nums text-right">
                   ₱{(Number(order.change) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
@@ -353,19 +355,22 @@ export const FormalReceipt: React.FC<FormalReceiptProps> = ({
 
         {/* Exact 5 Terms & Conditions */}
         <div className="space-y-1">
-          <div className="flex items-center justify-between">
-            <h4 className="font-display font-bold text-[7.5px] uppercase tracking-wider text-[#0F172A]">
+          <div className="flex items-baseline justify-between gap-2">
+            <h4 className="font-display font-bold text-[7.5px] uppercase tracking-wider text-[#0F172A] leading-[1.3]">
               Terms &amp; Conditions
             </h4>
-            <span className="text-[7px] font-mono text-slate-400">
+            <span className="text-[7px] font-mono text-slate-400 leading-[1.3] shrink-0">
               A6 Portrait · 105×148mm
             </span>
           </div>
-          <ol className="list-decimal list-inside space-y-0.5 text-[7px] text-slate-600 leading-[1.3]">
+          <div className="space-y-0.5 text-[7px] text-slate-600 leading-[1.35]">
             {RECEIPT_TERMS.map((term, idx) => (
-              <li key={idx}>{term}</li>
+              <div key={idx} className="flex items-start gap-1">
+                <span className="shrink-0 w-2.5 text-slate-500 font-mono">{idx + 1}.</span>
+                <span className="min-w-0 break-words">{term}</span>
+              </div>
             ))}
-          </ol>
+          </div>
         </div>
       </div>
     </div>
