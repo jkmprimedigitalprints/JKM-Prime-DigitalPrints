@@ -247,41 +247,93 @@ function resolveEmailTransport(): {
 }
 
 interface SmtpAttemptConfig {
+  connectHost: string;
+  servername?: string;
   port: number;
   secure: boolean;
   requireTLS: boolean;
+  connectionTimeout: number;
+  greetingTimeout: number;
+  socketTimeout: number;
 }
 
-async function resolveSmtpConnectTarget(host: string): Promise<{ connectHost: string; servername?: string }> {
+export interface SmtpAttemptDiagnostic {
+  connectHost: string;
+  port: number;
+  secure: boolean;
+  requireTLS: boolean;
+  ok: boolean;
+  elapsedMs: number;
+  error?: string;
+}
+
+async function resolveSmtpConnectTargets(host: string): Promise<{
+  targets: string[];
+  servername?: string;
+}> {
   if (net.isIP(host) !== 0) {
-    return { connectHost: host };
+    return { targets: [host] };
   }
+
+  const ipv4Set = new Set<string>();
+
   try {
-    // Vercel / AWS Lambda containers often lack outbound IPv6 routing while dns.lookup returns AAAA first.
-    const resolved = await dns.lookup(host, { family: 4 });
-    if (resolved?.address) {
-      return { connectHost: resolved.address, servername: host };
+    const records = await dns.resolve4(host);
+    for (const addr of records) {
+      if (net.isIPv4(addr)) {
+        ipv4Set.add(addr);
+      }
     }
   } catch {
-    // Fallback to original hostname if IPv4-only lookup is unavailable.
+    // Ignore resolve4 error and try OS dns.lookup below
   }
-  return { connectHost: host, servername: host };
+
+  try {
+    // Vercel / AWS Lambda containers often lack outbound IPv6 routing while dns.lookup returns AAAA first.
+    const lookupAll = await dns.lookup(host, { family: 4, all: true });
+    for (const item of lookupAll) {
+      if (item?.address && net.isIPv4(item.address)) {
+        ipv4Set.add(item.address);
+      }
+    }
+  } catch {
+    // Fallback to hostname if IPv4 lookup fails
+  }
+
+  const targets = Array.from(ipv4Set);
+  if (targets.length === 0) {
+    return { targets: [host], servername: host };
+  }
+  return { targets, servername: host };
 }
 
-function buildSmtpAttempts(primaryPort: number): SmtpAttemptConfig[] {
-  const attempts: SmtpAttemptConfig[] = [
-    {
-      port: primaryPort,
-      secure: primaryPort === 465,
-      requireTLS: primaryPort === 587,
-    },
-  ];
+function buildSmtpAttempts(
+  primaryPort: number,
+  targets: string[],
+  servername?: string
+): SmtpAttemptConfig[] {
+  const primaryHost = targets[0];
+  const secondaryHost = targets[1] || targets[0];
+
+  const ports: number[] = [primaryPort];
   if (primaryPort === 465) {
-    attempts.push({ port: 587, secure: false, requireTLS: true });
+    ports.push(587);
   } else if (primaryPort === 587) {
-    attempts.push({ port: 465, secure: true, requireTLS: false });
+    ports.push(465);
+  } else {
+    ports.push(465, 587);
   }
-  return attempts;
+
+  return ports.map((port, idx) => ({
+    connectHost: idx === 0 ? primaryHost : secondaryHost,
+    servername,
+    port,
+    secure: port === 465,
+    requireTLS: port === 587,
+    connectionTimeout: idx === 0 ? 5500 : 3800,
+    greetingTimeout: idx === 0 ? 5000 : 3800,
+    socketTimeout: idx === 0 ? 8000 : 6000,
+  }));
 }
 
 function isSmtpAuthError(rawMessage: string): boolean {
@@ -320,15 +372,7 @@ function isSmtpRetryableNetworkError(err: unknown): boolean {
   );
 }
 
-function createSmtpTransporter(params: {
-  connectHost: string;
-  servername?: string;
-  port: number;
-  secure: boolean;
-  requireTLS: boolean;
-  user: string;
-  pass: string;
-}) {
+function createSmtpTransporter(params: SmtpAttemptConfig & { user: string; pass: string }) {
   return nodemailer.createTransport({
     host: params.connectHost,
     port: params.port,
@@ -336,9 +380,9 @@ function createSmtpTransporter(params: {
     requireTLS: params.requireTLS,
     auth: { user: params.user, pass: params.pass },
     ...(params.servername ? { tls: { servername: params.servername } } : {}),
-    connectionTimeout: 4500,
-    greetingTimeout: 4500,
-    socketTimeout: 8000,
+    connectionTimeout: params.connectionTimeout,
+    greetingTimeout: params.greetingTimeout,
+    socketTimeout: params.socketTimeout,
     dnsTimeout: 3000,
   });
 }
@@ -346,39 +390,63 @@ function createSmtpTransporter(params: {
 export async function verifyEmailTransport(): Promise<{
   verified: boolean;
   provider: 'resend' | 'smtp' | 'preview';
+  strategy: string;
+  resolvedIpv4s?: string[];
+  attempts?: SmtpAttemptDiagnostic[];
   message: string;
 }> {
   const transport = resolveEmailTransport();
   if (transport.provider === 'smtp' && transport.smtpConfig) {
     const { host, port, user, pass } = transport.smtpConfig;
-    const { connectHost, servername } = await resolveSmtpConnectTarget(host);
-    const attempts = buildSmtpAttempts(port);
+    const { targets, servername } = await resolveSmtpConnectTargets(host);
+    const attempts = buildSmtpAttempts(port, targets, servername);
+    const attemptLogs: SmtpAttemptDiagnostic[] = [];
     let lastErrorMessage = 'SMTP verification failed.';
 
     for (let idx = 0; idx < attempts.length; idx++) {
       const attempt = attempts[idx];
+      const startedAt = Date.now();
       const transporter = createSmtpTransporter({
-        connectHost,
-        servername,
-        port: attempt.port,
-        secure: attempt.secure,
-        requireTLS: attempt.requireTLS,
+        ...attempt,
         user,
         pass,
       });
       try {
         await transporter.verify();
+        attemptLogs.push({
+          connectHost: attempt.connectHost,
+          port: attempt.port,
+          secure: attempt.secure,
+          requireTLS: attempt.requireTLS,
+          ok: true,
+          elapsedMs: Date.now() - startedAt,
+        });
         return {
           verified: true,
           provider: 'smtp',
-          message: `SMTP connection verified (${host}:${attempt.port} via IPv4).`,
+          strategy: 'ipv4-465-587-fallback',
+          resolvedIpv4s: targets,
+          attempts: attemptLogs,
+          message: `SMTP connection verified (${host} [${attempt.connectHost}:${attempt.port}] via IPv4).`,
         };
       } catch (err: unknown) {
         lastErrorMessage = err instanceof Error ? err.message : 'SMTP verification failed.';
+        attemptLogs.push({
+          connectHost: attempt.connectHost,
+          port: attempt.port,
+          secure: attempt.secure,
+          requireTLS: attempt.requireTLS,
+          ok: false,
+          elapsedMs: Date.now() - startedAt,
+          error: lastErrorMessage,
+        });
         if (isSmtpAuthError(lastErrorMessage)) {
           return {
             verified: false,
             provider: 'smtp',
+            strategy: 'ipv4-465-587-fallback',
+            resolvedIpv4s: targets,
+            attempts: attemptLogs,
             message: 'SMTP authentication failed. Check SMTP_USER and your 16-character Google App Password in SMTP_PASS.',
           };
         }
@@ -391,16 +459,21 @@ export async function verifyEmailTransport(): Promise<{
       }
     }
 
+    const triedSummary = attemptLogs.map((a) => `${a.connectHost}:${a.port}`).join(', ');
     return {
       verified: false,
       provider: 'smtp',
-      message: `SMTP connection check failed: ${lastErrorMessage}`,
+      strategy: 'ipv4-465-587-fallback',
+      resolvedIpv4s: targets,
+      attempts: attemptLogs,
+      message: `SMTP connection check failed (${host} tried ${triedSummary}): ${lastErrorMessage}`,
     };
   }
   if (transport.provider === 'resend') {
     return {
       verified: true,
       provider: 'resend',
+      strategy: 'resend-https',
       message: transport.canSendToAllRecipients
         ? 'Resend API key and custom domain sender configured.'
         : 'Resend API key configured (sandbox onboarding@resend.dev mode).',
@@ -409,6 +482,7 @@ export async function verifyEmailTransport(): Promise<{
   return {
     verified: false,
     provider: 'preview',
+    strategy: 'preview',
     message: 'No live SMTP or Resend credentials configured.',
   };
 }
@@ -418,6 +492,7 @@ export function getEmailProviderInfo(): {
   provider: 'resend' | 'smtp' | 'preview';
   fromAddress: string;
   canSendToAllRecipients: boolean;
+  strategy: string;
 } {
   const resolved = resolveEmailTransport();
   return {
@@ -425,6 +500,7 @@ export function getEmailProviderInfo(): {
     provider: resolved.provider,
     fromAddress: resolved.fromAddress,
     canSendToAllRecipients: resolved.canSendToAllRecipients,
+    strategy: resolved.provider === 'smtp' ? 'ipv4-465-587-fallback' : resolved.provider,
   };
 }
 
@@ -524,19 +600,18 @@ export async function dispatchEmail({
 
   if (transport.provider === 'smtp' && transport.smtpConfig) {
     const { host, port, user, pass } = transport.smtpConfig;
-    const { connectHost, servername } = await resolveSmtpConnectTarget(host);
-    const attempts = buildSmtpAttempts(port);
+    const { targets, servername } = await resolveSmtpConnectTargets(host);
+    const attempts = buildSmtpAttempts(port, targets, servername);
     const senderEmail = extractEmailFromHeader(transport.fromAddress);
 
     let lastErr: unknown = null;
+    const triedEndpoints: string[] = [];
+
     for (let idx = 0; idx < attempts.length; idx++) {
       const attempt = attempts[idx];
+      triedEndpoints.push(`${attempt.connectHost}:${attempt.port}`);
       const transporter = createSmtpTransporter({
-        connectHost,
-        servername,
-        port: attempt.port,
-        secure: attempt.secure,
-        requireTLS: attempt.requireTLS,
+        ...attempt,
         user,
         pass,
       });
@@ -558,7 +633,7 @@ export async function dispatchEmail({
         }
 
         console.info(
-          `[SMTP Delivery Success] messageId=${info.messageId || 'n/a'} host=${host} port=${attempt.port} domain=${recipientDomain}`
+          `[SMTP Delivery Success] messageId=${info.messageId || 'n/a'} host=${host} target=${attempt.connectHost}:${attempt.port} domain=${recipientDomain}`
         );
         return {
           deliveryMode: 'email',
@@ -572,7 +647,7 @@ export async function dispatchEmail({
         const canRetry = idx < attempts.length - 1 && isSmtpRetryableNetworkError(smtpErr);
 
         console.error(
-          `[SMTP Delivery Failure] host=${host} port=${attempt.port} authIssue=${authIssue} retrying=${canRetry} domain=${recipientDomain}`
+          `[SMTP Delivery Failure] host=${host} target=${attempt.connectHost}:${attempt.port} authIssue=${authIssue} retrying=${canRetry} domain=${recipientDomain}`
         );
 
         if (!canRetry) {
@@ -583,13 +658,50 @@ export async function dispatchEmail({
       }
     }
 
+    // If Resend HTTPS API is ALSO configured with a verified custom domain (not sandbox),
+    // automatically fail over to port 443 HTTPS delivery when SMTP TCP ports time out.
+    const fallbackResendKey = readEnvVar('RESEND_API_KEY');
+    const fallbackResendFrom = getResendFromAddress();
+    const fallbackResendEmail = extractEmailFromHeader(fallbackResendFrom);
+    if (
+      fallbackResendKey &&
+      fallbackResendEmail !== 'onboarding@resend.dev' &&
+      isSmtpRetryableNetworkError(lastErr)
+    ) {
+      try {
+        const resend = new Resend(fallbackResendKey);
+        const { data, error } = await resend.emails.send({
+          from: fallbackResendFrom,
+          to: [to],
+          subject: cleanSubject,
+          html,
+          text,
+        });
+        if (!error) {
+          console.info(
+            `[Resend Failover Success] messageId=${data?.id || 'n/a'} domain=${recipientDomain}`
+          );
+          return {
+            deliveryMode: 'email',
+            provider: 'resend',
+            messageId: data?.id,
+          };
+        }
+      } catch {
+        // Surface the primary SMTP error below
+      }
+    }
+
     const rawMessage = lastErr instanceof Error ? lastErr.message : 'SMTP delivery failed.';
     const authIssue = isSmtpAuthError(rawMessage);
+    const isNetworkTimeout = isSmtpRetryableNetworkError(lastErr);
     throw Object.assign(
       new Error(
         authIssue
           ? 'Gmail SMTP authentication failed. Verify SMTP_USER and use a valid 16-character Google App Password in SMTP_PASS.'
-          : `SMTP email delivery failed: ${rawMessage}`
+          : isNetworkTimeout
+            ? `SMTP email delivery failed (${host} tried ${triedEndpoints.join(' -> ')}): ${rawMessage}. Vercel serverless outbound SMTP ports (465/587) may be timing out or restricted from this deployment.`
+            : `SMTP email delivery failed (${host} tried ${triedEndpoints.join(' -> ')}): ${rawMessage}`
       ),
       { statusCode: 502 }
     );
