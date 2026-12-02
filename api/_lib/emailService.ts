@@ -875,48 +875,16 @@ export function buildReceiptNotificationEmailHtml(
     remainingBalance?: number;
     items?: Array<{ product?: { name?: string }; productName?: string; quantity?: number; subtotal?: number }>;
   },
-  eventType = 'order_created'
+  _eventType = 'order_created'
 ): string {
   const safeName = escapeHtml(customerName || 'Customer');
   const safeTitle = escapeHtml(eventTitle);
   const safeSummary = escapeHtml(eventSummary);
   const safeOrderId = escapeHtml(order.id);
+  const safeTracking = escapeHtml(order.trackingNumber || order.id);
   const safeReceiptNo = `RCT-${safeOrderId}`;
-  const safeStatus = escapeHtml(order.status || 'Pending');
-  const safePrevStatus = order.previousStatus ? escapeHtml(order.previousStatus) : '';
   const safeDate = escapeHtml(`${order.date || ''}${order.time ? ` · ${order.time}` : ''}`);
   const safeMethod = escapeHtml(order.paymentMethod || 'GCash');
-  const safeDeliveryMethod = order.deliveryMethod ? escapeHtml(order.deliveryMethod) : '';
-  const safeDeliveryStatus = order.deliveryStatus ? escapeHtml(order.deliveryStatus) : '';
-  const safeCourier = order.selectedCourier ? escapeHtml(order.selectedCourier) : '';
-  const safeEta = order.estimatedCompletionDate ? escapeHtml(order.estimatedCompletionDate) : '';
-  const safeUpdateNote = order.latestUpdate?.note ? escapeHtml(order.latestUpdate.note) : '';
-  const safeUpdateTime = order.latestUpdate?.timestamp ? escapeHtml(order.latestUpdate.timestamp) : '';
-
-  const showStatusCard =
-    eventType === 'status_updated' || Boolean(safeUpdateNote) || Boolean(safeDeliveryStatus) || Boolean(safeEta);
-
-  const statusCardHtml = showStatusCard
-    ? `
-      <div style="background:#F0F9FF; border:1px solid #BAE6FD; border-left:4px solid #0284C7; border-radius:10px; padding:12px 14px; margin-bottom:16px;">
-        <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:#0369A1; font-weight:700; margin-bottom:4px;">
-          Current Order Status
-        </div>
-        <div style="font-size:15px; font-weight:800; color:#0F172A;">
-          ${safeStatus}${safePrevStatus && safePrevStatus !== safeStatus ? ` <span style="font-size:12px; font-weight:500; color:#64748B;">(from ${safePrevStatus})</span>` : ''}
-        </div>
-        ${safeUpdateNote ? `<p style="margin:6px 0 0; font-size:12px; color:#1E293B; line-height:1.45;">${safeUpdateNote}${safeUpdateTime ? ` <span style="color:#64748B; font-family:monospace;">(${safeUpdateTime})</span>` : ''}</p>` : ''}
-        ${(safeDeliveryMethod || safeDeliveryStatus || safeCourier || safeEta)
-          ? `<div style="margin-top:8px; padding-top:8px; border-top:1px solid #BAE6FD; font-size:11px; color:#334155;">
-              ${safeDeliveryMethod ? `<strong>Fulfillment:</strong> ${safeDeliveryMethod} &nbsp;` : ''}
-              ${safeCourier ? `<strong>Courier:</strong> ${safeCourier} &nbsp;` : ''}
-              ${safeDeliveryStatus ? `<strong>Delivery State:</strong> ${safeDeliveryStatus} &nbsp;` : ''}
-              ${safeEta ? `<strong>Est. Completion:</strong> ${safeEta}` : ''}
-            </div>`
-          : ''}
-      </div>
-    `
-    : '';
 
   const itemsRows = (Array.isArray(order.items) ? order.items : [])
     .slice(0, 30)
@@ -936,37 +904,36 @@ export function buildReceiptNotificationEmailHtml(
 
   return `
     <div style="font-family: Arial, Helvetica, sans-serif; background:#F6F8FB; padding:24px; color:#0F172A;">
-      <div style="max-width:560px; margin:0 auto; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:16px; overflow:hidden;">
+      <div style="max-width:540px; margin:0 auto; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:16px; overflow:hidden;">
         <div style="height:4px; background:linear-gradient(90deg,#38D4FC,#7E13F7,#F41F71,#FB6A11,#FCC302);"></div>
         <div style="padding:24px;">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
-            <div>
-              <h2 style="margin:0; font-size:17px; color:#0F172A;">JKM Prime Digital Prints</h2>
-              <p style="margin:4px 0 0; font-size:12px; color:#0284C7; font-weight:700;">${safeTitle}</p>
-            </div>
-            <div style="text-align:right; font-family:monospace; font-size:12px;">
-              <strong>${safeReceiptNo}</strong><br/>
-              <span style="color:#64748B;">${safeDate}</span>
-            </div>
-          </div>
+          <table style="width:100%; border-collapse:collapse; margin-bottom:16px;">
+            <tr>
+              <td style="vertical-align:top;">
+                <h2 style="margin:0; font-size:17px; color:#0F172A;">JKM Prime Digital Prints</h2>
+                <p style="margin:4px 0 0; font-size:12px; color:#0284C7; font-weight:700;">${safeTitle}</p>
+              </td>
+              <td style="vertical-align:top; text-align:right; font-family:monospace; font-size:12px;">
+                <strong>${safeReceiptNo}</strong><br/>
+                <span style="color:#64748B;">${safeDate}</span>
+              </td>
+            </tr>
+          </table>
 
           <p style="margin:0 0 14px; font-size:13px; color:#334155; line-height:1.5;">
             Hi <strong>${safeName}</strong>,<br/>${safeSummary}
           </p>
 
-          ${statusCardHtml}
-
-          <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; font-size:12px; margin-bottom:16px;">
-            <strong>Order ID:</strong> <span style="font-family:monospace;">${safeOrderId}</span> &nbsp;|&nbsp;
-            <strong>Status:</strong> ${safeStatus} &nbsp;|&nbsp;
-            <strong>Method:</strong> ${safeMethod}
+          <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:10px 12px; font-size:12px; margin-bottom:16px;">
+            <strong>Tracking No:</strong> <span style="font-family:monospace;">${safeTracking}</span> &nbsp;|&nbsp;
+            <strong>Payment:</strong> ${safeMethod}
           </div>
 
-          <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:16px;">
+          <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:14px;">
             <thead>
               <tr style="background:#0F172A; color:#FFFFFF; text-align:left;">
                 <th style="padding:8px; width:44px; text-align:center;">QTY</th>
-                <th style="padding:8px;">DESCRIPTION</th>
+                <th style="padding:8px;">ITEM</th>
                 <th style="padding:8px; width:100px; text-align:right;">AMOUNT</th>
               </tr>
             </thead>
@@ -975,25 +942,35 @@ export function buildReceiptNotificationEmailHtml(
             </tbody>
           </table>
 
-          <div style="border-top:2px solid #0F172A; padding-top:10px; font-size:13px;">
-            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-              <span style="color:#64748B;">Subtotal</span>
-              <span style="font-family:monospace;">${formatPhpCurrency(order.subtotal)}</span>
-            </div>
-            ${Number(order.discount) > 0 ? `<div style="display:flex; justify-content:space-between; margin-bottom:4px; color:#0284C7;"><span>Discount</span><span style="font-family:monospace;">-${formatPhpCurrency(order.discount)}</span></div>` : ''}
-            <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-weight:700; font-size:14px;">
-              <span>Total Amount</span>
-              <span style="font-family:monospace;">${formatPhpCurrency(order.grandTotal)}</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; margin-bottom:4px; color:#047857;">
-              <span>Amount Paid</span>
-              <span style="font-family:monospace; font-weight:600;">${formatPhpCurrency(order.amountPaid)}</span>
-            </div>
-            ${Number(order.remainingBalance) > 0 ? `<div style="display:flex; justify-content:space-between; color:#BE123C; font-weight:700;"><span>Remaining Balance</span><span style="font-family:monospace;">${formatPhpCurrency(order.remainingBalance)}</span></div>` : ''}
-          </div>
+          <table style="width:100%; border-collapse:collapse; border-top:2px solid #0F172A; font-size:13px;">
+            <tr>
+              <td style="padding:8px 0 3px; color:#64748B;">Subtotal</td>
+              <td style="padding:8px 0 3px; text-align:right; font-family:monospace;">${formatPhpCurrency(order.subtotal)}</td>
+            </tr>
+            ${Number(order.discount) > 0
+              ? `<tr>
+                  <td style="padding:3px 0; color:#0284C7;">Discount</td>
+                  <td style="padding:3px 0; text-align:right; font-family:monospace; color:#0284C7;">-${formatPhpCurrency(order.discount)}</td>
+                </tr>`
+              : ''}
+            <tr>
+              <td style="padding:4px 0; font-weight:700; font-size:14px;">Total Amount</td>
+              <td style="padding:4px 0; text-align:right; font-family:monospace; font-weight:700; font-size:14px;">${formatPhpCurrency(order.grandTotal)}</td>
+            </tr>
+            <tr>
+              <td style="padding:3px 0; color:#047857;">Amount Paid</td>
+              <td style="padding:3px 0; text-align:right; font-family:monospace; font-weight:600; color:#047857;">${formatPhpCurrency(order.amountPaid)}</td>
+            </tr>
+            ${Number(order.remainingBalance) > 0
+              ? `<tr>
+                  <td style="padding:4px 0 0; color:#BE123C; font-weight:700;">Remaining Balance</td>
+                  <td style="padding:4px 0 0; text-align:right; font-family:monospace; color:#BE123C; font-weight:700;">${formatPhpCurrency(order.remainingBalance)}</td>
+                </tr>`
+              : ''}
+          </table>
 
-          <p style="margin:18px 0 0; font-size:11px; color:#64748B; border-top:1px solid #E2E8F0; padding-top:12px;">
-            You can view and download your official receipt anytime by logging in to your JKM Prime account.
+          <p style="margin:18px 0 0; font-size:13px; font-weight:700; color:#0F172A; border-top:1px solid #E2E8F0; padding-top:14px;">
+            Thank you for ordering in JKM PRIME DIGITAL PRINTS.
           </p>
         </div>
       </div>
@@ -1197,7 +1174,6 @@ export async function handleSendReceiptEmailRequest(req: ApiRequest, res: ApiRes
         ? order.trackingNumber.trim().slice(0, 60)
         : safeOrderId;
     const statusText = typeof order.status === 'string' && order.status.trim() ? order.status.trim() : 'Pending';
-    const latestNote = typeof order.latestUpdate?.note === 'string' ? order.latestUpdate.note.trim() : '';
 
     let subject = '';
     let html = '';
@@ -1238,12 +1214,12 @@ export async function handleSendReceiptEmailRequest(req: ApiRequest, res: ApiRes
         `Thank you for ordering in JKM PRIME DIGITAL PRINTS.`,
       ].join('\n');
     } else {
-      let eventTitle = `Official Receipt • RCT-${safeOrderId}`;
-      let eventSummary = `Thank you for your transaction with JKM Prime Digital Prints. Below is your official order receipt summary.`;
+      let eventTitle = `Order Receipt • RCT-${safeOrderId}`;
+      let eventSummary = `Here is your order receipt.`;
 
       if (eventType === 'payment_updated') {
-        eventTitle = `Payment Confirmation & Receipt • RCT-${safeOrderId}`;
-        eventSummary = `Your payment record for order ${safeOrderId} has been updated. Remaining balance: ${formatPhpCurrency(order.remainingBalance)}.`;
+        eventTitle = `Payment Receipt • RCT-${safeOrderId}`;
+        eventSummary = `Your payment record has been updated. Remaining balance: ${formatPhpCurrency(order.remainingBalance)}.`;
       }
 
       subject = `${eventTitle} - JKM Prime Digital Prints`;
@@ -1258,14 +1234,19 @@ export async function handleSendReceiptEmailRequest(req: ApiRequest, res: ApiRes
         },
         eventType
       );
+      const itemLines = (Array.isArray(order.items) ? order.items : [])
+        .slice(0, 30)
+        .map((item) => {
+          const itemName = item?.product?.name || item?.productName || 'Custom Print Item';
+          const qty = Number(item?.quantity) || 1;
+          return `- ${qty}x ${itemName}: ${formatPhpCurrency(item?.subtotal)}`;
+        });
       text = [
         `JKM Prime Digital Prints - ${eventTitle}`,
-        `Customer: ${customerName}`,
-        `Tracking Number: ${trackingNumber} | Order ID: ${safeOrderId}`,
-        `Status: ${statusText}`,
-        ...(latestNote ? [`Update Note: ${latestNote}`] : []),
-        ...(order.deliveryStatus ? [`Delivery State: ${order.deliveryStatus}`] : []),
-        `Total: ${formatPhpCurrency(order.grandTotal)} | Paid: ${formatPhpCurrency(order.amountPaid)} | Balance: ${formatPhpCurrency(order.remainingBalance)}`,
+        `Hi ${customerName},`,
+        `Tracking No: ${trackingNumber} | Receipt: RCT-${safeOrderId}`,
+        ...itemLines,
+        `Total: ${formatPhpCurrency(order.grandTotal)} | Paid: ${formatPhpCurrency(order.amountPaid)}${Number(order.remainingBalance) > 0 ? ` | Balance: ${formatPhpCurrency(order.remainingBalance)}` : ''}`,
         `Thank you for ordering in JKM PRIME DIGITAL PRINTS.`,
       ].join('\n');
     }
