@@ -880,9 +880,7 @@ export function buildReceiptNotificationEmailHtml(
   const safeName = escapeHtml(customerName || 'Customer');
   const safeTitle = escapeHtml(eventTitle);
   const safeSummary = escapeHtml(eventSummary);
-  const safeOrderId = escapeHtml(order.id);
   const safeTracking = escapeHtml(order.trackingNumber || order.id);
-  const safeReceiptNo = `RCT-${safeOrderId}`;
   const safeDate = escapeHtml(`${order.date || ''}${order.time ? ` · ${order.time}` : ''}`);
   const safeMethod = escapeHtml(order.paymentMethod || 'GCash');
 
@@ -914,7 +912,6 @@ export function buildReceiptNotificationEmailHtml(
                 <p style="margin:4px 0 0; font-size:12px; color:#0284C7; font-weight:700;">${safeTitle}</p>
               </td>
               <td style="vertical-align:top; text-align:right; font-family:monospace; font-size:12px;">
-                <strong>${safeReceiptNo}</strong><br/>
                 <span style="color:#64748B;">${safeDate}</span>
               </td>
             </tr>
@@ -925,7 +922,7 @@ export function buildReceiptNotificationEmailHtml(
           </p>
 
           <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:10px 12px; font-size:12px; margin-bottom:16px;">
-            <strong>Tracking No:</strong> <span style="font-family:monospace;">${safeTracking}</span> &nbsp;|&nbsp;
+            <strong>Tracking Number:</strong> <span style="font-family:monospace;">${safeTracking}</span> &nbsp;|&nbsp;
             <strong>Payment:</strong> ${safeMethod}
           </div>
 
@@ -1214,15 +1211,15 @@ export async function handleSendReceiptEmailRequest(req: ApiRequest, res: ApiRes
         `Thank you for ordering in JKM PRIME DIGITAL PRINTS.`,
       ].join('\n');
     } else {
-      let eventTitle = `Order Receipt • RCT-${safeOrderId}`;
+      let eventTitle = `Order Receipt`;
       let eventSummary = `Here is your order receipt.`;
 
       if (eventType === 'payment_updated') {
-        eventTitle = `Payment Receipt • RCT-${safeOrderId}`;
+        eventTitle = `Payment Receipt`;
         eventSummary = `Your payment record has been updated. Remaining balance: ${formatPhpCurrency(order.remainingBalance)}.`;
       }
 
-      subject = `${eventTitle} - JKM Prime Digital Prints`;
+      subject = `${eventTitle} (Tracking: ${trackingNumber}) - JKM Prime Digital Prints`;
       html = buildReceiptNotificationEmailHtml(
         customerName,
         eventTitle,
@@ -1244,7 +1241,7 @@ export async function handleSendReceiptEmailRequest(req: ApiRequest, res: ApiRes
       text = [
         `JKM Prime Digital Prints - ${eventTitle}`,
         `Hi ${customerName},`,
-        `Tracking No: ${trackingNumber} | Receipt: RCT-${safeOrderId}`,
+        `Tracking Number: ${trackingNumber} | Payment: ${order.paymentMethod || 'GCash'}`,
         ...itemLines,
         `Total: ${formatPhpCurrency(order.grandTotal)} | Paid: ${formatPhpCurrency(order.amountPaid)}${Number(order.remainingBalance) > 0 ? ` | Balance: ${formatPhpCurrency(order.remainingBalance)}` : ''}`,
         `Thank you for ordering in JKM PRIME DIGITAL PRINTS.`,
