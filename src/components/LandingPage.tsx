@@ -45,6 +45,7 @@ import { FacebookReelsSlider } from './FacebookReelsSlider';
 import { ImageLightbox, LightboxItem } from './ImageLightbox';
 import { BrandWaves } from './BrandWaves';
 import { Order, Product } from '../types';
+import { notifyOrderUpdateByEmail } from '../utils/emailNotifications';
 
 import {
   db,
@@ -118,6 +119,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
       for (const u of updatedOrders) {
         const prev = orders.find((o) => o.id === u.id);
         if (!prev || JSON.stringify(prev) !== JSON.stringify(u)) {
+          notifyOrderUpdateByEmail({
+            prevOrder: prev,
+            nextOrder: u,
+            onResult: (res, eventType) => {
+              if (res.deliveryMode === 'email') {
+                const label =
+                  eventType === 'payment_updated'
+                    ? 'Payment update'
+                    : eventType === 'order_created'
+                    ? 'Order receipt'
+                    : 'Order status update';
+                toast.success(`${label} emailed to ${res.recipient}`);
+              }
+            },
+          });
           const cleanU = sanitizeForFirestore(u);
           await setDoc(doc(db, 'orders', u.id), cleanU);
         }
@@ -602,7 +618,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                     className="lg:col-span-6 bg-white/95 backdrop-blur-xs border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6"
                   >
                     <p className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-[#0284C7] bg-[#E0F2FE] px-3 py-1 rounded-md font-semibold">
-                      South Signal Village, Taguig · Digital Print Studio
+                      South Signal Village, Taguig · Home-Based Digital Printing
                     </p>
 
                     <h1 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-[#0F172A] tracking-tight leading-[1.12]">
@@ -649,7 +665,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                       </div>
                       <div className="flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 text-[#0284C7] shrink-0" />
-                        <span>Store pickup &amp; Metro Manila courier</span>
+                        <span>Scheduled pickup &amp; Metro Manila courier</span>
                       </div>
                     </div>
                   </motion.div>
@@ -747,7 +763,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                           onClick={() => handleNavClick('gallery')}
                           className="font-semibold text-[#FCC302] hover:text-white inline-flex items-center gap-1 cursor-pointer transition-colors"
                         >
-                          <span>Browse Studio Samples</span>
+                          <span>Browse Print Samples</span>
                           <ChevronRight className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -912,7 +928,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                       Product Gallery
                     </p>
                     <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-tight">
-                      Print Samples &amp; Studio Gallery
+                      Print Samples &amp; Project Gallery
                     </h2>
                     <p className="text-sm text-slate-600 mt-1.5">
                       Every portrait, square, and landscape sample is displayed uncropped. Click any photo to inspect full resolution with Next/Previous navigation.
@@ -1160,12 +1176,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                     About Us
                   </p>
                   <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-tight">
-                    A Hands-On Small Printing Studio Built in South Signal, Taguig
+                    A Home-Based Printing Service Built in South Signal, Taguig
                   </h2>
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 text-sm sm:text-base text-slate-600 leading-relaxed">
                     <p>{BUSINESS_INFO.description}</p>
                     <p>
-                      Operating directly from our workshop along GHQ Road, South Signal Village, we run calibrated Epson and Canon print systems, heat presses, loopwire binding equipment, and laminators in-house. Every custom mug, shirt, umbrella, ID photo sheet, or corporate notebook batch is personally checked for color accuracy and clean finishing before pickup or courier dispatch.
+                      Operating as a home-based printing business along GHQ Road, South Signal Village, we run calibrated Epson and Canon print systems, heat presses, loopwire binding equipment, and laminators in-house. Every custom mug, shirt, umbrella, ID photo sheet, or corporate notebook batch is personally checked for color accuracy and clean finishing before scheduled pickup or courier dispatch.
                     </p>
                   </div>
                 </motion.div>
@@ -1324,10 +1340,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                         Get In Touch
                       </p>
                       <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-tight">
-                        Visit or Message JKM Prime Digital Prints
+                        Message or Order from JKM Prime Digital Prints
                       </h2>
                       <p className="text-slate-600 text-sm mt-1.5">
-                        Reach us directly for rush prints, layout questions, or bulk quotes.
+                        We operate as a home-based printing business. Message us directly for rush prints, layout questions, bulk quotes, or scheduled order pickups.
                       </p>
                     </div>
 
@@ -1343,7 +1359,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                           <MapPin className="w-4 h-4" />
                         </div>
                         <h4 className="font-bold text-[#0F172A] text-xs uppercase font-mono">
-                          Studio Address
+                          Pickup Address
                         </h4>
                         <p className="text-slate-600 text-xs leading-relaxed">
                           {BUSINESS_INFO.address}
@@ -1418,7 +1434,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick: _onLogin
                           <Clock className="w-4 h-4" />
                         </div>
                         <h4 className="font-bold text-[#0F172A] text-xs uppercase font-mono">
-                          Store Hours
+                          Operating Hours
                         </h4>
                         <p className="text-slate-600 text-xs leading-relaxed">
                           {BUSINESS_INFO.hours}

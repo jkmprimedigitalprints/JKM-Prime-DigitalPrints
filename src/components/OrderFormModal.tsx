@@ -796,7 +796,7 @@ JKM PRIME DIGITAL PRINTS CO.
                       }`}
                     >
                       <MapPin className="w-4 h-4 text-[#0284C7]" />
-                      <span className="text-[10px] font-black uppercase tracking-wider text-center">Store Pickup</span>
+                      <span className="text-[10px] font-black uppercase tracking-wider text-center">Order Pickup</span>
                     </button>
                     
                     <button
@@ -821,7 +821,7 @@ JKM PRIME DIGITAL PRINTS CO.
                     <div className="bg-white border border-slate-100 p-4 rounded-xl flex gap-3 items-start">
                       <MapPin className="w-4 h-4 text-[#0284C7] mt-0.5 shrink-0" />
                       <div className="space-y-0.5">
-                        <span className="text-[9px] font-mono uppercase tracking-wider text-slate-400 font-bold block">Pickup Studio Location</span>
+                        <span className="text-[9px] font-mono uppercase tracking-wider text-slate-400 font-bold block">Pickup Address</span>
                         <p className="text-slate-700 text-xs font-semibold leading-relaxed">{PICKUP_LOCATION}</p>
                       </div>
                     </div>

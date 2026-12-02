@@ -281,7 +281,7 @@ export const LiveChatWidget: React.FC = () => {
                   </div>
                   <div>
                     <h4 className="font-display font-bold text-xs block leading-none text-white">JKM Live Support</h4>
-                    <span className="text-[11px] text-[#38D4FC] mt-1 block">Direct helpdesk · Taguig Studio</span>
+                    <span className="text-[11px] text-[#38D4FC] mt-1 block">Direct helpdesk · Home-Based Taguig</span>
                   </div>
                 </div>
                 <button 

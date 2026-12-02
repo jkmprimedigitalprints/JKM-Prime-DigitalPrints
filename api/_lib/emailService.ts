@@ -771,24 +771,111 @@ export function formatPhpCurrency(value: unknown): string {
   return `₱${num.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+export function buildStatusUpdateEmailHtml(
+  customerName: string,
+  trackingNumber: string,
+  order: {
+    id: string;
+    status?: string;
+    previousStatus?: string;
+    deliveryMethod?: string;
+    deliveryStatus?: string;
+    selectedCourier?: string;
+    estimatedCompletionDate?: string;
+    latestUpdate?: { status?: string; timestamp?: string; note?: string };
+  }
+): string {
+  const safeName = escapeHtml(customerName || 'Customer');
+  const safeTracking = escapeHtml(trackingNumber || order.id);
+  const safeOrderId = escapeHtml(order.id);
+  const safeStatus = escapeHtml(order.status || 'Pending');
+  const safeDeliveryMethod = order.deliveryMethod ? escapeHtml(order.deliveryMethod) : '';
+  const safeDeliveryStatus = order.deliveryStatus ? escapeHtml(order.deliveryStatus) : '';
+  const safeCourier = order.selectedCourier ? escapeHtml(order.selectedCourier) : '';
+  const safeEta = order.estimatedCompletionDate ? escapeHtml(order.estimatedCompletionDate) : '';
+
+  const showDifferentOrderId = safeOrderId && safeOrderId !== safeTracking;
+  const isReadyForPickup = (order.status || '').trim().toLowerCase() === 'ready for pickup';
+
+  return `
+    <div style="font-family: Arial, Helvetica, sans-serif; background:#F6F8FB; padding:24px; color:#0F172A;">
+      <div style="max-width:540px; margin:0 auto; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:16px; overflow:hidden;">
+        <div style="height:4px; background:linear-gradient(90deg,#38D4FC,#7E13F7,#F41F71,#FB6A11,#FCC302);"></div>
+        <div style="padding:24px;">
+          <h2 style="margin:0 0 4px; font-size:18px; color:#0F172A;">JKM Prime Digital Prints</h2>
+          <p style="margin:0 0 18px; font-size:12px; color:#0284C7; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">Order Status Update</p>
+
+          <p style="margin:0 0 14px; font-size:14px; color:#334155; line-height:1.55;">
+            Hi <strong>${safeName}</strong>,<br/>
+            Your order is now <strong>${safeStatus}</strong>.
+          </p>
+
+          <div style="background:#F0F9FF; border:1px solid #BAE6FD; border-left:4px solid #0284C7; border-radius:12px; padding:14px 16px; margin-bottom:16px;">
+            <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:#0369A1; font-weight:700; margin-bottom:4px;">
+              Tracking Number
+            </div>
+            <div style="font-family:monospace; font-size:17px; font-weight:800; color:#0F172A; letter-spacing:0.04em;">
+              ${safeTracking}
+            </div>
+            ${showDifferentOrderId ? `<div style="margin-top:4px; font-size:11px; color:#64748B;">Order ID: <span style="font-family:monospace;">${safeOrderId}</span></div>` : ''}
+          </div>
+
+          ${(safeDeliveryMethod || safeDeliveryStatus || safeCourier || safeEta)
+            ? `<div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px 14px; margin-bottom:16px; font-size:12px; color:#334155; line-height:1.5;">
+                ${safeDeliveryMethod ? `<div><strong>Delivery Method:</strong> ${safeDeliveryMethod}</div>` : ''}
+                ${safeCourier ? `<div><strong>Courier:</strong> ${safeCourier}</div>` : ''}
+                ${safeDeliveryStatus ? `<div><strong>Delivery Status:</strong> ${safeDeliveryStatus}</div>` : ''}
+                ${safeEta ? `<div><strong>Est. Completion:</strong> ${safeEta}</div>` : ''}
+              </div>`
+            : ''}
+
+          ${isReadyForPickup
+            ? `<div style="background:#FFFBEB; border:1px solid #FDE68A; border-left:4px solid #F59E0B; border-radius:12px; padding:14px 16px; margin-bottom:16px; font-size:12px; color:#0F172A; line-height:1.6;">
+                <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:#B45309; font-weight:700; margin-bottom:6px;">
+                  Pickup Details
+                </div>
+                <div><strong>Name:</strong> JKM PRIME</div>
+                <div><strong>Number:</strong> 09687605420</div>
+                <div><strong>Add:</strong> 32 GHQ Road South Signal Taguig (32 GHQ Road only in lalamove)</div>
+                <div><strong>Add Notes:</strong> Corner Herbs St., White House Gray Gate</div>
+              </div>`
+            : ''}
+
+          <p style="margin:18px 0 0; font-size:13px; font-weight:700; color:#0F172A; border-top:1px solid #E2E8F0; padding-top:14px;">
+            Thank you for ordering in JKM PRIME DIGITAL PRINTS.
+          </p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 export function buildReceiptNotificationEmailHtml(
   customerName: string,
   eventTitle: string,
   eventSummary: string,
   order: {
     id: string;
+    trackingNumber?: string;
     date?: string;
     time?: string;
     status?: string;
+    previousStatus?: string;
     paymentType?: string;
     paymentMethod?: string;
+    deliveryMethod?: string;
+    deliveryStatus?: string;
+    selectedCourier?: string;
+    estimatedCompletionDate?: string;
+    latestUpdate?: { status?: string; timestamp?: string; note?: string };
     subtotal?: number;
     discount?: number;
     grandTotal?: number;
     amountPaid?: number;
     remainingBalance?: number;
     items?: Array<{ product?: { name?: string }; productName?: string; quantity?: number; subtotal?: number }>;
-  }
+  },
+  eventType = 'order_created'
 ): string {
   const safeName = escapeHtml(customerName || 'Customer');
   const safeTitle = escapeHtml(eventTitle);
@@ -796,8 +883,40 @@ export function buildReceiptNotificationEmailHtml(
   const safeOrderId = escapeHtml(order.id);
   const safeReceiptNo = `RCT-${safeOrderId}`;
   const safeStatus = escapeHtml(order.status || 'Pending');
+  const safePrevStatus = order.previousStatus ? escapeHtml(order.previousStatus) : '';
   const safeDate = escapeHtml(`${order.date || ''}${order.time ? ` · ${order.time}` : ''}`);
   const safeMethod = escapeHtml(order.paymentMethod || 'GCash');
+  const safeDeliveryMethod = order.deliveryMethod ? escapeHtml(order.deliveryMethod) : '';
+  const safeDeliveryStatus = order.deliveryStatus ? escapeHtml(order.deliveryStatus) : '';
+  const safeCourier = order.selectedCourier ? escapeHtml(order.selectedCourier) : '';
+  const safeEta = order.estimatedCompletionDate ? escapeHtml(order.estimatedCompletionDate) : '';
+  const safeUpdateNote = order.latestUpdate?.note ? escapeHtml(order.latestUpdate.note) : '';
+  const safeUpdateTime = order.latestUpdate?.timestamp ? escapeHtml(order.latestUpdate.timestamp) : '';
+
+  const showStatusCard =
+    eventType === 'status_updated' || Boolean(safeUpdateNote) || Boolean(safeDeliveryStatus) || Boolean(safeEta);
+
+  const statusCardHtml = showStatusCard
+    ? `
+      <div style="background:#F0F9FF; border:1px solid #BAE6FD; border-left:4px solid #0284C7; border-radius:10px; padding:12px 14px; margin-bottom:16px;">
+        <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:#0369A1; font-weight:700; margin-bottom:4px;">
+          Current Order Status
+        </div>
+        <div style="font-size:15px; font-weight:800; color:#0F172A;">
+          ${safeStatus}${safePrevStatus && safePrevStatus !== safeStatus ? ` <span style="font-size:12px; font-weight:500; color:#64748B;">(from ${safePrevStatus})</span>` : ''}
+        </div>
+        ${safeUpdateNote ? `<p style="margin:6px 0 0; font-size:12px; color:#1E293B; line-height:1.45;">${safeUpdateNote}${safeUpdateTime ? ` <span style="color:#64748B; font-family:monospace;">(${safeUpdateTime})</span>` : ''}</p>` : ''}
+        ${(safeDeliveryMethod || safeDeliveryStatus || safeCourier || safeEta)
+          ? `<div style="margin-top:8px; padding-top:8px; border-top:1px solid #BAE6FD; font-size:11px; color:#334155;">
+              ${safeDeliveryMethod ? `<strong>Fulfillment:</strong> ${safeDeliveryMethod} &nbsp;` : ''}
+              ${safeCourier ? `<strong>Courier:</strong> ${safeCourier} &nbsp;` : ''}
+              ${safeDeliveryStatus ? `<strong>Delivery State:</strong> ${safeDeliveryStatus} &nbsp;` : ''}
+              ${safeEta ? `<strong>Est. Completion:</strong> ${safeEta}` : ''}
+            </div>`
+          : ''}
+      </div>
+    `
+    : '';
 
   const itemsRows = (Array.isArray(order.items) ? order.items : [])
     .slice(0, 30)
@@ -834,6 +953,8 @@ export function buildReceiptNotificationEmailHtml(
           <p style="margin:0 0 14px; font-size:13px; color:#334155; line-height:1.5;">
             Hi <strong>${safeName}</strong>,<br/>${safeSummary}
           </p>
+
+          ${statusCardHtml}
 
           <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; font-size:12px; margin-bottom:16px;">
             <strong>Order ID:</strong> <span style="font-family:monospace;">${safeOrderId}</span> &nbsp;|&nbsp;
@@ -1039,11 +1160,18 @@ export async function handleSendReceiptEmailRequest(req: ApiRequest, res: ApiRes
     const order = body.order as
       | {
           id?: unknown;
+          trackingNumber?: string;
           date?: string;
           time?: string;
           status?: string;
+          previousStatus?: string;
           paymentType?: string;
           paymentMethod?: string;
+          deliveryMethod?: string;
+          deliveryStatus?: string;
+          selectedCourier?: string;
+          estimatedCompletionDate?: string;
+          latestUpdate?: { status?: string; timestamp?: string; note?: string };
           subtotal?: number;
           discount?: number;
           grandTotal?: number;
@@ -1064,30 +1192,83 @@ export async function handleSendReceiptEmailRequest(req: ApiRequest, res: ApiRes
     }
 
     const safeOrderId = order.id.trim().slice(0, 60);
-    const statusText = typeof order.status === 'string' ? order.status.trim() : 'Pending';
-    let eventTitle = `Official Receipt • RCT-${safeOrderId}`;
-    let eventSummary = `Thank you for your transaction with JKM Prime Digital Prints. Below is your official order receipt summary.`;
+    const trackingNumber =
+      typeof order.trackingNumber === 'string' && order.trackingNumber.trim()
+        ? order.trackingNumber.trim().slice(0, 60)
+        : safeOrderId;
+    const statusText = typeof order.status === 'string' && order.status.trim() ? order.status.trim() : 'Pending';
+    const latestNote = typeof order.latestUpdate?.note === 'string' ? order.latestUpdate.note.trim() : '';
+
+    let subject = '';
+    let html = '';
+    let text = '';
 
     if (eventType === 'status_updated') {
-      eventTitle = `Order Status Update (${statusText}) • ${safeOrderId}`;
-      eventSummary = `Your order ${safeOrderId} status has been updated to "${statusText}". Below is your latest transaction receipt summary.`;
-    } else if (eventType === 'payment_updated') {
-      eventTitle = `Payment Confirmation & Receipt • RCT-${safeOrderId}`;
-      eventSummary = `Your payment record for order ${safeOrderId} has been updated. Remaining balance: ${formatPhpCurrency(order.remainingBalance)}.`;
-    }
+      subject = `Order Status Update: ${statusText} (Tracking: ${trackingNumber}) - JKM Prime Digital Prints`;
+      html = buildStatusUpdateEmailHtml(customerName, trackingNumber, {
+        id: safeOrderId,
+        status: statusText,
+        previousStatus: order.previousStatus,
+        deliveryMethod: order.deliveryMethod,
+        deliveryStatus: order.deliveryStatus,
+        selectedCourier: order.selectedCourier,
+        estimatedCompletionDate: order.estimatedCompletionDate,
+        latestUpdate: order.latestUpdate,
+      });
+      const isReadyForPickup = statusText.trim().toLowerCase() === 'ready for pickup';
+      text = [
+        `JKM Prime Digital Prints - Order Status Update`,
+        `Hi ${customerName},`,
+        `Your order is now ${statusText}.`,
+        `Tracking Number: ${trackingNumber}`,
+        ...(order.deliveryMethod ? [`Delivery Method: ${order.deliveryMethod}`] : []),
+        ...(order.selectedCourier ? [`Courier: ${order.selectedCourier}`] : []),
+        ...(order.deliveryStatus ? [`Delivery Status: ${order.deliveryStatus}`] : []),
+        ...(order.estimatedCompletionDate ? [`Est. Completion: ${order.estimatedCompletionDate}`] : []),
+        ...(isReadyForPickup
+          ? [
+              ``,
+              `Pickup Details:`,
+              `Name: JKM PRIME`,
+              `Number: 09687605420`,
+              `Add: 32 GHQ Road South Signal Taguig (32 GHQ Road only in lalamove)`,
+              `Add Notes: Corner Herbs St., White House Gray Gate`,
+            ]
+          : []),
+        `Thank you for ordering in JKM PRIME DIGITAL PRINTS.`,
+      ].join('\n');
+    } else {
+      let eventTitle = `Official Receipt • RCT-${safeOrderId}`;
+      let eventSummary = `Thank you for your transaction with JKM Prime Digital Prints. Below is your official order receipt summary.`;
 
-    const subject = `${eventTitle} - JKM Prime Digital Prints`;
-    const html = buildReceiptNotificationEmailHtml(customerName, eventTitle, eventSummary, {
-      ...order,
-      id: safeOrderId,
-    });
-    const text = [
-      `JKM Prime Digital Prints - ${eventTitle}`,
-      `Customer: ${customerName}`,
-      `Order ID: ${safeOrderId} | Receipt: RCT-${safeOrderId}`,
-      `Status: ${statusText}`,
-      `Total: ${formatPhpCurrency(order.grandTotal)} | Paid: ${formatPhpCurrency(order.amountPaid)} | Balance: ${formatPhpCurrency(order.remainingBalance)}`,
-    ].join('\n');
+      if (eventType === 'payment_updated') {
+        eventTitle = `Payment Confirmation & Receipt • RCT-${safeOrderId}`;
+        eventSummary = `Your payment record for order ${safeOrderId} has been updated. Remaining balance: ${formatPhpCurrency(order.remainingBalance)}.`;
+      }
+
+      subject = `${eventTitle} - JKM Prime Digital Prints`;
+      html = buildReceiptNotificationEmailHtml(
+        customerName,
+        eventTitle,
+        eventSummary,
+        {
+          ...order,
+          id: safeOrderId,
+          trackingNumber,
+        },
+        eventType
+      );
+      text = [
+        `JKM Prime Digital Prints - ${eventTitle}`,
+        `Customer: ${customerName}`,
+        `Tracking Number: ${trackingNumber} | Order ID: ${safeOrderId}`,
+        `Status: ${statusText}`,
+        ...(latestNote ? [`Update Note: ${latestNote}`] : []),
+        ...(order.deliveryStatus ? [`Delivery State: ${order.deliveryStatus}`] : []),
+        `Total: ${formatPhpCurrency(order.grandTotal)} | Paid: ${formatPhpCurrency(order.amountPaid)} | Balance: ${formatPhpCurrency(order.remainingBalance)}`,
+        `Thank you for ordering in JKM PRIME DIGITAL PRINTS.`,
+      ].join('\n');
+    }
 
     const result = await dispatchEmail({
       to: toEmail.trim().toLowerCase(),

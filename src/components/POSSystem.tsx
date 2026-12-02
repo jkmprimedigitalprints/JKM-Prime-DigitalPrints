@@ -49,6 +49,8 @@ import {
   resolveCustomerRegisteredEmail,
   sendTransactionReceiptEmail,
   isValidEmail,
+  detectOrderEmailEvent,
+  notifyOrderUpdateByEmail,
 } from '../utils/emailNotifications';
 
 // Firebase imports
@@ -713,11 +715,21 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
           const prev = orders.find(o => o.id === u.id);
           // Only write if it's new or has changed (compare serialized representations to prevent infinite update loops / redundant writes)
           if (!prev || JSON.stringify(prev) !== JSON.stringify(u)) {
-            const recipientEmail = resolveCustomerRegisteredEmail(u);
+            const detectedEmailEvent = detectOrderEmailEvent(prev, u);
+
             if (prev) {
-              if (prev.status !== u.status) {
+              const statusChanged = prev.status !== u.status;
+              const trackingChanged =
+                JSON.stringify(prev.trackingUpdates || []) !== JSON.stringify(u.trackingUpdates || []);
+              const deliveryChanged =
+                prev.deliveryStatus !== u.deliveryStatus ||
+                prev.estimatedCompletionDate !== u.estimatedCompletionDate ||
+                prev.dateShipped !== u.dateShipped;
+              const balanceChanged = prev.remainingBalance !== u.remainingBalance;
+
+              if (statusChanged) {
                 await logAction(`Updated status of order ${u.id} from "${prev.status}" to "${u.status}"`);
-                
+
                 const customerId = findCustomerIdForOrder(u.customerName, u.customerContact);
                 if (customerId) {
                   await createDbNotification({
@@ -728,18 +740,23 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
                     linkId: u.id
                   });
                 }
+              } else if (trackingChanged || deliveryChanged) {
+                await logAction(`Updated tracking progress or delivery status for order ${u.id}`);
 
-                if (recipientEmail) {
-                  void sendTransactionReceiptEmail({
-                    toEmail: recipientEmail,
-                    customerName: u.customerName,
-                    eventType: 'status_updated',
-                    order: u,
-                  }).catch((emailErr) => console.warn('Status notification email skipped:', emailErr));
+                const customerId = findCustomerIdForOrder(u.customerName, u.customerContact);
+                if (customerId) {
+                  const latestNote = detectedEmailEvent?.latestUpdate?.note;
+                  await createDbNotification({
+                    recipientId: customerId,
+                    title: `Order Progress Updated`,
+                    message: latestNote || `Tracking details for order ${u.id} have been updated.`,
+                    type: 'order',
+                    linkId: u.id
+                  });
                 }
-              } else if (prev.remainingBalance !== u.remainingBalance) {
+              } else if (balanceChanged) {
                 await logAction(`Settled outstanding balance of ₱${prev.remainingBalance.toLocaleString()} for order ${u.id}`);
-                
+
                 const customerId = findCustomerIdForOrder(u.customerName, u.customerContact);
                 if (customerId) {
                   await createDbNotification({
@@ -750,33 +767,32 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
                     linkId: u.id
                   });
                 }
-
-                if (recipientEmail) {
-                  void sendTransactionReceiptEmail({
-                    toEmail: recipientEmail,
-                    customerName: u.customerName,
-                    eventType: 'payment_updated',
-                    order: u,
-                  }).catch((emailErr) => console.warn('Payment notification email skipped:', emailErr));
-                }
               }
             } else {
               await logAction(`Created new customer order ${u.id} totaling ₱${u.grandTotal.toLocaleString()}`);
-              if (recipientEmail) {
-                void sendTransactionReceiptEmail({
-                  toEmail: recipientEmail,
-                  customerName: u.customerName,
-                  eventType: 'order_created',
-                  order: u,
-                })
-                  .then((res) => {
-                    if (res.deliveryMode === 'email') {
-                      toast.success(`Order receipt emailed to ${res.recipient}`);
-                    }
-                  })
-                  .catch((emailErr) => console.warn('Order receipt email skipped:', emailErr));
-              }
             }
+
+            if (detectedEmailEvent) {
+              notifyOrderUpdateByEmail({
+                prevOrder: prev,
+                nextOrder: u,
+                onResult: (res, eventType) => {
+                  if (res.deliveryMode === 'email') {
+                    const label =
+                      eventType === 'order_created'
+                        ? 'Order receipt'
+                        : eventType === 'payment_updated'
+                        ? 'Payment update'
+                        : 'Order status update';
+                    toast.success(`${label} emailed to ${res.recipient}`);
+                  }
+                },
+                onError: (msg) => {
+                  toast.warning(`Order saved, but email notification failed: ${msg}`);
+                },
+              });
+            }
+
             const cleanU = sanitizeForFirestore(u);
             await setDoc(doc(db, 'orders', u.id), cleanU);
           }

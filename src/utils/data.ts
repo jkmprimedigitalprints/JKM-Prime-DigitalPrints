@@ -9,11 +9,11 @@ import { ASSETS } from './images';
 export const BUSINESS_INFO = {
   name: 'JKM Prime Digital Prints',
   tagline: 'Precision Printing. Premium Quality. Quick Turnaround.',
-  description: 'Your premium digital printing partner in the Philippines. We specialize in high-quality rush photo printing, ID packages, customized corporate gifts, sublimated mugs, DTF t-shirts, personalized notebooks, and sintra board displays.',
+  description: 'Your trusted home-based digital printing partner in Taguig, Metro Manila. We specialize in high-quality rush photo printing, ID packages, customized corporate gifts, sublimated mugs, DTF t-shirts, personalized notebooks, and sintra board displays.',
   phone: '09524776545',
   email: 'jkmprimedigitalprints@gmail.com',
   address: 'GHQ Road, South Signal Village, Taguig City',
-  hours: 'Monday - Saturday: 8:00 AM - 6:00 PM',
+  hours: 'Monday - Sunday: 9:00 AM - 9:00 PM',
   facebook: 'https://www.facebook.com/Jkmprimedigitalprints',
   messenger: 'https://m.me/Jkmprimedigitalprints',
   instagram: 'https://instagram.com/jkmprimedigitalprints',
@@ -455,8 +455,8 @@ export const TIMELINE_STEPS = [
   },
   {
     number: '05',
-    title: 'Store Pickup',
-    description: 'Settle remaining balance and pick up your hand-crafted digital prints with full invoice.'
+    title: 'Order Pickup & Delivery',
+    description: 'Settle remaining balance and pick up your custom prints at our pickup address or book your preferred courier.'
   }
 ];
 

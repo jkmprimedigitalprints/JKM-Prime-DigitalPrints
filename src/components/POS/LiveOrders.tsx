@@ -4,13 +4,14 @@
  */
 
 import React, { useState } from 'react';
-import { Search, Receipt, Trash2, DollarSign, ArrowRight, CheckCircle2, FileSpreadsheet, FileText, Calendar, Filter, Link, ExternalLink, Edit, X, Download, Eye, Check, AlertTriangle } from 'lucide-react';
+import { Search, Receipt, Trash2, DollarSign, ArrowRight, CheckCircle2, FileSpreadsheet, FileText, Calendar, Filter, Link, ExternalLink, Edit, X, Download, Eye, Check, AlertTriangle, Mail } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Order, OrderStatus, PaymentMethod, PaymentType } from '../../types';
 import { useToast } from '../Toast';
 import { PRODUCTS } from '../../utils/data';
 import { downloadAsset } from '../../utils/downloadUtils';
 import { ImageLightbox, LightboxItem } from '../ImageLightbox';
+import { isValidEmail, resolveCustomerRegisteredEmail } from '../../utils/emailNotifications';
 
 interface LiveOrdersProps {
   orders: Order[];
@@ -76,6 +77,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
   const [activeEditTab, setActiveEditTab] = useState<'details' | 'tracking' | 'payment-files'>('details');
   const [editCustomerName, setEditCustomerName] = useState('');
   const [editCustomerContact, setEditCustomerContact] = useState('');
+  const [editCustomerEmail, setEditCustomerEmail] = useState('');
   const [editProductName, setEditProductName] = useState('');
   const [editQuantity, setEditQuantity] = useState(1);
   const [editSubtotal, setEditSubtotal] = useState(0);
@@ -129,6 +131,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
     setActiveEditTab('details');
     setEditCustomerName(order.customerName || '');
     setEditCustomerContact(order.customerContact || '');
+    setEditCustomerEmail(order.customerEmail || '');
     const firstItem = order.items?.[0];
     setEditProductName(firstItem ? firstItem.product.name : 'Customized Print');
     setEditQuantity(firstItem ? firstItem.quantity : 1);
@@ -170,6 +173,12 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingOrder) return;
+
+    const cleanEditEmail = editCustomerEmail.trim().toLowerCase();
+    if (cleanEditEmail && !isValidEmail(cleanEditEmail)) {
+      toast.error('Please enter a valid customer email address or leave email blank.');
+      return;
+    }
 
     const qty = Number(editQuantity) || 1;
     const sub = Number(editSubtotal) || 0;
@@ -222,8 +231,8 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
           });
         }
 
-        // Tracking history updates
-        let currentTimeline = [...(o.trackingUpdates || [])];
+        // Preserve any milestones appended or payment proofs updated inside the modal
+        let currentTimeline = [...(editingOrder.trackingUpdates || o.trackingUpdates || [])];
         if (currentTimeline.length === 0) {
           currentTimeline.push({
             status: 'Order Received',
@@ -235,18 +244,22 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
         if (o.status !== editStatus) {
           const todayStr = new Date().toLocaleDateString('en-CA');
           const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-          currentTimeline.push({
-            status: editStatus,
-            timestamp: `${todayStr} ${timeStr}`,
-            note: `Fulfillment status changed to: ${editStatus}.`,
-            images: []
-          });
+          const alreadyLoggedStatus = currentTimeline[currentTimeline.length - 1]?.status === editStatus;
+          if (!alreadyLoggedStatus) {
+            currentTimeline.push({
+              status: editStatus,
+              timestamp: `${todayStr} ${timeStr}`,
+              note: `Fulfillment status changed to: ${editStatus}.`,
+              images: []
+            });
+          }
         }
 
-        const updatedOrder = {
+        const updatedOrder: Order = {
           ...o,
           customerName: editCustomerName.trim(),
           customerContact: editCustomerContact.trim(),
+          customerEmail: cleanEditEmail || undefined,
           subtotal: sub,
           discount: disc,
           grandTotal: grand,
@@ -267,6 +280,7 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
           deliveryStatus: editDeliveryMethod === 'delivery' ? editDeliveryStatus : undefined,
           dateShipped: editDeliveryMethod === 'delivery' && editDateShipped ? editDateShipped : undefined,
           proofOfDelivery: editDeliveryMethod === 'delivery' && editProofOfDelivery ? editProofOfDelivery : undefined,
+          paymentSubmissions: editingOrder.paymentSubmissions ?? o.paymentSubmissions,
           trackingUpdates: currentTimeline
         };
 
@@ -444,9 +458,20 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
   const confirmUpdateOrderStatus = () => {
     if (!statusAdvanceOrder) return;
     const { id, nextStatus } = statusAdvanceOrder;
+    const todayStr = new Date().toLocaleDateString('en-CA');
+    const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
     const updated = orders.map(o => {
       if (o.id === id) {
-        const updatedOrder = { ...o, status: nextStatus };
+        const nextTimeline = [
+          ...(o.trackingUpdates || []),
+          {
+            status: nextStatus,
+            timestamp: `${todayStr} ${timeStr}`,
+            note: `Order fulfillment status updated from "${o.status}" to "${nextStatus}".`,
+            images: []
+          }
+        ];
+        const updatedOrder = { ...o, status: nextStatus, trackingUpdates: nextTimeline };
         if (nextStatus === 'Completed') {
           awardLoyaltyPointsIfQualifying(updatedOrder);
         }
@@ -1283,6 +1308,20 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                       </div>
                     </div>
 
+                    {/* Customer Email (Optional) */}
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                        Customer Email (Optional — For Status &amp; Receipt Updates)
+                      </label>
+                      <input
+                        type="email"
+                        placeholder="Optional: customer@email.com"
+                        value={editCustomerEmail}
+                        onChange={(e) => setEditCustomerEmail(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-[#0284C7] transition-colors"
+                      />
+                    </div>
+
                     {/* Product Name Dropdown Sourced from POS */}
                     <div className="space-y-1">
                       <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Product Purchased</label>
@@ -1518,6 +1557,28 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                         </select>
                       </div>
                     </div>
+
+                    {(() => {
+                      const targetEmail = resolveCustomerRegisteredEmail({
+                        customerName: editCustomerName,
+                        customerContact: editCustomerContact,
+                        customerEmail: editCustomerEmail,
+                      });
+                      return (
+                        <div className={`px-3 py-2 rounded-xl border text-[11px] flex items-center gap-2 ${
+                          targetEmail
+                            ? 'bg-[#E0F2FE]/60 border-sky-200 text-[#0F172A]'
+                            : 'bg-slate-50 border-slate-200 text-slate-500'
+                        }`}>
+                          <Mail className={`w-3.5 h-3.5 shrink-0 ${targetEmail ? 'text-[#0284C7]' : 'text-slate-400'}`} />
+                          <span>
+                            {targetEmail
+                              ? `Saving status or milestone changes will automatically email ${targetEmail}.`
+                              : 'No customer email on file. Add an email in General Details to send automatic status updates.'}
+                          </span>
+                        </div>
+                      );
+                    })()}
 
                     {editDeliveryMethod === 'delivery' && (
                       <div className="grid grid-cols-2 gap-4 p-3 bg-slate-50 border border-slate-200 rounded-2xl">
@@ -2165,6 +2226,18 @@ export const LiveOrders: React.FC<LiveOrdersProps> = ({ orders, onUpdateOrders, 
                   <span className="font-semibold text-[#0F172A]">"{statusAdvanceOrder.currentStatus}"</span> to{' '}
                   <span className="font-bold text-[#0284C7]">"{statusAdvanceOrder.nextStatus}"</span>?
                 </p>
+                {(() => {
+                  const targetOrder = orders.find((o) => o.id === statusAdvanceOrder.id);
+                  const targetEmail = targetOrder ? resolveCustomerRegisteredEmail(targetOrder) : null;
+                  return targetEmail ? (
+                    <div className="bg-[#E0F2FE]/60 border border-sky-200 rounded-xl px-3 py-2 text-[11px] text-[#0F172A] flex items-center gap-2">
+                      <Mail className="w-3.5 h-3.5 text-[#0284C7] shrink-0" />
+                      <span>
+                        An email status update will be sent to <strong className="font-mono">{targetEmail}</strong>.
+                      </span>
+                    </div>
+                  ) : null;
+                })()}
                 <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
                   <button
                     type="button"

@@ -189,12 +189,22 @@ export async function sendTransactionReceiptEmail({
   customerName,
   eventType,
   order,
+  previousStatus,
+  latestUpdate,
 }: {
   toEmail: string;
   customerName: string;
   eventType: ReceiptEmailEventType;
   order: Order;
+  previousStatus?: string;
+  latestUpdate?: { status?: string; timestamp?: string; note?: string };
 }): Promise<ReceiptEmailResult> {
+  const fallbackLatest =
+    latestUpdate ||
+    (Array.isArray(order.trackingUpdates) && order.trackingUpdates.length > 0
+      ? order.trackingUpdates[order.trackingUpdates.length - 1]
+      : undefined);
+
   const res = await fetch('/api/notifications/send-receipt-email', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -204,11 +214,24 @@ export async function sendTransactionReceiptEmail({
       eventType,
       order: {
         id: order.id,
+        trackingNumber: order.trackingNumber || order.id,
         date: order.date,
         time: order.time,
         status: order.status,
+        previousStatus,
         paymentType: order.paymentType,
         paymentMethod: order.paymentMethod,
+        deliveryMethod: order.deliveryMethod,
+        deliveryStatus: order.deliveryStatus,
+        selectedCourier: order.selectedCourier,
+        estimatedCompletionDate: order.estimatedCompletionDate,
+        latestUpdate: fallbackLatest
+          ? {
+              status: fallbackLatest.status,
+              timestamp: fallbackLatest.timestamp,
+              note: fallbackLatest.note,
+            }
+          : undefined,
         subtotal: order.subtotal,
         discount: order.discount,
         grandTotal: order.grandTotal,
@@ -275,14 +298,8 @@ export function resolveCustomerRegisteredEmail(
   accountsList?: CustomerAccountRecord[]
 ): string | null {
   const account = resolveCustomerAccountForOrder(order, accountsList);
-  if (account) {
-    if (account.emailNotificationsEnabled === false) {
-      return null;
-    }
-    const accEmail = account.email?.trim().toLowerCase();
-    if (accEmail && accEmail !== 'guest@jkmprime.com' && isValidEmail(accEmail)) {
-      return accEmail;
-    }
+  if (account && account.emailNotificationsEnabled === false) {
+    return null;
   }
 
   const ordEmail = order.customerEmail?.trim().toLowerCase();
@@ -290,5 +307,110 @@ export function resolveCustomerRegisteredEmail(
     return ordEmail;
   }
 
+  if (account) {
+    const accEmail = account.email?.trim().toLowerCase();
+    if (accEmail && accEmail !== 'guest@jkmprime.com' && isValidEmail(accEmail)) {
+      return accEmail;
+    }
+  }
+
   return null;
 }
+
+function findNewlyAddedTrackingUpdate(
+  prevOrder: Order | undefined,
+  nextOrder: Order
+): { status?: string; timestamp?: string; note?: string } | undefined {
+  const nextList = Array.isArray(nextOrder.trackingUpdates) ? nextOrder.trackingUpdates : [];
+  if (nextList.length === 0) return undefined;
+  if (!prevOrder || !Array.isArray(prevOrder.trackingUpdates)) {
+    return nextList[nextList.length - 1];
+  }
+  const prevKeys = new Set(
+    prevOrder.trackingUpdates.map((u) => `${u.status || ''}|${u.timestamp || ''}|${u.note || ''}`)
+  );
+  const added = nextList.find(
+    (u) => !prevKeys.has(`${u.status || ''}|${u.timestamp || ''}|${u.note || ''}`)
+  );
+  return added || nextList[nextList.length - 1];
+}
+
+export function detectOrderEmailEvent(
+  prevOrder: Order | undefined,
+  nextOrder: Order
+): {
+  eventType: ReceiptEmailEventType;
+  latestUpdate?: { status?: string; timestamp?: string; note?: string };
+} | null {
+  if (!prevOrder) {
+    return {
+      eventType: 'order_created',
+      latestUpdate: findNewlyAddedTrackingUpdate(undefined, nextOrder),
+    };
+  }
+
+  const statusChanged = prevOrder.status !== nextOrder.status;
+  const trackingChanged =
+    JSON.stringify(prevOrder.trackingUpdates || []) !== JSON.stringify(nextOrder.trackingUpdates || []);
+  const deliveryChanged =
+    prevOrder.deliveryStatus !== nextOrder.deliveryStatus ||
+    prevOrder.estimatedCompletionDate !== nextOrder.estimatedCompletionDate ||
+    prevOrder.dateShipped !== nextOrder.dateShipped;
+
+  if (statusChanged || trackingChanged || deliveryChanged) {
+    return {
+      eventType: 'status_updated',
+      latestUpdate: findNewlyAddedTrackingUpdate(prevOrder, nextOrder),
+    };
+  }
+
+  const paymentChanged =
+    prevOrder.remainingBalance !== nextOrder.remainingBalance ||
+    prevOrder.amountPaid !== nextOrder.amountPaid ||
+    prevOrder.paymentType !== nextOrder.paymentType ||
+    JSON.stringify(prevOrder.paymentSubmissions || []) !== JSON.stringify(nextOrder.paymentSubmissions || []);
+
+  if (paymentChanged) {
+    return {
+      eventType: 'payment_updated',
+      latestUpdate: findNewlyAddedTrackingUpdate(prevOrder, nextOrder),
+    };
+  }
+
+  return null;
+}
+
+export function notifyOrderUpdateByEmail({
+  prevOrder,
+  nextOrder,
+  onResult,
+  onError,
+}: {
+  prevOrder?: Order;
+  nextOrder: Order;
+  onResult?: (res: ReceiptEmailResult, eventType: ReceiptEmailEventType) => void;
+  onError?: (message: string, eventType: ReceiptEmailEventType) => void;
+}): void {
+  const detected = detectOrderEmailEvent(prevOrder, nextOrder);
+  if (!detected) return;
+
+  const recipientEmail = resolveCustomerRegisteredEmail(nextOrder);
+  if (!recipientEmail) return;
+
+  void sendTransactionReceiptEmail({
+    toEmail: recipientEmail,
+    customerName: nextOrder.customerName,
+    eventType: detected.eventType,
+    order: nextOrder,
+    previousStatus: prevOrder?.status,
+    latestUpdate: detected.latestUpdate,
+  })
+    .then((res) => {
+      onResult?.(res, detected.eventType);
+    })
+    .catch((err: unknown) => {
+      const msg = err instanceof Error ? err.message : 'Unable to send order email update.';
+      onError?.(msg, detected.eventType);
+    });
+}
+

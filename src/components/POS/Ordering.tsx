@@ -5,10 +5,15 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ShoppingCart, Plus, Minus, Trash2, Search, Tag, Receipt, Sparkles, X } from 'lucide-react';
+import { ShoppingCart, Plus, Minus, Trash2, Search, Tag, Receipt, Sparkles, X, Mail } from 'lucide-react';
 import { Product, CartItem, Order, PaymentType, PaymentMethod } from '../../types';
 import { useToast } from '../Toast';
-import { resolveCustomerAccountForOrder, isValidEmail } from '../../utils/emailNotifications';
+import {
+  resolveCustomerAccountForOrder,
+  loadStoredCustomerAccounts,
+  CustomerAccountRecord,
+  isValidEmail,
+} from '../../utils/emailNotifications';
 
 interface OrderingProps {
   products: Product[];
@@ -37,7 +42,35 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
   const [customerName, setCustomerName] = useState('');
   const [customerContact, setCustomerContact] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
+  const [customerAccounts, setCustomerAccounts] = useState<CustomerAccountRecord[]>(() =>
+    loadStoredCustomerAccounts()
+  );
   const [discountAmount, setDiscountAmount] = useState<number>(0);
+
+  useEffect(() => {
+    const syncAccounts = () => {
+      setCustomerAccounts(loadStoredCustomerAccounts());
+    };
+    window.addEventListener('storage', syncAccounts);
+    return () => window.removeEventListener('storage', syncAccounts);
+  }, []);
+
+  const matchedCustomerAccount = resolveCustomerAccountForOrder(
+    {
+      customerName: customerName.trim(),
+      customerContact: customerContact.trim(),
+      customerEmail: customerEmail.trim(),
+    },
+    customerAccounts
+  );
+  const effectiveNotificationEmail = isValidEmail(customerEmail)
+    ? customerEmail.trim().toLowerCase()
+    : matchedCustomerAccount &&
+      matchedCustomerAccount.emailNotificationsEnabled !== false &&
+      isValidEmail(matchedCustomerAccount.email) &&
+      matchedCustomerAccount.email.trim().toLowerCase() !== 'guest@jkmprime.com'
+    ? matchedCustomerAccount.email.trim().toLowerCase()
+    : '';
   
   // Checkout Payment State
   const [paymentType, setPaymentType] = useState<PaymentType>('Full Payment');
@@ -210,6 +243,11 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
       return;
     }
 
+    if (customerEmail.trim() && !isValidEmail(customerEmail)) {
+      toast.error('Please enter a valid email address or leave email blank.');
+      return;
+    }
+
     // Downpayment validation (At least 50%)
     if (paymentType === 'Down Payment') {
       const dpValue = parseFloat(downPaymentInput) || 0;
@@ -238,14 +276,19 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
     const formattedDate = today.toLocaleDateString('en-CA');
     const formattedTime = today.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 
-    const matchedAccount = resolveCustomerAccountForOrder({
-      customerName: customerName.trim(),
-      customerContact: customerContact.trim(),
-      customerEmail: customerEmail.trim(),
-    });
+    const matchedAccount = resolveCustomerAccountForOrder(
+      {
+        customerName: customerName.trim(),
+        customerContact: customerContact.trim(),
+        customerEmail: customerEmail.trim(),
+      },
+      customerAccounts
+    );
     const resolvedEmail = isValidEmail(customerEmail)
       ? customerEmail.trim().toLowerCase()
-      : matchedAccount && isValidEmail(matchedAccount.email)
+      : matchedAccount &&
+        isValidEmail(matchedAccount.email) &&
+        matchedAccount.email.trim().toLowerCase() !== 'guest@jkmprime.com'
       ? matchedAccount.email.trim().toLowerCase()
       : undefined;
 
@@ -446,18 +489,63 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
             {/* Scrollable Body Content */}
             <div className="flex-1 overflow-y-auto space-y-3 pr-1 min-h-0 scrollbar-thin">
               {/* Customer Metadata Input */}
-              <div className="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200/80">
-                <span className="text-[10px] uppercase font-mono font-semibold tracking-wider text-slate-400 block">Customer Information</span>
+              <div className="space-y-2.5 bg-slate-50 p-3 rounded-lg border border-slate-200/80">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] uppercase font-mono font-semibold tracking-wider text-slate-400 block">
+                    Customer Information
+                  </span>
+                  {effectiveNotificationEmail && (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#0284C7] bg-[#E0F2FE] px-2 py-0.5 rounded-full">
+                      <Mail className="w-2.5 h-2.5" />
+                      Email Updates Active
+                    </span>
+                  )}
+                </div>
+
+                <datalist id="admin-cart-customer-names">
+                  {customerAccounts
+                    .filter((acc) => acc.name && acc.name !== 'Guest')
+                    .map((acc) => (
+                      <option key={`name-${acc.id}`} value={acc.name}>
+                        {acc.email || acc.phone}
+                      </option>
+                    ))}
+                </datalist>
+                <datalist id="admin-cart-customer-emails">
+                  {customerAccounts
+                    .filter((acc) => isValidEmail(acc.email) && acc.email !== 'guest@jkmprime.com')
+                    .map((acc) => (
+                      <option key={`email-${acc.id}`} value={acc.email}>
+                        {acc.name}
+                      </option>
+                    ))}
+                </datalist>
+
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-[10px] text-slate-500 font-medium mb-1">Name *</label>
                     <input
                       type="text"
                       required
+                      list="admin-cart-customer-names"
                       placeholder="Walk-in Customer"
                       value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
-                      className="w-full bg-white border border-slate-200 rounded-md px-2.5 py-1 text-xs text-slate-800 focus:outline-none focus:border-slate-900"
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setCustomerName(val);
+                        const exact = customerAccounts.find(
+                          (acc) => acc.name?.trim().toLowerCase() === val.trim().toLowerCase()
+                        );
+                        if (exact) {
+                          if (!customerContact.trim() && exact.phone && exact.phone !== 'N/A') {
+                            setCustomerContact(exact.phone);
+                          }
+                          if (!customerEmail.trim() && isValidEmail(exact.email) && exact.email !== 'guest@jkmprime.com') {
+                            setCustomerEmail(exact.email);
+                          }
+                        }
+                      }}
+                      className="w-full bg-white border border-slate-200 rounded-md px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-900"
                     />
                   </div>
                   <div>
@@ -467,19 +555,48 @@ export const Ordering: React.FC<OrderingProps> = ({ products, orders, onOrderCre
                       placeholder="0917xxxxxxx"
                       value={customerContact}
                       onChange={(e) => setCustomerContact(e.target.value)}
-                      className="w-full bg-white border border-slate-200 rounded-md px-2.5 py-1 text-xs text-slate-800 focus:outline-none focus:border-slate-900 font-mono"
+                      className="w-full bg-white border border-slate-200 rounded-md px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-900 font-mono"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-500 font-medium mb-1">Registered Email (Receipt Notification)</label>
-                  <input
-                    type="email"
-                    placeholder="Auto-matched for portal customers or enter email"
-                    value={customerEmail}
-                    onChange={(e) => setCustomerEmail(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-md px-2.5 py-1 text-xs text-slate-800 focus:outline-none focus:border-slate-900"
-                  />
+                  <label className="block text-[10px] text-slate-500 font-medium mb-1">
+                    Email <span className="text-slate-400 font-normal">(Optional — Receipt &amp; Order Status Updates)</span>
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="email"
+                      list="admin-cart-customer-emails"
+                      placeholder="Optional: customer@email.com (or auto-matched)"
+                      value={customerEmail}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setCustomerEmail(val);
+                        const exactByEmail = customerAccounts.find(
+                          (acc) => acc.email?.trim().toLowerCase() === val.trim().toLowerCase()
+                        );
+                        if (exactByEmail) {
+                          if (!customerName.trim() && exactByEmail.name) {
+                            setCustomerName(exactByEmail.name);
+                          }
+                          if (!customerContact.trim() && exactByEmail.phone && exactByEmail.phone !== 'N/A') {
+                            setCustomerContact(exactByEmail.phone);
+                          }
+                        }
+                      }}
+                      className="w-full bg-white border border-slate-200 rounded-md pl-8 pr-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-900"
+                    />
+                  </div>
+                  {customerEmail.trim() && !isValidEmail(customerEmail) ? (
+                    <p className="text-[10px] text-amber-600 mt-1">
+                      Enter a valid email format or leave blank to skip email notifications.
+                    </p>
+                  ) : !customerEmail.trim() && effectiveNotificationEmail ? (
+                    <p className="text-[10px] text-[#0284C7] mt-1">
+                      Auto-connected to account email: <span className="font-mono font-semibold">{effectiveNotificationEmail}</span>
+                    </p>
+                  ) : null}
                 </div>
               </div>
 

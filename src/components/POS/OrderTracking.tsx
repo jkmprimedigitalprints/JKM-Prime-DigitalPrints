@@ -235,7 +235,7 @@ export const OrderTracking: React.FC<OrderTrackingProps> = ({ orders, onUpdateOr
                 </span>
                 <div className="space-y-0.5 pl-2">
                   <h4 className="font-bold text-xs text-[#0F172A]">Completed & Handed Over</h4>
-                  <p className="text-[10px] text-slate-600">Order fully settled and picked up at storefront counter.</p>
+                  <p className="text-[10px] text-slate-600">Order fully settled and picked up or handed over.</p>
                 </div>
               </div>
 
