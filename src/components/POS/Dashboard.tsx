@@ -3,18 +3,21 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { TrendingUp, Users, DollarSign, ArrowDownRight, Clipboard, Calendar, Tag, UserCheck, Settings } from 'lucide-react';
+import { TrendingUp, Users, DollarSign, ArrowDownRight, Clipboard, Calendar, Tag, UserCheck, Settings, Trash2 } from 'lucide-react';
 import { Order, Expense, UserLog } from '../../types';
 
 interface DashboardProps {
   orders: Order[];
   expenses: Expense[];
   userLogs: UserLog[];
+  onClearUserLogs?: () => Promise<void> | void;
 }
 
-export const Dashboard: React.FC<DashboardProps> = ({ orders, expenses, userLogs }) => {
+export const Dashboard: React.FC<DashboardProps> = ({ orders, expenses, userLogs, onClearUserLogs }) => {
+  const [confirmClearAudit, setConfirmClearAudit] = useState(false);
+  const [isClearingAudit, setIsClearingAudit] = useState(false);
   // Today's Date String
   const todayStr = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
   const currentMonthPrefix = todayStr.substring(0, 7); // e.g., "2026-07"
@@ -302,7 +305,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ orders, expenses, userLogs
 
       {/* User Logs Monitor */}
       <div className="bg-white border border-slate-200 rounded-2xl shadow-xs p-5 space-y-3">
-        <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <div>
             <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
               <UserCheck className="w-4 h-4 text-[#0284C7]" />
@@ -310,7 +313,49 @@ export const Dashboard: React.FC<DashboardProps> = ({ orders, expenses, userLogs
             </h2>
             <p className="text-xs text-slate-600">Recent operator transactions and operational updates.</p>
           </div>
-          <span className="text-xs font-mono text-slate-500">{userLogs.length} Records</span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-mono text-slate-500">{userLogs.length} Records</span>
+            {onClearUserLogs && userLogs.length > 0 && (
+              confirmClearAudit ? (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={isClearingAudit}
+                    onClick={async () => {
+                      setIsClearingAudit(true);
+                      try {
+                        await onClearUserLogs();
+                      } finally {
+                        setIsClearingAudit(false);
+                        setConfirmClearAudit(false);
+                      }
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {isClearingAudit ? 'Clearing...' : 'Confirm Clear'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isClearingAudit}
+                    onClick={() => setConfirmClearAudit(false)}
+                    className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClearAudit(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold transition-colors cursor-pointer"
+                  title="Clear audit trail history"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  <span>Clear History</span>
+                </button>
+              )
+            )}
+          </div>
         </div>
 
         <div className="max-h-60 overflow-y-auto divide-y divide-slate-100 text-xs font-sans pr-1">

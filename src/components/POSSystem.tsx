@@ -71,7 +71,7 @@ import {
   DbNotification,
   sanitizeForFirestore
 } from '../lib/firebase';
-import { onSnapshot, doc, setDoc, getDoc, deleteDoc, writeBatch, query, where, updateDoc } from 'firebase/firestore';
+import { onSnapshot, doc, setDoc, getDoc, getDocs, deleteDoc, writeBatch, query, where, updateDoc } from 'firebase/firestore';
 
 // Subcomponents
 import { Dashboard } from './POS/Dashboard';
@@ -507,6 +507,24 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
       await setDoc(doc(db, 'user_logs', logId), newLog);
     } catch (err) {
       console.error('Failed to write log to cloud:', err);
+    }
+  };
+
+  const handleClearUserLogs = async () => {
+    try {
+      const snap = await getDocs(userLogsCol);
+      for (let i = 0; i < snap.docs.length; i += 450) {
+        const batch = writeBatch(db);
+        snap.docs.slice(i, i + 450).forEach((d) => batch.delete(d.ref));
+        await batch.commit();
+      }
+      if (typeof window !== 'undefined') {
+        window.localStorage.removeItem('jkm_user_logs_v2');
+      }
+      setUserLogs([]);
+      toast.success('Audit trail history cleared.');
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, 'user_logs');
     }
   };
 
@@ -1373,7 +1391,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ userDisplayName, userRole,
               className={activeTab === 'ordering' ? 'h-full flex flex-col overflow-hidden' : ''}
             >
               {activeTab === 'dashboard' && (
-                <Dashboard orders={orders} expenses={expenses} userLogs={userLogs} />
+                <Dashboard orders={orders} expenses={expenses} userLogs={userLogs} onClearUserLogs={handleClearUserLogs} />
               )}
               {activeTab === 'ordering' && (
                 <Ordering 
